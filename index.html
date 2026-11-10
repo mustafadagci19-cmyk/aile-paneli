@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deneme Projesi</title>
+    <!-- Tailwind CSS (Modern ve mobil uyumlu tasarım için) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Plus Jakarta Sans Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-3xl shadow-lg p-6 sm:p-8 max-w-md w-full border border-slate-100">
+        <!-- Başlık Kısmı -->
+        <div class="flex items-center space-x-4 mb-6">
+            <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-[#065F46] text-2xl">
+                <i class="fa-solid fa-rocket"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Vercel Test Projesi</h1>
+                <p class="text-sm text-slate-500">Mobil ve PC Uyumlu</p>
+            </div>
+        </div>
+
+        <!-- Açıklama ve Durum -->
+        <p class="text-slate-600 mb-6 text-sm leading-relaxed">
+            Kanka bu sayfa başarıyla yüklendi! Hem telefonundan hem de bilgisayarından kusursuz bir şekilde görüntüleyebiliyorsun.
+        </p>
+
+        <!-- Etkileşimli Buton -->
+        <button onclick="tiklaIslem()" class="w-full bg-[#065F46] hover:bg-emerald-900 text-white font-medium py-3 px-4 rounded-2xl transition duration-200 flex items-center justify-center space-x-2 shadow-sm">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>Test Et</span>
+        </button>
+
+        <!-- Mesaj Alanı -->
+        <p id="mesaj" class="text-center text-xs text-emerald-700 font-medium mt-4 h-5"></p>
+    </div>
+
+    <script>
+        function tiklaIslem() {
+            const mesajEl = document.getElementById('mesaj');
+            mesajEl.innerText = "Harika! Sistem sorunsuz çalışıyor kanka 🚀";
+        }
+    </script>
+</body>
+</html>
