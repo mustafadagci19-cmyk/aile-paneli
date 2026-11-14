@@ -14,7 +14,7 @@ C:\Users\musta\aile-paneli\
    ├─ klinik.html
    ├─ sinema.html
    ├─ televizyon.html
-   └─ etkinlikler.html
+   ├─ etkinlikler.html
    └─ nobettakip.html
 ```
 
@@ -66,6 +66,18 @@ Yeni sayfa eklemek için:
 - **Yapılacaklar:** Tik atılan görev `tamamlanmaTarihi` ile işaretlenir; ertesi gün (yerel gece yarısından sonra) otomatik silinir. Sayfa açılışında, 1 dakikalık kontrolde ve sekmeye dönünce temizlenir. Tik geri kaldırılırsa silme iptal olur.
 - **Bildirimler (sağ üst):** Önümüzdeki 1 ay içindeki etkinlikler + SKT'si 1 aydan az kalan veya süresi geçmiş ilaçlar, **"Etkinlikler" ve "İlaçlar" başlıkları altında gruplu** gösterilir. Öğeye tıklayınca ilgili sayfa açılır. Liste 5 dakikada bir, sayfa açılışında ve sekmeye dönünce yenilenir.
 - **Silme onayı:** Tüm silme işlemleri `onayIste()` ile onay ister.
+- **Hava Durumu:** Nöbet Listesi kartının üstünde, ana sayfaya kalple seçilen **tek** yerin bugünkü tahmini gösterilir. Karta dokununca tam ekran **Hava Durumu** sayfası açılır; oradan şehir aranıp eklenir, kalp konur, silinir.
+
+## Hava Durumu
+
+- Ana sayfa kartında **sadece kalpli (favori) yer** görünür; ikon, durum, anlık sıcaklık ve en düşük/en yüksek yazar. Kalp yoksa "Ana sayfada görmek için bir şehre kalp koy" uyarısı çıkar.
+- Tam ekranda her yerin sağ üstünde **kalp** ve **çöp kutusu** var. Kalp aynı anda yalnızca **tek** yerde durabilir: bir şehre kalp koyunca diğerinden kalkar, aynı kalbe tekrar basınca favori boşalır. Favori şehir listede en üste geçer.
+- Yeni şehir eklenirken hiç favori yoksa otomatik olarak ana sayfaya alınır; favori şehir silinirse sıradaki şehir ana sayfaya geçer.
+- Tam ekranda her yer için detay: hissedilen, yağış %, nem, rüzgar ve yarının özeti.
+- Arama kutusuna şehir adı yazılır; sonuçlar Open-Meteo geocoding ile bulunur, dokununca kaydedilir. Aynı isimde yer varsa tekrar eklenmez.
+- Silme `onayIste()` ile onay ister.
+- Tahminler **Open-Meteo**'dan alınır: ücretsiz, **API anahtarı gerekmez**, CORS açık. 10 dakikada bir ve sekmeye dönünce yenilenir.
+- Kayıtlar Firebase `/HavaYerleri/{id}` altında `{ ad, enlem, boylam, bolge, ulke, favori }` olarak tutulur.
 
 ## Tema renkleri
 
@@ -87,5 +99,7 @@ Yeni sayfa eklemek için:
 
 - Görevler / yemekler: `https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app`
 - Nöbet listesi: `https://dagci-ailesi-default-rtdb.firebaseio.com`
+- Hava durumu yerleri: `https://dagci-ailesi-default-rtdb.firebaseio.com/HavaYerleri`
 
 Alt sayfalar da bu adresleri kullanabilir.
+

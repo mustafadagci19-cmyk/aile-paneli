@@ -316,37 +316,28 @@
         </section>
       </div>
 
-      <!-- Konum Listesi -->
-      <section class="mt-3.5 bg-tema-kart rounded-2xl shadow-kart border border-tema-kenar p-5">
-        <div class="flex items-center justify-between mb-3.5">
-          <div class="flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-tema-kiremit" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      <!-- Hava Durumu Kartı -->
+      <section id="hava-bolumu" class="mt-3.5 bg-tema-kart rounded-2xl shadow-kart border border-tema-kenar overflow-hidden">
+        <button type="button" id="hava-kart-btn" class="w-full text-left px-4 pt-4 pb-3 flex items-center justify-between gap-2 hover:bg-tema-arkaPlan/40 transition-colors">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-tema-menu/15 text-tema-menuKoyu border border-tema-menu/25 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 19.5V21M4.22 4.22l1.06 1.06M18.72 18.72l1.06 1.06M3 12h1.5M19.5 12H21M4.22 19.78l1.06-1.06M18.72 5.28l1.06-1.06" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 13.5a3.75 3.75 0 00-7.06-1.9A3 3 0 009 17.5h6.75a2.5 2.5 0 00.75-4z" />
+              </svg>
+            </span>
+            <h2 class="text-base font-semibold text-tema-yazi tracking-tight truncate">Hava Durumu</h2>
+          </span>
+          <span class="flex items-center gap-1 shrink-0 text-[10px] font-semibold text-tema-yaziAcik">
+            <span data-hava-tarih>Bugün</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
-            <h2 class="text-base font-semibold text-tema-yazi tracking-tight">Konumlar</h2>
-          </div>
+          </span>
+        </button>
+        <div id="hava-ozet" class="px-4 pb-4 space-y-2 cursor-pointer">
+          <!-- JS ile doldurulacak -->
         </div>
-        <ul class="space-y-2.5">
-          <li class="flex items-center justify-between bg-tema-arkaPlan/60 px-3.5 py-3 rounded-xl border border-tema-kenar text-[13px] gap-2">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-tema-menu shrink-0"></span>
-              <span class="font-semibold text-tema-yazi truncate">Kadıköy Sahil</span>
-              <span class="text-tema-yaziAcik shrink-0">-</span>
-              <span class="font-medium text-tema-yaziAcik truncate">Mustafa</span>
-            </div>
-            <span class="text-xs text-tema-yaziAcik bg-tema-kart px-2.5 py-1 rounded-md border border-tema-kenar shrink-0">13 Kas, 11:30</span>
-          </li>
-          <li class="flex items-center justify-between bg-tema-arkaPlan/60 px-3.5 py-3 rounded-xl border border-tema-kenar text-[13px] gap-2">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-tema-kiremit shrink-0"></span>
-              <span class="font-semibold text-tema-yazi truncate">Zorlu Center</span>
-              <span class="text-tema-yaziAcik shrink-0">-</span>
-              <span class="font-medium text-tema-yaziAcik truncate">Simay</span>
-            </div>
-            <span class="text-xs text-tema-yaziAcik bg-tema-kart px-2.5 py-1 rounded-md border border-tema-kenar shrink-0">13 Kas, 10:45</span>
-          </li>
-        </ul>
       </section>
 
       <!-- Nöbet Listesi Kartı -->
@@ -401,6 +392,43 @@
       <div class="mt-4 grid grid-cols-2 gap-2">
         <button id="onay-vazgec" type="button" class="bg-tema-arkaPlan hover:bg-tema-kenar text-tema-yazi text-[12px] font-semibold py-2 px-3 rounded-xl border border-tema-kenar transition-colors active:scale-[0.98]">Vazgeç</button>
         <button id="onay-sil" type="button" class="bg-tema-kiremit hover:brightness-95 text-white text-[12px] font-bold py-2 px-3 rounded-xl transition-all active:scale-[0.98]">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hava Durumu Tam Sayfa Görünümü -->
+  <div id="hava-sayfa" class="fixed inset-0 bg-tema-arkaPlan z-50 hidden flex-col">
+    <header class="bg-tema-kart border-b border-tema-kenar py-2.5 px-3.5 flex items-center justify-between shadow-sm shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="hava-kapat-btn" type="button" class="p-1.5 rounded-lg text-tema-yazi hover:bg-tema-arkaPlan transition-colors shrink-0" aria-label="Geri Dön">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 class="text-sm font-semibold text-tema-yazi tracking-tight truncate">Hava Durumu</h2>
+      </div>
+      <span data-hava-tarih class="text-[11px] font-medium text-tema-menuKoyu bg-tema-takvimYesil/40 px-2.5 py-0.5 rounded-full border border-tema-takvimYesil shrink-0 whitespace-nowrap">Bugün</span>
+    </header>
+
+    <div class="flex-1 w-full max-w-[600px] mx-auto p-3.5 flex flex-col overflow-hidden">
+      <form id="hava-arama-form" class="bg-tema-kart p-2.5 rounded-2xl border border-tema-kenar shadow-kart shrink-0">
+        <div class="flex items-center gap-2">
+          <input id="hava-arama-input" type="text" maxlength="40" placeholder="Şehir ara (ör: İstanbul)" class="w-full min-w-0 text-xs bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
+          <button type="submit" class="shrink-0 bg-tema-menu hover:bg-tema-menuKoyu text-tema-kart text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+            </svg>
+            <span>Ara</span>
+          </button>
+        </div>
+        <p id="hava-arama-durum" class="hidden mt-2 text-[10.5px] font-medium text-tema-yaziAcik leading-relaxed"></p>
+        <ul id="hava-arama-sonuc" class="hidden mt-2 space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></ul>
+      </form>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar mt-3 pb-4">
+        <div id="hava-yer-listesi" class="space-y-3">
+          <!-- JS ile doldurulacak -->
+        </div>
       </div>
     </div>
   </div>
@@ -478,6 +506,15 @@
     document.addEventListener('DOMContentLoaded', () => {
       const FIREBASE_DB_URL = 'https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app';
       const NOBET_DB_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com';
+
+      // Türkçe başlık düzeni: her kelimenin ilk harfi büyük (i → İ, ı → I)
+      function baslikYap(metin) {
+        return String(metin || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/(^|[\s\-/])(\p{L})/gu, (tam, once, harf) => once + harf.toLocaleUpperCase('tr-TR'));
+      }
 
       // Toast Bildirim Fonksiyonu
       const toastEl = document.getElementById('toast-mesaj');
@@ -986,6 +1023,8 @@
       }
 
       async function firebaseGorevEkle(metin) {
+        metin = baslikYap(metin);
+        if (!metin) return;
         const geciciKey = 'temp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         const yeniGorev = { metin, tamamlandi: false, olusturmaTarihi: Date.now() };
 
@@ -1281,6 +1320,8 @@
       }
 
       async function firebaseYemekEkle(yemekAdi) {
+        yemekAdi = baslikYap(yemekAdi);
+        if (!yemekAdi) return;
         const geciciKey = 'temp_y_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         yemekler.push({ firebaseKey: geciciKey, ad: yemekAdi });
         aktifYemekIndex = yemekler.length - 1;
@@ -1734,6 +1775,547 @@
       }
 
       firebaseNobetleriYukle();
+
+      // ===========================================================
+      // 6.6 HAVA DURUMU (ana sayfa kartı + tam ekran liste)
+      // Kayıtlı yerler: /HavaYerleri/{id} = { ad, enlem, boylam, bolge, ulke }
+      // Tahmin: Open-Meteo (ücretsiz, API anahtarı gerekmez)
+      // ===========================================================
+      const HAVA_DB_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com';
+      const HAVA_GECERLILIK_MS = 10 * 60 * 1000;
+
+      const havaKartBtn = document.getElementById('hava-kart-btn');
+      const havaOzetEl = document.getElementById('hava-ozet');
+      const havaSayfaEl = document.getElementById('hava-sayfa');
+      const havaKapatBtn = document.getElementById('hava-kapat-btn');
+      const havaYerListesiEl = document.getElementById('hava-yer-listesi');
+      const havaAramaForm = document.getElementById('hava-arama-form');
+      const havaAramaInput = document.getElementById('hava-arama-input');
+      const havaAramaDurumEl = document.getElementById('hava-arama-durum');
+      const havaAramaSonucEl = document.getElementById('hava-arama-sonuc');
+
+      let havaYerleri = {};
+      let havaDurumlari = {};
+      let havaYukleniyor = false;
+      let havaSonYukleme = 0;
+      let havaAramaSonuclari = [];
+
+      function havaKacis(metin) {
+        return String(metin == null ? '' : metin).replace(/[&<>"']/g, (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[k]));
+      }
+
+      // WMO hava durumu kodları -> Türkçe etiket + ikon
+      function havaKoduBilgi(kod) {
+        const k = Number(kod);
+        if (!isFinite(k)) return { etiket: 'Bilinmiyor', ikon: '🌡️' };
+        if (k === 0) return { etiket: 'Açık', ikon: '☀️' };
+        if (k === 1) return { etiket: 'Az bulutlu', ikon: '🌤️' };
+        if (k === 2) return { etiket: 'Parçalı bulutlu', ikon: '⛅' };
+        if (k === 3) return { etiket: 'Kapalı', ikon: '☁️' };
+        if (k === 45 || k === 48) return { etiket: 'Sisli', ikon: '🌫️' };
+        if (k >= 51 && k <= 57) return { etiket: 'Çisenti', ikon: '🌦️' };
+        if (k >= 61 && k <= 67) return { etiket: 'Yağmurlu', ikon: '🌧️' };
+        if (k >= 71 && k <= 77) return { etiket: 'Karlı', ikon: '❄️' };
+        if (k >= 80 && k <= 82) return { etiket: 'Sağanak', ikon: '🌧️' };
+        if (k === 85 || k === 86) return { etiket: 'Kar sağanağı', ikon: '🌨️' };
+        if (k >= 95) return { etiket: 'Gök gürültülü', ikon: '⛈️' };
+        return { etiket: 'Bilinmiyor', ikon: '🌡️' };
+      }
+
+      function havaTarihiYaz() {
+        let metin = 'Bugün';
+        try {
+          metin = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' }).format(new Date());
+        } catch (hata) { /* yoksay */ }
+        document.querySelectorAll('[data-hava-tarih]').forEach((el) => { el.textContent = metin; });
+      }
+
+      function havaYerAdi(yer) {
+        return (yer && (yer.ad || '')) || 'İsimsiz yer';
+      }
+
+      function havaSiralanmisAnahtarlar() {
+        return Object.keys(havaYerleri).sort((a, b) => {
+          const favA = havaYerleri[a] && havaYerleri[a].favori === true ? 1 : 0;
+          const favB = havaYerleri[b] && havaYerleri[b].favori === true ? 1 : 0;
+          if (favA !== favB) return favB - favA;
+          const adA = havaYerAdi(havaYerleri[a]);
+          const adB = havaYerAdi(havaYerleri[b]);
+          return adA.localeCompare(adB, 'tr');
+        });
+      }
+
+      function havaYerAltSatir(yer) {
+        const parcalar = [];
+        const bolge = yer ? (yer.bolge || '').trim() : '';
+        const ulke = yer ? (yer.ulke || '').trim() : '';
+        if (bolge && bolge.toLocaleLowerCase('tr-TR') !== havaYerAdi(yer).toLocaleLowerCase('tr-TR')) parcalar.push(bolge);
+        if (ulke) parcalar.push(ulke);
+        return parcalar.join(', ');
+      }
+
+      async function havaTahminiAl(yer) {
+        const url = 'https://api.open-meteo.com/v1/forecast'
+          + `?latitude=${encodeURIComponent(yer.enlem)}&longitude=${encodeURIComponent(yer.boylam)}`
+          + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'
+          + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+          + '&timezone=auto&forecast_days=2';
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const veri = await res.json();
+        const anlik = veri.current || {};
+        const gunluk = veri.daily || {};
+        const gun = (i) => ({
+          kod: gunluk.weather_code ? gunluk.weather_code[i] : null,
+          max: gunluk.temperature_2m_max ? Math.round(gunluk.temperature_2m_max[i]) : null,
+          min: gunluk.temperature_2m_min ? Math.round(gunluk.temperature_2m_min[i]) : null,
+          yagis: gunluk.precipitation_probability_max && gunluk.precipitation_probability_max[i] != null
+            ? Math.round(gunluk.precipitation_probability_max[i])
+            : null
+        });
+        return {
+          anlik: {
+            sicaklik: anlik.temperature_2m != null ? Math.round(anlik.temperature_2m) : null,
+            hissedilen: anlik.apparent_temperature != null ? Math.round(anlik.apparent_temperature) : null,
+            nem: anlik.relative_humidity_2m != null ? Math.round(anlik.relative_humidity_2m) : null,
+            ruzgar: anlik.wind_speed_10m != null ? Math.round(anlik.wind_speed_10m) : null,
+            kod: anlik.weather_code
+          },
+          bugun: gun(0),
+          yarin: gun(1)
+        };
+      }
+
+      function havaOzetSatiri(anahtar) {
+        const yer = havaYerleri[anahtar] || {};
+        const d = havaDurumlari[anahtar];
+        if (!d) {
+          return `
+            <div class="flex items-center gap-2.5 bg-tema-arkaPlan/50 border border-tema-kenar rounded-xl px-2.5 py-2">
+              <span class="text-[17px] leading-none shrink-0">🌡️</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11.5px] font-bold text-tema-yazi leading-tight truncate">${havaKacis(havaYerAdi(yer))}</div>
+                <div class="text-[9.5px] font-medium text-tema-yaziAcik leading-tight mt-0.5 truncate">Yükleniyor…</div>
+              </div>
+            </div>`;
+        }
+        const bilgi = havaKoduBilgi(d.bugun.kod);
+        const yagis = d.bugun.yagis != null ? ` · %${d.bugun.yagis} yağış` : '';
+        const derece = d.anlik.sicaklik != null ? `${d.anlik.sicaklik}°` : '—';
+        const altUst = (d.bugun.min != null && d.bugun.max != null) ? `${d.bugun.min}° / ${d.bugun.max}°` : '';
+        return `
+          <div class="flex items-center gap-2.5 bg-tema-arkaPlan/50 border border-tema-kenar rounded-xl px-2.5 py-2">
+            <span class="text-[17px] leading-none shrink-0">${bilgi.ikon}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11.5px] font-bold text-tema-yazi leading-tight truncate">${havaKacis(havaYerAdi(yer))}</div>
+              <div class="text-[9.5px] font-medium text-tema-yaziAcik leading-tight mt-0.5 truncate">${havaKacis(bilgi.etiket)}${yagis}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[14px] font-extrabold text-tema-yazi leading-none">${derece}</div>
+              <div class="text-[9px] font-semibold text-tema-yaziAcik leading-none mt-1 whitespace-nowrap">${altUst}</div>
+            </div>
+          </div>`;
+      }
+
+      function havaKartiniCiz() {
+        if (!havaOzetEl) return;
+        const anahtarlar = havaSiralanmisAnahtarlar();
+        if (!anahtarlar.length) {
+          havaOzetEl.innerHTML = `
+            <p class="text-[10.5px] font-medium text-tema-yaziAcik bg-tema-arkaPlan/60 border border-dashed border-tema-kenar rounded-xl px-3 py-3 text-center leading-relaxed">
+              Kayıtlı yer yok. Karta dokunup şehir ekle.
+            </p>`;
+          return;
+        }
+        const favoriler = anahtarlar.filter((anahtar) => havaYerleri[anahtar] && havaYerleri[anahtar].favori === true);
+        if (!favoriler.length) {
+          havaOzetEl.innerHTML = `
+            <p class="text-[10.5px] font-medium text-tema-yaziAcik bg-tema-arkaPlan/60 border border-dashed border-tema-kenar rounded-xl px-3 py-3 text-center leading-relaxed">
+              Ana sayfada görmek için bir şehre <span class="text-tema-kiremit font-bold">kalp</span> koy.
+            </p>`;
+          return;
+        }
+        havaOzetEl.innerHTML = favoriler.slice(0, 1).map(havaOzetSatiri).join('');
+      }
+
+      function havaOlcuKutusu(etiket, deger) {
+        return `
+          <div class="bg-tema-arkaPlan/60 border border-tema-kenar rounded-xl px-2 py-1.5 text-center min-w-0">
+            <div class="text-[9px] font-semibold text-tema-yaziAcik leading-tight truncate">${etiket}</div>
+            <div class="text-[11.5px] font-extrabold text-tema-yazi leading-tight mt-0.5 truncate">${deger}</div>
+          </div>`;
+      }
+
+      function havaYerKarti(anahtar) {
+        const yer = havaYerleri[anahtar] || {};
+        const d = havaDurumlari[anahtar];
+        const altSatir = havaYerAltSatir(yer);
+        const favoriMi = yer.favori === true;
+        const kalpBtn = `
+          <button type="button" data-hava-favori="${havaKacis(anahtar)}" aria-pressed="${favoriMi}" aria-label="${favoriMi ? 'Ana sayfadan kaldır' : 'Ana sayfada göster'}"
+            class="p-1.5 rounded-lg transition-colors shrink-0 ${favoriMi ? 'text-tema-kiremit bg-tema-kiremit/10 border border-tema-kiremit/25' : 'text-tema-yaziAcik hover:text-tema-kiremit hover:bg-tema-kiremit/10 border border-transparent'}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="${favoriMi ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </button>`;
+        const silBtn = `
+          <button type="button" data-hava-sil="${havaKacis(anahtar)}" class="p-1.5 rounded-lg text-tema-kiremit hover:bg-tema-kiremit/10 transition-colors shrink-0" aria-label="Yeri sil">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>`;
+
+        const baslik = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-[13px] font-bold text-tema-yazi leading-tight truncate">${havaKacis(havaYerAdi(yer))}</h3>
+              <p class="text-[10px] font-medium text-tema-yaziAcik leading-tight mt-0.5 truncate">${havaKacis(altSatir || 'Kayıtlı yer')}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${kalpBtn}
+              ${silBtn}
+            </div>
+          </div>`;
+
+        if (!d) {
+          return `<section class="bg-tema-kart rounded-2xl shadow-kart border border-tema-kenar p-4">${baslik}
+            <p class="mt-3 text-[10.5px] font-medium text-tema-yaziAcik">Hava durumu yükleniyor…</p>
+          </section>`;
+        }
+
+        const bugun = havaKoduBilgi(d.bugun.kod);
+        const yarin = havaKoduBilgi(d.yarin.kod);
+        const derece = d.anlik.sicaklik != null ? `${d.anlik.sicaklik}°` : '—';
+        const altUst = (d.bugun.min != null && d.bugun.max != null) ? `En düşük ${d.bugun.min}° / En yüksek ${d.bugun.max}°` : '';
+        const hissedilen = d.anlik.hissedilen != null ? `Hissedilen ${d.anlik.hissedilen}°` : '';
+
+        return `
+          <section class="bg-tema-kart rounded-2xl shadow-kart border border-tema-kenar p-4">
+            ${baslik}
+            <div class="mt-3 flex items-center gap-3">
+              <span class="text-[34px] leading-none shrink-0">${bugun.ikon}</span>
+              <div class="min-w-0">
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <span class="text-2xl font-extrabold text-tema-yazi leading-none">${derece}</span>
+                  <span class="text-[11px] font-semibold text-tema-yaziAcik">${havaKacis(bugun.etiket)}</span>
+                </div>
+                <div class="text-[10px] font-medium text-tema-yaziAcik mt-1 leading-tight">${havaKacis([hissedilen, altUst].filter(Boolean).join(' · '))}</div>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              ${havaOlcuKutusu('Yağış', d.bugun.yagis != null ? `%${d.bugun.yagis}` : '—')}
+              ${havaOlcuKutusu('Nem', d.anlik.nem != null ? `%${d.anlik.nem}` : '—')}
+              ${havaOlcuKutusu('Rüzgar', d.anlik.ruzgar != null ? `${d.anlik.ruzgar} km/s` : '—')}
+            </div>
+            <div class="mt-2.5 flex items-center gap-1.5 text-[10px] font-medium text-tema-yaziAcik leading-tight">
+              <span class="font-bold text-tema-yazi">Yarın</span>
+              <span>${yarin.ikon}</span>
+              <span class="truncate">${havaKacis(yarin.etiket)}${(d.yarin.min != null && d.yarin.max != null) ? ` · ${d.yarin.min}° / ${d.yarin.max}°` : ''}</span>
+            </div>
+          </section>`;
+      }
+
+      function havaSayfasiniCiz() {
+        if (!havaYerListesiEl) return;
+        const anahtarlar = havaSiralanmisAnahtarlar();
+        if (!anahtarlar.length) {
+          havaYerListesiEl.innerHTML = `
+            <div class="bg-tema-kart rounded-2xl border border-dashed border-tema-kenar px-4 py-8 text-center">
+              <div class="text-2xl leading-none mb-2">🌤️</div>
+              <p class="text-[11.5px] font-semibold text-tema-yazi">Henüz şehir eklenmedi</p>
+              <p class="mt-1 text-[10.5px] font-medium text-tema-yaziAcik leading-relaxed">Yukarıdaki arama kutusuna şehir adı yazıp ekle.</p>
+            </div>`;
+          return;
+        }
+        havaYerListesiEl.innerHTML = anahtarlar.map(havaYerKarti).join('');
+      }
+
+      function havaAramaDurumu(metin) {
+        if (!havaAramaDurumEl) return;
+        if (!metin) {
+          havaAramaDurumEl.textContent = '';
+          havaAramaDurumEl.classList.add('hidden');
+          return;
+        }
+        havaAramaDurumEl.textContent = metin;
+        havaAramaDurumEl.classList.remove('hidden');
+      }
+
+      function havaAramaSonucunuCiz() {
+        if (!havaAramaSonucEl) return;
+        if (!havaAramaSonuclari.length) {
+          havaAramaSonucEl.innerHTML = '';
+          havaAramaSonucEl.classList.add('hidden');
+          return;
+        }
+        havaAramaSonucEl.innerHTML = havaAramaSonuclari.map((yer, i) => `
+          <li>
+            <button type="button" data-hava-ekle="${i}" class="w-full text-left flex items-center gap-2 bg-tema-arkaPlan/60 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl px-2.5 py-2 transition-colors">
+              <span class="text-[13px] leading-none shrink-0">📍</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-[11.5px] font-bold text-tema-yazi leading-tight truncate">${havaKacis(yer.ad)}</span>
+                <span class="block text-[9.5px] font-medium text-tema-yaziAcik leading-tight mt-0.5 truncate">${havaKacis([yer.bolge, yer.ulke].filter(Boolean).join(', ') || 'Konum')}</span>
+              </span>
+              <span class="text-[10px] font-bold text-tema-menuKoyu shrink-0">Ekle</span>
+            </button>
+          </li>`).join('');
+        havaAramaSonucEl.classList.remove('hidden');
+      }
+
+      async function havaYerleriniYukle() {
+        const res = await fetch(`${HAVA_DB_URL}/HavaYerleri.json?ts=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const veri = await res.json();
+        havaYerleri = (veri && typeof veri === 'object') ? veri : {};
+      }
+
+      async function havaTahminleriniYukle() {
+        const anahtarlar = Object.keys(havaYerleri);
+        const sonuclar = await Promise.allSettled(anahtarlar.map(async (anahtar) => {
+          const yer = havaYerleri[anahtar];
+          if (!yer || yer.enlem == null || yer.boylam == null) throw new Error('koordinat yok');
+          return [anahtar, await havaTahminiAl(yer)];
+        }));
+        const yeni = {};
+        sonuclar.forEach((sonuc) => {
+          if (sonuc.status === 'fulfilled') yeni[sonuc.value[0]] = sonuc.value[1];
+        });
+        havaDurumlari = yeni;
+      }
+
+      async function havaYukle(zorla) {
+        if (havaYukleniyor) return;
+        if (!zorla && Date.now() - havaSonYukleme < HAVA_GECERLILIK_MS) return;
+        havaYukleniyor = true;
+        try {
+          await havaYerleriniYukle();
+          havaKartiniCiz();
+          havaSayfasiniCiz();
+          await havaTahminleriniYukle();
+          havaSonYukleme = Date.now();
+        } catch (hata) {
+          console.error('Hava durumu yüklenemedi:', hata);
+        } finally {
+          havaYukleniyor = false;
+          havaTarihiYaz();
+          havaKartiniCiz();
+          havaSayfasiniCiz();
+        }
+      }
+
+      function havaSayfasiAc() {
+        if (!havaSayfaEl) return;
+        havaSayfaEl.classList.remove('hidden');
+        havaSayfaEl.classList.add('flex');
+        havaTarihiYaz();
+        havaSayfasiniCiz();
+        havaYukle(false);
+      }
+
+      function havaSayfasiKapat() {
+        if (!havaSayfaEl) return;
+        havaSayfaEl.classList.add('hidden');
+        havaSayfaEl.classList.remove('flex');
+        havaAramaSonuclari = [];
+        havaAramaSonucunuCiz();
+        havaAramaDurumu('');
+        if (havaAramaInput) havaAramaInput.value = '';
+      }
+
+      async function havaYerEkle(yer) {
+        if (!yer) return;
+        const ad = String(yer.ad || '').trim();
+        if (!ad) return;
+        const zatenVar = Object.values(havaYerleri).some((kayit) => kayit && String(kayit.ad || '').toLocaleLowerCase('tr-TR') === ad.toLocaleLowerCase('tr-TR'));
+        if (zatenVar) {
+          toastGoster('Bu şehir zaten ekli');
+          return;
+        }
+        // Hiç favori yoksa ilk eklenen şehir ana sayfaya düşsün
+        const favoriVar = Object.values(havaYerleri).some((kayit) => kayit && kayit.favori === true);
+        const govde = {
+          ad,
+          enlem: Number(yer.enlem),
+          boylam: Number(yer.boylam),
+          bolge: yer.bolge || '',
+          ulke: yer.ulke || '',
+          favori: !favoriVar
+        };
+        try {
+          const res = await fetch(`${HAVA_DB_URL}/HavaYerleri.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(govde)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const anahtar = data && data.name;
+          if (anahtar) havaYerleri[anahtar] = govde;
+          havaAramaSonuclari = [];
+          havaAramaSonucunuCiz();
+          havaAramaDurumu('');
+          if (havaAramaInput) havaAramaInput.value = '';
+          toastGoster(favoriVar ? 'Şehir eklendi' : 'Şehir eklendi ve ana sayfaya kondu');
+          havaKartiniCiz();
+          havaSayfasiniCiz();
+          havaSonYukleme = 0;
+          havaYukle(true);
+        } catch (hata) {
+          console.error('Şehir eklenemedi:', hata);
+          toastGoster('Şehir eklenemedi');
+        }
+      }
+
+      async function havaFavoriAyarla(anahtar) {
+        const yer = havaYerleri[anahtar];
+        if (!yer) return;
+        const zatenFavori = yer.favori === true;
+        const guncelleme = {};
+        Object.keys(havaYerleri).forEach((k) => {
+          if (havaYerleri[k] && havaYerleri[k].favori === true) guncelleme[`${k}/favori`] = null;
+        });
+        if (!zatenFavori) guncelleme[`${anahtar}/favori`] = true;
+        if (!Object.keys(guncelleme).length) return;
+        try {
+          const res = await fetch(`${HAVA_DB_URL}/HavaYerleri.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(guncelleme)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          Object.keys(havaYerleri).forEach((k) => {
+            if (havaYerleri[k]) havaYerleri[k].favori = false;
+          });
+          if (!zatenFavori) yer.favori = true;
+          havaKartiniCiz();
+          havaSayfasiniCiz();
+          toastGoster(zatenFavori ? 'Ana sayfadan kaldırıldı' : 'Ana sayfaya eklendi');
+        } catch (hata) {
+          console.error('Favori ayarlanamadı:', hata);
+          toastGoster('Favori ayarlanamadı');
+        }
+      }
+
+      async function havaYerSil(anahtar) {
+        const yer = havaYerleri[anahtar];
+        if (!yer) return;
+        const favoriMiydi = yer.favori === true;
+        const onay = await onayIste(`“${havaYerAdi(yer)}” hava durumu listesinden silinecek.`, 'Şehri sil');
+        if (!onay) return;
+        try {
+          const res = await fetch(`${HAVA_DB_URL}/HavaYerleri/${anahtar}.json`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          delete havaYerleri[anahtar];
+          delete havaDurumlari[anahtar];
+          // Silinen şehir ana sayfadaysa sıradaki şehri ana sayfaya al
+          if (favoriMiydi) {
+            const kalan = havaSiralanmisAnahtarlar()[0];
+            if (kalan && havaYerleri[kalan]) {
+              havaYerleri[kalan].favori = true;
+              await fetch(`${HAVA_DB_URL}/HavaYerleri/${kalan}/favori.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: 'true'
+              }).catch(() => {});
+            }
+          }
+          havaKartiniCiz();
+          havaSayfasiniCiz();
+          toastGoster('Şehir silindi');
+        } catch (hata) {
+          console.error('Şehir silinemedi:', hata);
+          toastGoster('Şehir silinemedi');
+        }
+      }
+
+      if (havaKartBtn) havaKartBtn.addEventListener('click', havaSayfasiAc);
+      if (havaOzetEl) havaOzetEl.addEventListener('click', havaSayfasiAc);
+      if (havaKapatBtn) havaKapatBtn.addEventListener('click', havaSayfasiKapat);
+
+      if (havaAramaForm) {
+        havaAramaForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const sorgu = (havaAramaInput ? havaAramaInput.value : '').trim();
+          if (sorgu.length < 2) {
+            havaAramaDurumu('En az 2 harf yaz.');
+            havaAramaSonuclari = [];
+            havaAramaSonucunuCiz();
+            return;
+          }
+          havaAramaDurumu('Aranıyor…');
+          havaAramaSonuclari = [];
+          havaAramaSonucunuCiz();
+          try {
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(sorgu)}&count=8&language=tr&format=json`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const veri = await res.json();
+            const gorulen = new Set();
+            havaAramaSonuclari = (veri.results || [])
+              .filter((yer) => {
+                if (!yer || !yer.name) return false;
+                const anahtar = String(yer.name).toLocaleLowerCase('tr-TR') + '|' + String(yer.country || '').toLocaleLowerCase('tr-TR');
+                if (gorulen.has(anahtar)) return false;
+                gorulen.add(anahtar);
+                return true;
+              })
+              .slice(0, 6)
+              .map((yer) => ({
+                ad: yer.name,
+                enlem: yer.latitude,
+                boylam: yer.longitude,
+                bolge: yer.admin1 || '',
+                ulke: yer.country || ''
+              }));
+            if (!havaAramaSonuclari.length) {
+              havaAramaDurumu('Sonuç bulunamadı. Farklı yazmayı dene.');
+              return;
+            }
+            havaAramaDurumu('Bir sonuca dokun, eklensin.');
+            havaAramaSonucunuCiz();
+          } catch (hata) {
+            console.error('Şehir aranamadı:', hata);
+            havaAramaDurumu('Arama başarısız. İnterneti kontrol et.');
+          }
+        });
+      }
+
+      if (havaAramaSonucEl) {
+        havaAramaSonucEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-hava-ekle]');
+          if (!btn) return;
+          const i = Number(btn.getAttribute('data-hava-ekle'));
+          havaYerEkle(havaAramaSonuclari[i]);
+        });
+      }
+
+      if (havaYerListesiEl) {
+        havaYerListesiEl.addEventListener('click', (e) => {
+          const kalp = e.target.closest('[data-hava-favori]');
+          if (kalp) {
+            havaFavoriAyarla(kalp.getAttribute('data-hava-favori'));
+            return;
+          }
+          const btn = e.target.closest('[data-hava-sil]');
+          if (!btn) return;
+          havaYerSil(btn.getAttribute('data-hava-sil'));
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !havaSayfaEl || havaSayfaEl.classList.contains('hidden')) return;
+        const onayAcik = document.getElementById('onay-pencere');
+        if (onayAcik && !onayAcik.classList.contains('hidden')) return;
+        havaSayfasiKapat();
+      });
+
+      havaTarihiYaz();
+      havaYukle(true);
+      setInterval(() => {
+        if (!document.hidden) havaYukle(false);
+      }, HAVA_GECERLILIK_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) havaYukle(false);
+      });
 
       // ===========================================================
       // 7. SAYFA YÖNLENDİRME (ROUTER)
