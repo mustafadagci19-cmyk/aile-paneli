@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dağcı Ailesi - Nöbet Listesi</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome İkonları -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-main: #F7F4EF;           /* Ana sayfa arka planı */
+      --bg-card: #FCFBFA;           /* Kırık beyaz kartlar */
+      --shadow-card: 0 4px 12px rgba(74, 59, 50, 0.06);
+
+      --nav-sage: #8A9A86;          /* Adaçayı yeşili */
+      --nav-sage-dark: #73836F;     /* Koyu adaçayı */
+      --nav-sage-light: #E9F0EA;    /* Açık adaçayı zemin */
+
+      --cal-beige: #EFECE6;         /* Takvim / bej yüzeyler */
+      --cal-soft-green: #D8E2DC;    /* Yumuşak yeşil vurgu */
+
+      --event-terracotta: #C86D51;  /* Kiremit tonu */
+      --event-terracotta-bg: #F8ECE8;
+
+      --alert-pale-yellow: #FDF6E2;
+      --alert-border: #E6CF8B;
+
+      /* Vardiya renkleri – tema paleti (kum / adaçayı / kiremit) */
+      --shift-gunduz: #F7EFDD;
+      --shift-gunduz-border: #E7D7B6;
+      --shift-gunduz-text: #8A6A33;
+      --shift-gece: #E7EEE9;
+      --shift-gece-border: #C7D4CA;
+      --shift-gece-text: #52685B;
+      --shift-tatil: var(--event-terracotta-bg);
+      --shift-tatil-border: #EBD5CD;
+      --shift-tatil-text: var(--event-terracotta);
+
+      --text-primary: #4A3B32;      /* Koyu kahve ana yazı */
+      --text-secondary: #8C7A6B;    /* Açık kahve alt yazı */
+      --border-color: #EAE5DE;      /* Sıcak bej kenarlık */
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Ortak Üst Başlık -->
+  <header class="bg-[var(--nav-sage)] border-b border-[var(--border-color)] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[600px] mx-auto px-2.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-[var(--bg-card)] text-[var(--nav-sage-dark)] flex items-center justify-center border border-[var(--border-color)] shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[15px] font-extrabold text-[var(--bg-card)] tracking-tight leading-tight truncate">Nöbet Takip Çizelgesi</h1>
+        </div>
+      </div>
+
+      <!-- Sağ Butonlar -->
+      <div class="flex gap-1.5 shrink-0">
+        <button onclick="toggleStrike()" id="strike-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Geçmiş Çizgilerini Aç/Kapat">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+
+        <button onclick="toggleLock()" id="lock-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Kilidi Aç/Kapat">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[600px] mx-auto flex flex-col gap-3 p-2.5">
+    <div class="flex gap-2 items-center">
+      <button onclick="switchTab('simay')" id="btn-simay" class="flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm">Simay</button>
+      <button onclick="switchTab('mustafa')" id="btn-mustafa" class="flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm">Mustafa</button>
+      <button onclick="switchTab('birlikte')" id="btn-birlikte" class="w-11 h-11 rounded-2xl font-semibold transition-all shadow-sm flex items-center justify-center flex-shrink-0" title="Birlikte">
+        <i class="fa-solid fa-users"></i>
+      </button>
+    </div>
+
+    <!-- Ay / Periyot -->
+    <div id="period-nav-container" class="flex justify-between items-center bg-[var(--cal-beige)] px-4 py-3 rounded-2xl border border-[var(--border-color)] shadow-sm">
+      <button onclick="changePeriod(-1)" class="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center font-bold text-sm shadow-sm hover:bg-[var(--cal-soft-green)]/50 transition-all">
+        <i class="fa-solid fa-chevron-left text-xs"></i>
+      </button>
+      <div id="period-title" class="font-bold text-sm text-[var(--text-primary)]">---</div>
+      <button onclick="changePeriod(1)" class="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center font-bold text-sm shadow-sm hover:bg-[var(--cal-soft-green)]/50 transition-all">
+        <i class="fa-solid fa-chevron-right text-xs"></i>
+      </button>
+    </div>
+
+    <!-- Gün Başlıkları -->
+    <div id="weekday-header" class="grid grid-cols-7 gap-1 text-center font-bold text-xs text-[var(--text-secondary)] px-1">
+      <div class="py-1">Pzt</div>
+      <div class="py-1">Sal</div>
+      <div class="py-1">Çar</div>
+      <div class="py-1">Per</div>
+      <div class="py-1">Cum</div>
+      <div class="py-1 text-[var(--nav-sage-dark)]">Cmt</div>
+      <div class="py-1 text-[var(--nav-sage-dark)]">Paz</div>
+    </div>
+
+    <!-- Takvim -->
+    <div id="calendar-container" class="flex flex-col gap-1.5"></div>
+
+    <!-- Renk / İkon Açıklaması -->
+    <div id="calendar-legend" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-1 pt-0.5 text-[9.5px] font-semibold text-[var(--text-secondary)]">
+      <span class="inline-flex items-center gap-1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4.5" stroke="#C58B45" stroke-width="1.8"/><path d="M12 2.5V5M12 19V21.5M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M2.5 12H5M19 12H21.5M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93" stroke="#C58B45" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Gündüz
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 15.2C18.9 15.7 17.7 16 16.4 16C11.6 16 7.7 12.1 7.7 7.3C7.7 5.9 8 4.6 8.6 3.5C5.1 4.9 2.7 8.3 2.7 12.2C2.7 17.2 6.8 21.3 11.8 21.3C15.8 21.3 19.2 18.8 20.7 15.3Z" stroke="#52685B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Gece
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B96B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="5" r="2.5"/><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/><path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/><path d="M8 11l3-4 3 4"/></svg>
+        Tatil
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M4 11a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2"/><path d="M4 18v2M20 18v2M4 14h16"/></svg>
+        Boş
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--event-terracotta)]"></span>
+        Bayram / tatil
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]"></span>
+        Notlu gün
+      </span>
+    </div>
+
+    <!-- Mustafa İçin Saat Özeti -->
+    <div id="work-hours-summary" class="hidden text-[10px] text-[var(--text-secondary)] text-center font-medium pt-1"></div>
+  </div>
+
+  <!-- Kilitli Uyarı Toast (Belirginleştirildi) -->
+  <div id="lock-toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-[var(--text-primary)] text-[var(--bg-card)] py-3 px-5 rounded-2xl text-xs font-semibold z-20 shadow-2xl text-center pointer-events-none transition-opacity duration-300 border border-[var(--border-color)]">
+    <i class="fa-solid fa-lock mr-1.5 text-[var(--alert-pale-yellow)]"></i> Düzenleme kilitli! Kilidi açmak için üstteki kilit ikonuna basın.
+  </div>
+
+  <!-- Modal / Vardiya ve Not Yönetim Menüsü -->
+  <div id="shift-modal" onclick="handleModalBackdropClick(event)" class="hidden fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 justify-center items-center p-4 box-border">
+    <div class="bg-[var(--bg-card)] w-full max-w-xs rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[var(--border-color)] flex flex-col gap-3">
+      <div id="modal-date-title" class="font-bold text-sm text-[var(--text-primary)] text-center">Vardiya</div>
+      <div id="modal-holiday-subtitle" class="hidden text-xs font-bold text-[var(--event-terracotta)] text-center bg-[var(--event-terracotta-bg)] py-1.5 px-3 rounded-xl border border-[var(--event-terracotta)]/20"></div>
+
+      <!-- Vardiya Butonları -->
+      <div id="modal-actions-container" class="flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="selectShift('gunduz')" class="py-2.5 px-3 rounded-2xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] font-semibold text-xs flex items-center justify-center gap-1.5 hover:brightness-[0.98] transition-all border border-[var(--shift-gunduz-border)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="4.5" stroke="#C58B45" stroke-width="1.8"/>
+              <path d="M12 2.5V5M12 19V21.5M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M2.5 12H5M19 12H21.5M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93" stroke="#C58B45" stroke-width="1.8" stroke-linecap="round"/>
+            </svg> Gündüz
+          </button>
+          <button onclick="selectShift('gece')" class="py-2.5 px-3 rounded-2xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] font-semibold text-xs flex items-center justify-center gap-1.5 hover:brightness-[0.98] transition-all border border-[var(--shift-gece-border)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 15.2C18.9 15.7 17.7 16 16.4 16C11.6 16 7.7 12.1 7.7 7.3C7.7 5.9 8 4.6 8.6 3.5C5.1 4.9 2.7 8.3 2.7 12.2C2.7 17.2 6.8 21.3 11.8 21.3C15.8 21.3 19.2 18.8 20.7 15.3Z" stroke="#52685B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg> Gece
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="selectShift('tatil')" class="py-2.5 px-3 rounded-2xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] font-semibold text-xs flex items-center justify-center gap-1.5 hover:brightness-[0.98] transition-all border border-[var(--shift-tatil-border)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B96B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="5" r="2.5"/>
+              <path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/>
+              <path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/>
+              <path d="M8 11l3-4 3 4"/>
+            </svg> Tatil
+          </button>
+          <button onclick="selectShift('bos')" class="py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-secondary)] font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-[var(--border-color)] transition-all border border-[var(--border-color)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/>
+              <path d="M4 11a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2"/>
+              <path d="M4 18v2M20 18v2M4 14h16"/>
+            </svg> Temizle
+          </button>
+        </div>
+        <hr class="border-[var(--border-color)] my-1">
+      </div>
+
+      <!-- Günlük Not -->
+      <div class="flex flex-col gap-2">
+        <label class="font-bold text-xs text-[var(--text-primary)]">Günlük Not Ekleyin</label>
+        <div class="flex flex-col gap-2">
+          <input type="text" id="note-input" placeholder="Notunuzu yazın..." class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 outline-none focus:border-[var(--nav-sage)] transition-all">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer">
+              <input type="checkbox" id="common-note-checkbox" class="w-3.5 h-3.5 accent-[var(--nav-sage)] rounded cursor-pointer">
+              Ortak Not
+            </label>
+            <button onclick="saveNote()" class="py-2 px-4 rounded-xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold text-xs transition-all shadow-sm">Ekle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eklenmiş Notlar -->
+      <div id="notes-list-container" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
+
+      <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold text-xs hover:bg-[var(--border-color)] transition-all">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Not Silme Onay Modalı -->
+  <div id="delete-confirm-modal" class="hidden fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-[60] justify-center items-center p-4 box-border">
+    <div class="bg-[var(--bg-card)] w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl border border-[var(--border-color)] flex flex-col gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] flex items-center justify-center mx-auto text-base border border-[var(--event-terracotta)]/30">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div class="font-bold text-sm text-[var(--text-primary)]">Emin misiniz?</div>
+      <div class="text-xs text-[var(--text-secondary)]">Bu notu silmek istediğinizden emin misiniz?</div>
+      <div class="flex gap-2">
+        <button onclick="executeDeleteNote()" class="flex-1 py-2.5 bg-[var(--event-terracotta)] hover:bg-[var(--event-terracotta)]/90 text-[var(--bg-card)] rounded-2xl font-semibold text-xs transition-all shadow-sm">Evet, Sil</button>
+        <button onclick="closeDeleteConfirmModal()" class="flex-1 py-2.5 bg-[var(--cal-beige)] border border-[var(--border-color)] text-[var(--text-primary)] rounded-2xl font-semibold text-xs hover:bg-[var(--border-color)] transition-all">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.database().ref('NobetListesi');
+
+    let currentProfile = localStorage.getItem('nobet_active_profile') || 'simay';
+    let isLocked = true;
+    let showStrikes = true;
+    let toastTimer = null;
+
+    let shiftData = { mustafa: {}, simay: {} };
+    let notesData = { mustafa: {}, simay: {} };
+
+    let selectedDateKey = null;
+    let pendingDeleteNoteKey = null;
+
+    let simayAnchorDate = new Date();
+    if (simayAnchorDate.getDate() < 20) {
+      simayAnchorDate.setMonth(simayAnchorDate.getMonth() - 1);
+    }
+    simayAnchorDate.setDate(20);
+
+    let mustafaDate = new Date();
+
+    // Ana sayfadaki nöbet kartıyla aynı dil: aynı ikonlar, tema renkleri
+    const shiftTypes = {
+      gunduz: { label: 'Gündüz', renk: 'text-[var(--shift-gunduz-text)]' },
+      gece: { label: 'Gece', renk: 'text-[var(--shift-gece-text)]' },
+      tatil: { label: 'Tatil', renk: 'text-[var(--shift-tatil-text)]' },
+      bos: { label: 'Boş', renk: 'text-[var(--text-secondary)]' }
+    };
+
+    const vardiyaIkonlari = {
+      gunduz: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="4.5" stroke="#C58B45" stroke-width="1.8"/>
+          <path d="M12 2.5V5M12 19V21.5M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M2.5 12H5M19 12H21.5M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93" stroke="#C58B45" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`,
+      gece: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 15.2C18.9 15.7 17.7 16 16.4 16C11.6 16 7.7 12.1 7.7 7.3C7.7 5.9 8 4.6 8.6 3.5C5.1 4.9 2.7 8.3 2.7 12.2C2.7 17.2 6.8 21.3 11.8 21.3C15.8 21.3 19.2 18.8 20.7 15.3Z" stroke="#52685B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+      tatil: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#B96B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="5" r="2.5"/>
+          <path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/>
+          <path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 8 0"/>
+          <path d="M8 11l3-4 3 4"/>
+        </svg>`,
+      bos: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/>
+          <path d="M4 11a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2"/>
+          <path d="M4 18v2M20 18v2M4 14h16"/>
+        </svg>`
+    };
+
+    function vardiyaIkonu(tip, boyut = 20) {
+      return (vardiyaIkonlari[tip] || vardiyaIkonlari.bos)(boyut);
+    }
+
+    function showLockedToast() {
+      const toast = document.getElementById('lock-toast');
+      toast.classList.remove('hidden');
+      toast.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => { toast.classList.add('hidden'); }, 300);
+      }, 3000);
+    }
+
+    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+    function onayIste(mesaj, baslik) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+          return window.parent.onayIste(mesaj, baslik);
+        }
+      } catch (err) {
+        // farklı kaynak (cross-origin) ise sessizce devam et
+      }
+      return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
+    }
+
+    function getLocalDateKey(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getTodayKey() {
+      return getLocalDateKey(new Date());
+    }
+
+    function getHolidays(year) {
+      let holidays = {
+        [`${year}-01-01`]: { name: "Yılbaşı", type: "Resmi Tatil" },
+        [`${year}-04-23`]: { name: "23 Nisan Çocuk Bayramı", type: "Resmi Tatil" },
+        [`${year}-05-01`]: { name: "1 Mayıs İşçi Bayramı", type: "Resmi Tatil" },
+        [`${year}-05-19`]: { name: "19 Mayıs Gençlik Bayramı", type: "Resmi Tatil" },
+        [`${year}-07-15`]: { name: "15 Temmuz Demokrasi Günü", type: "Resmi Tatil" },
+        [`${year}-08-30`]: { name: "30 Ağustos Zafer Bayramı", type: "Resmi Tatil" },
+        [`${year}-10-28`]: { name: "29 Ekim Arifesi", type: "Resmi Tatil" },
+        [`${year}-10-29`]: { name: "29 Ekim Cumhuriyet Bayramı", type: "Resmi Tatil" }
+      };
+
+      const religiousHolidays = {
+        2026: {
+          ramadan: ["2026-03-19", "2026-03-20", "2026-03-21", "2026-03-22"],
+          kurban: ["2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-05-30"]
+        },
+        2027: {
+          ramadan: ["2027-03-08", "2027-03-09", "2027-03-10", "2027-03-11"],
+          kurban: ["2027-05-15", "2027-05-16", "2027-05-17", "2027-05-18", "2027-05-19"]
+        },
+        2028: {
+          ramadan: ["2028-02-25", "2028-02-26", "2028-02-27", "2028-02-28"],
+          kurban: ["2028-05-04", "2028-05-05", "2028-05-06", "2028-05-07", "2028-05-08"]
+        }
+      };
+
+      if (religiousHolidays[year]) {
+        const r = religiousHolidays[year].ramadan;
+        if (r) {
+          if (r[0]) holidays[r[0]] = { name: "Ramazan Bayramı Arifesi", type: "Dini Bayram" };
+          if (r[1]) holidays[r[1]] = { name: "Ramazan Bayramı 1.gün", type: "Dini Bayram" };
+          if (r[2]) holidays[r[2]] = { name: "Ramazan Bayramı 2.gün", type: "Dini Bayram" };
+          if (r[3]) holidays[r[3]] = { name: "Ramazan Bayramı 3.gün", type: "Dini Bayram" };
+        }
+        const k = religiousHolidays[year].kurban;
+        if (k) {
+          if (k[0]) holidays[k[0]] = { name: "Kurban Bayramı Arifesi", type: "Dini Bayram" };
+          if (k[1]) holidays[k[1]] = { name: "Kurban Bayramı 1.gün", type: "Dini Bayram" };
+          if (k[2]) holidays[k[2]] = { name: "Kurban Bayramı 2.gün", type: "Dini Bayram" };
+          if (k[3]) holidays[k[3]] = { name: "Kurban Bayramı 3.gün", type: "Dini Bayram" };
+          if (k[4]) holidays[k[4]] = { name: "Kurban Bayramı 4.gün", type: "Dini Bayram" };
+        }
+      }
+      return holidays;
+    }
+
+    function toggleLock() {
+      isLocked = !isLocked;
+      const lockBtn = document.getElementById('lock-btn');
+      lockBtn.innerHTML = isLocked ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open text-[var(--nav-sage-dark)]"></i>';
+    }
+
+    function toggleStrike() {
+      showStrikes = !showStrikes;
+      const strikeBtn = document.getElementById('strike-btn');
+      strikeBtn.style.opacity = showStrikes ? '1' : '0.4';
+      renderContent();
+    }
+
+    function switchTab(profile) {
+      currentProfile = profile;
+      localStorage.setItem('nobet_active_profile', profile);
+      updateTabStyles();
+      renderContent();
+    }
+
+    function updateTabStyles() {
+      const btnSimay = document.getElementById('btn-simay');
+      const btnMustafa = document.getElementById('btn-mustafa');
+      const btnBirlikte = document.getElementById('btn-birlikte');
+
+      const activeClasses = "bg-[var(--nav-sage)] text-[var(--bg-card)] shadow-md";
+      const inactiveClasses = "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--cal-beige)] border border-[var(--border-color)]";
+
+      btnSimay.className = `flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm ${currentProfile === 'simay' ? activeClasses : inactiveClasses}`;
+      btnMustafa.className = `flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm ${currentProfile === 'mustafa' ? activeClasses : inactiveClasses}`;
+      btnBirlikte.className = `w-11 h-11 rounded-2xl font-semibold transition-all shadow-sm flex items-center justify-center flex-shrink-0 ${currentProfile === 'birlikte' ? activeClasses : inactiveClasses}`;
+
+      document.getElementById('weekday-header').style.display = (currentProfile === 'birlikte') ? 'none' : 'grid';
+      document.getElementById('period-nav-container').style.display = (currentProfile === 'birlikte') ? 'none' : 'flex';
+    }
+
+    function changePeriod(direction) {
+      if (currentProfile === 'simay') {
+        simayAnchorDate.setMonth(simayAnchorDate.getMonth() + direction);
+      } else {
+        mustafaDate.setMonth(mustafaDate.getMonth() + direction);
+      }
+      renderContent();
+    }
+
+    function getDateRange() {
+      const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      let startDate, endDate, displayTitle;
+
+      if (currentProfile === 'simay') {
+        startDate = new Date(simayAnchorDate);
+        endDate = new Date(simayAnchorDate);
+        endDate.setMonth(endDate.getMonth() + 1);
+        endDate.setDate(19);
+        displayTitle = `${startDate.getDate()} ${monthNames[startDate.getMonth()]} - ${endDate.getDate()} ${monthNames[endDate.getMonth()]} ${endDate.getFullYear()}`;
+      } else {
+        const year = mustafaDate.getFullYear();
+        const month = mustafaDate.getMonth();
+        startDate = new Date(year, month, 1);
+        endDate = new Date(year, month + 1, 0);
+        displayTitle = `${monthNames[month]} ${year}`;
+      }
+
+      document.getElementById('period-title').innerText = displayTitle;
+      return { startDate, endDate };
+    }
+
+    function renderContent() {
+      updateTabStyles();
+      if (currentProfile === 'birlikte') {
+        renderBirlikteList();
+      } else {
+        renderCalendar();
+      }
+    }
+
+    function renderBirlikteList() {
+      const container = document.getElementById('calendar-container');
+      container.innerHTML = '';
+
+      let startDate = new Date();
+      startDate.setDate(startDate.getDate() - 5);
+      let endDate = new Date();
+      endDate.setDate(endDate.getDate() + 30);
+
+      const year = new Date().getFullYear();
+      const holidays = getHolidays(year);
+      const daysLong = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const monthsLong = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+      let tempDate = new Date(startDate);
+      let matchedDays = [];
+
+      while (tempDate <= endDate) {
+        const dateKey = getLocalDateKey(tempDate);
+        const sShift = shiftData['simay']?.[dateKey] || 'bos';
+        const mShift = shiftData['mustafa']?.[dateKey] || 'bos';
+        const holidayObj = holidays[dateKey];
+
+        const isBothHoliday = (sShift === 'tatil' && mShift === 'tatil') || (holidayObj && sShift === 'tatil' && mShift === 'tatil');
+        const isBothGunduz = (sShift === 'gunduz' && mShift === 'gunduz');
+        const isBothGece = (sShift === 'gece' && mShift === 'gece');
+        const isBothBos = (sShift === 'bos' && mShift === 'bos');
+
+        if (isBothGunduz || isBothGece || isBothBos || isBothHoliday) {
+          let matchType = 'bos';
+          if (isBothGunduz) matchType = 'gunduz';
+          else if (isBothGece) matchType = 'gece';
+          else if (isBothHoliday) matchType = 'tatil';
+          else if (isBothBos) matchType = 'bos';
+
+          matchedDays.push({ dateKey, fullDateObj: new Date(tempDate), matchType, holidayObj });
+        }
+        tempDate.setDate(tempDate.getDate() + 1);
+      }
+
+      const listWrapper = document.createElement('div');
+      listWrapper.className = "flex flex-col gap-2 py-1";
+
+      if (matchedDays.length === 0) {
+        listWrapper.innerHTML = `<div class="text-center text-[var(--text-secondary)] text-xs py-8">Ortak denk gelen gün bulunamadı.</div>`;
+        container.appendChild(listWrapper);
+        return;
+      }
+
+      matchedDays.forEach(item => {
+        const d = item.fullDateObj;
+        const dateStr = `${d.getDate()} ${monthsLong[d.getMonth()]} ${d.getFullYear()} ${daysLong[d.getDay()]}`;
+
+        // Ana sayfa nöbet kartındaki renk dili
+        const tipBilgi = {
+          bos: {
+            kart: 'bg-[var(--bg-card)] border-[var(--border-color)]',
+            rozet: 'bg-[var(--cal-beige)] text-[var(--text-secondary)] border-[var(--border-color)]',
+            etiket: 'Ortak Boş Gün',
+            ikon: vardiyaIkonu('bos', 12)
+          },
+          gunduz: {
+            kart: 'bg-[var(--shift-gunduz)] border-[var(--shift-gunduz-border)]',
+            rozet: 'bg-[#F0E3C8] text-[var(--shift-gunduz-text)] border-[var(--shift-gunduz-border)]',
+            etiket: 'Ortak Gündüz',
+            ikon: vardiyaIkonu('gunduz', 12)
+          },
+          gece: {
+            kart: 'bg-[var(--shift-gece)] border-[var(--shift-gece-border)]',
+            rozet: 'bg-[#DAE5DD] text-[var(--shift-gece-text)] border-[var(--shift-gece-border)]',
+            etiket: 'Ortak Gece',
+            ikon: vardiyaIkonu('gece', 12)
+          },
+          tatil: {
+            kart: 'bg-[var(--shift-tatil)] border-[var(--shift-tatil-border)]',
+            rozet: 'bg-[#F2DDD5] text-[var(--shift-tatil-text)] border-[#E7C9BE]',
+            etiket: 'Ortak Tatil',
+            ikon: vardiyaIkonu('tatil', 12)
+          }
+        };
+        const bilgi = tipBilgi[item.matchType] || tipBilgi.bos;
+
+        const holidayHtml = item.holidayObj
+          ? `<div class="text-[11px] font-semibold text-[var(--event-terracotta)] mt-0.5 flex items-center gap-1.5">
+               <span class="w-1.5 h-1.5 rounded-full bg-[var(--event-terracotta)]"></span>${item.holidayObj.name}
+             </div>`
+          : '';
+
+        const card = document.createElement('div');
+        card.className = `${bilgi.kart} border rounded-2xl p-3.5 flex flex-col gap-1.5 shadow-sm transition-all`;
+        card.innerHTML = `
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--text-primary)]">${dateStr}</span>
+            <span class="text-[10px] font-bold ${bilgi.rozet} border py-1 px-2 rounded-lg inline-flex items-center gap-1 shrink-0">
+              ${bilgi.ikon}${bilgi.etiket}
+            </span>
+          </div>
+          ${holidayHtml}
+        `;
+        listWrapper.appendChild(card);
+      });
+      container.appendChild(listWrapper);
+    }
+
+    function getWeeks() {
+      const { startDate, endDate } = getDateRange();
+      const weeks = [];
+      let currentWeek = [];
+      let startDayOfWeek = startDate.getDay();
+      startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
+
+      let tempDate = new Date(startDate);
+      tempDate.setDate(tempDate.getDate() - startDayOfWeek);
+      let loopLimit = 0;
+
+      while ((tempDate <= endDate || currentWeek.length > 0) && loopLimit < 60) {
+        const dateKey = getLocalDateKey(tempDate);
+        const inRange = (tempDate >= startDate && tempDate <= endDate);
+        const dayIndex = tempDate.getDay();
+
+        currentWeek.push({
+          dateKey,
+          fullDateObj: new Date(tempDate),
+          dayNum: tempDate.getDate(),
+          inRange,
+          isWeekend: (dayIndex === 0 || dayIndex === 6)
+        });
+
+        if (currentWeek.length === 7) {
+          weeks.push(currentWeek);
+          currentWeek = [];
+        }
+        tempDate.setDate(tempDate.getDate() + 1);
+        loopLimit++;
+      }
+
+      if (currentWeek.length > 0) {
+        while (currentWeek.length < 7) {
+          const dateKey = getLocalDateKey(tempDate);
+          const dayIndex = tempDate.getDay();
+          currentWeek.push({
+            dateKey,
+            fullDateObj: new Date(tempDate),
+            dayNum: tempDate.getDate(),
+            inRange: false,
+            isWeekend: (dayIndex === 0 || dayIndex === 6)
+          });
+          tempDate.setDate(tempDate.getDate() + 1);
+        }
+        weeks.push(currentWeek);
+      }
+      return weeks;
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('calendar-container');
+      container.innerHTML = '';
+
+      const weeks = getWeeks();
+      const year = (currentProfile === 'mustafa') ? mustafaDate.getFullYear() : simayAnchorDate.getFullYear();
+      const holidays = getHolidays(year);
+      const todayKey = getTodayKey();
+
+      const daysGrid = document.createElement('div');
+      daysGrid.className = "flex flex-col gap-1.5";
+
+      let mustafaGunduzCount = 0;
+      let mustafaGeceCount = 0;
+      const { startDate, endDate } = getDateRange();
+
+      weeks.forEach((week) => {
+        const weekRow = document.createElement('div');
+        weekRow.className = "grid grid-cols-7 gap-1.5";
+
+        week.forEach(day => {
+          const holidayObj = holidays[day.dateKey];
+          const dayCell = document.createElement('div');
+          const opacityStyle = day.inRange ? 'opacity-100' : 'opacity-25';
+
+          const currentShiftId = shiftData[currentProfile]?.[day.dateKey] || 'bos';
+          const currentShift = shiftTypes[currentShiftId] || shiftTypes.bos;
+          const bugunMu = day.dateKey === todayKey;
+
+          if (currentProfile === 'mustafa' && day.inRange) {
+            if (currentShiftId === 'gunduz') mustafaGunduzCount++;
+            if (currentShiftId === 'gece') mustafaGeceCount++;
+          }
+
+          const dayNotes = notesData[currentProfile]?.[day.dateKey] || {};
+          const hasNotes = Object.keys(dayNotes).length > 0;
+
+          // Seçilen vardiyaya göre renk tonu (boş hariç), bugün adaçayı kenarlıkla ayrılır
+          const hucreTint = {
+            gunduz: 'bg-[var(--shift-gunduz)]',
+            gece: 'bg-[var(--shift-gece)]',
+            tatil: 'bg-[var(--shift-tatil)]',
+            bos: 'bg-[var(--bg-card)]'
+          };
+          const hucreKenar = {
+            gunduz: 'border-[var(--shift-gunduz-border)]',
+            gece: 'border-[var(--shift-gece-border)]',
+            tatil: 'border-[var(--shift-tatil-border)]',
+            bos: 'border-[var(--border-color)]'
+          };
+          const hucreSinifi = `${hucreTint[currentShiftId] || hucreTint.bos} ${bugunMu ? 'border-[var(--nav-sage)]' : (hucreKenar[currentShiftId] || hucreKenar.bos)}`;
+
+          let backgroundStyle = '';
+          if (showStrikes && day.dateKey < todayKey) {
+            backgroundStyle = 'background-image: linear-gradient(135deg, transparent 46%, rgba(74, 59, 50, 0.10) 46%, rgba(74, 59, 50, 0.10) 52%, transparent 52%);';
+          }
+
+          dayCell.className = `relative rounded-xl p-0.5 text-center cursor-pointer select-none ${opacityStyle} flex flex-col justify-between h-[76px] box-border overflow-hidden border ${hucreSinifi} transition-all hover:scale-[1.03]`;
+          if (backgroundStyle) dayCell.setAttribute('style', backgroundStyle);
+
+          const isaretlerHtml = `
+            <span class="flex items-center gap-0.5">
+              ${holidayObj ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--event-terracotta)]" title="${holidayObj.name}"></span>` : ''}
+              ${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not var"></span>' : ''}
+            </span>
+          `;
+
+          const ikonBoyut = 20;
+          const etiketHtml = `<span class="text-[8px] ${currentShift.renk} font-bold tracking-tighter leading-none truncate max-w-full">${currentShift.label}</span>`;
+
+          dayCell.innerHTML = `
+            <div class="flex items-start justify-between leading-none">
+              ${isaretlerHtml}
+              <span class="text-[11px] font-bold ${bugunMu ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-primary)]'}">${day.dayNum}</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 ${currentShiftId === 'bos' ? 'opacity-45' : ''}">
+              ${vardiyaIkonu(currentShiftId, ikonBoyut)}
+              ${etiketHtml}
+            </div>
+          `;
+
+          dayCell.onclick = (e) => {
+            e.stopPropagation();
+            if (isLocked) {
+              showLockedToast();
+              return;
+            }
+            selectedDateKey = day.dateKey;
+            openModalForDate(day, holidayObj);
+          };
+
+          weekRow.appendChild(dayCell);
+        });
+        daysGrid.appendChild(weekRow);
+      });
+      container.appendChild(daysGrid);
+
+      const hoursSummaryEl = document.getElementById('work-hours-summary');
+      if (currentProfile === 'mustafa') {
+        const totalGunduzHours = mustafaGunduzCount * 8;
+        const totalGeceHours = mustafaGeceCount * 16;
+        const totalHours = totalGunduzHours + totalGeceHours;
+        hoursSummaryEl.innerText = `Toplam Mesai: ${totalHours} saat`;
+        hoursSummaryEl.classList.remove('hidden');
+      } else {
+        hoursSummaryEl.classList.add('hidden');
+      }
+    }
+
+    function openModalForDate(day, holidayObj) {
+      const monthsLong = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const daysLong = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const dObj = day.fullDateObj;
+
+      document.getElementById('modal-date-title').innerText = `${dObj.getDate()} ${monthsLong[dObj.getMonth()]} ${dObj.getFullYear()} ${daysLong[dObj.getDay()]}`;
+
+      const holidaySubtitle = document.getElementById('modal-holiday-subtitle');
+      if (holidayObj) {
+        holidaySubtitle.innerText = holidayObj.name;
+        holidaySubtitle.style.display = 'block';
+      } else {
+        holidaySubtitle.style.display = 'none';
+      }
+
+      document.getElementById('modal-actions-container').style.display = 'flex';
+      document.getElementById('note-input').value = '';
+      document.getElementById('common-note-checkbox').checked = false;
+      renderModalNotes();
+      document.getElementById('shift-modal').classList.remove('hidden');
+      document.getElementById('shift-modal').style.display = 'flex';
+    }
+
+    function selectShift(type) {
+      if (!selectedDateKey || isLocked) return;
+      db.child(`shifts/${currentProfile}/${selectedDateKey}`).set(type === 'bos' ? null : type);
+      closeModal();
+    }
+
+    function saveNote() {
+      if (!selectedDateKey) return;
+      const input = document.getElementById('note-input');
+      const noteText = input.value.trim();
+      if (!noteText) return;
+
+      const isCommon = document.getElementById('common-note-checkbox').checked;
+
+      if (isCommon) {
+        const updates = {};
+        const newKeyMustafa = db.child(`notes/mustafa/${selectedDateKey}`).push().key;
+        const newKeySimay = db.child(`notes/simay/${selectedDateKey}`).push().key;
+
+        updates[`notes/mustafa/${selectedDateKey}/${newKeyMustafa}`] = noteText;
+        updates[`notes/simay/${selectedDateKey}/${newKeySimay}`] = noteText;
+
+        db.update(updates).then(() => {
+          input.value = '';
+          document.getElementById('common-note-checkbox').checked = false;
+        });
+      } else {
+        db.child(`notes/${currentProfile}/${selectedDateKey}`).push().set(noteText).then(() => {
+          input.value = '';
+        });
+      }
+    }
+
+    function renderModalNotes() {
+      const container = document.getElementById('notes-list-container');
+      container.innerHTML = '';
+      if (!selectedDateKey) return;
+
+      const dayNotes = notesData[currentProfile]?.[selectedDateKey] || {};
+      const noteKeys = Object.keys(dayNotes);
+
+      if (noteKeys.length === 0) {
+        container.innerHTML = `<div class="text-xs text-[var(--text-secondary)] text-center py-2">Henüz not eklenmemiş.</div>`;
+        return;
+      }
+
+      noteKeys.forEach(noteId => {
+        const text = dayNotes[noteId];
+        const noteItem = document.createElement('div');
+        noteItem.className = "flex justify-between items-center bg-[var(--cal-beige)] py-2 px-3 rounded-2xl text-xs border border-[var(--border-color)]";
+        noteItem.innerHTML = `
+          <span class="text-[var(--text-primary)] break-all flex-1 mr-2">${text}</span>
+          <button onclick="confirmDeleteNote('${noteId}')" class="bg-transparent border-none text-[var(--event-terracotta)] font-bold hover:opacity-80 cursor-pointer p-1">Sil</button>
+        `;
+        container.appendChild(noteItem);
+      });
+    }
+
+    function confirmDeleteNote(noteId) {
+      pendingDeleteNoteKey = noteId;
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+      document.getElementById('delete-confirm-modal').style.display = 'flex';
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteNoteKey = null;
+      document.getElementById('delete-confirm-modal').style.display = 'none';
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    }
+
+    function executeDeleteNote() {
+      if (!selectedDateKey || !pendingDeleteNoteKey) return;
+      db.child(`notes/${currentProfile}/${selectedDateKey}/${pendingDeleteNoteKey}`).remove().then(() => {
+        closeDeleteConfirmModal();
+        renderModalNotes();
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('shift-modal').style.display = 'none';
+      document.getElementById('shift-modal').classList.add('hidden');
+      selectedDateKey = null;
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target.id === 'shift-modal') {
+        closeModal();
+      }
+    }
+
+    db.child('shifts').on('value', (snapshot) => {
+      shiftData = snapshot.val() || { mustafa: {}, simay: {} };
+      renderContent();
+    });
+
+    db.child('notes').on('value', (snapshot) => {
+      notesData = snapshot.val() || { mustafa: {}, simay: {} };
+      renderContent();
+      if (selectedDateKey) {
+        renderModalNotes();
+      }
+    });
+
+    window.onload = function() {
+      updateTabStyles();
+      renderContent();
+    };
+  </script>
+</body>
+</html>
