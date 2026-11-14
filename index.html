@@ -232,7 +232,6 @@
               <h2 id="gorev-sayac" class="text-[13px] font-bold text-tema-yazi tracking-tight truncate group-hover:text-tema-menuKoyu transition-colors">Yapılacaklar</h2>
             </span>
             <span class="flex items-center gap-1 shrink-0">
-              <span id="gorev-rozet" class="text-[10px] font-semibold text-tema-menuKoyu bg-tema-takvimYesil/50 px-1.5 py-0.5 rounded-full border border-tema-takvimYesil whitespace-nowrap">0 açık</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-tema-yaziAcik group-hover:text-tema-menuKoyu transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
@@ -269,7 +268,6 @@
               <h2 id="yemek-sayfa-ac-btn" class="text-[13px] font-bold text-tema-yazi tracking-tight truncate group-hover:text-tema-menuKoyu transition-colors">Yemek Önerisi</h2>
             </span>
             <span class="flex items-center gap-1 shrink-0">
-              <span id="yemek-rozet" class="text-[10px] font-semibold text-tema-menuKoyu bg-tema-takvimYesil/50 px-1.5 py-0.5 rounded-full border border-tema-takvimYesil whitespace-nowrap">0 öneri</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-tema-yaziAcik group-hover:text-tema-menuKoyu transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
@@ -890,7 +888,6 @@
       const gorevSayacEl = document.getElementById('gorev-sayac');
       const gorevForm = document.getElementById('gorev-ekle-form');
       const gorevInput = document.getElementById('gorev-input');
-      const gorevRozetEl = document.getElementById('gorev-rozet');
       const gorevIlerlemeEl = document.getElementById('gorev-ilerleme');
       const gorevTumuBtn = document.getElementById('gorev-tumu-btn');
 
@@ -1148,9 +1145,7 @@
       function gorevleriGoster() {
         const toplam = gorevler.length;
         const tamam = gorevler.filter(g => g.tamamlandi).length;
-        const acik = toplam - tamam;
 
-        if (gorevRozetEl) gorevRozetEl.textContent = `${acik} açık`;
         if (gorevIlerlemeEl) {
           gorevIlerlemeEl.style.width = toplam > 0 ? `${Math.round((tamam / toplam) * 100)}%` : '0%';
         }
@@ -1236,7 +1231,6 @@
 
       const aktifYemekEl = document.getElementById('aktif-yemek');
       const yemekOneriKutu = document.getElementById('yemek-oneri-kutu');
-      const yemekRozetEl = document.getElementById('yemek-rozet');
       const yemekTumuBtn = document.getElementById('yemek-tumu-btn');
       const yemekDegistirBtn = document.getElementById('yemek-degistir');
       const ekleAkordiyonBtn = document.getElementById('ekle-akordiyon-btn');
@@ -1462,8 +1456,6 @@
       function yemekListesiniGoster() {
         if (!yemekListesiEl) return;
         yemekListesiEl.innerHTML = '';
-
-        if (yemekRozetEl) yemekRozetEl.textContent = `${yemekler.length} öneri`;
 
         if (yemekler.length === 0) {
           yemekListesiEl.innerHTML = '<li class="text-[10px] text-tema-yaziAcik text-center py-1">Kayıtlı yemek yok</li>';
