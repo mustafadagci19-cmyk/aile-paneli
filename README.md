@@ -1,2 +1,91 @@
-# aile-paneli
-Aile Paneli
+# Aile Paneli
+
+## Klasör yapısı
+
+```
+C:\Users\musta\aile-paneli\
+├─ index.html          <- ANA SAYFA + router (header / footer sabit)
+├─ sunucu.js           <- yerel sunucu (fetch/iframe sorunsuz çalışsın diye)
+├─ baslat.bat          <- çift tıkla: sunucuyu açar + tarayıcıyı açar
+└─ pages\              <- uygulama sayfaları (ayrı ayrı)
+   ├─ ecza.html
+   ├─ alisveris.html
+   ├─ alparslan.html
+   ├─ klinik.html
+   ├─ sinema.html
+   ├─ televizyon.html
+   └─ etkinlikler.html
+   └─ nobettakip.html
+```
+
+## Çalıştırma
+
+`baslat.bat` dosyasına çift tıkla → `http://localhost:8080` açılır.
+(veya terminalde: `node sunucu.js`)
+
+> Dosyaya çift tıklayıp `file://` ile açma. O zaman sunucu yok, iframe/fetch düzgün çalışmaz.
+
+## Sayfalar nasıl bağlanıyor?
+
+`index.html` içindeki router `UYGULAMALAR` listesine bakıyor:
+
+```js
+const UYGULAMALAR = {
+  'Ecza Dolabı': { ad: 'ecza', baslik: 'Ecza Dolabı', dosya: 'pages/ecza.html' },
+  ...
+};
+```
+
+- `dosya: 'pages/xxx.html'` → o dosya iframe olarak açılır.
+- `dosya: null` → "henüz eklenmedi" uyarısı verir, ana sayfada kalır.
+
+Yeni sayfa eklemek için:
+
+1. `pages\` içine `foo.html` koy (kendi CSS/JS'i serbest, tam sayfa olabilir).
+2. `index.html` içindeki `UYGULAMALAR` listesine satır ekle:
+   `'Foo': { ad: 'foo', baslik: 'Foo', dosya: 'pages/foo.html' }`
+3. Butonu varsa `data-uygulama="Foo"` olmalı.
+
+## Linkler / geri tuşu
+
+- `#ana` → ana sayfa
+- `#ecza` → ecza dolabı
+- Telefonun geri tuşu ve tarayıcı geri tuşu çalışır.
+- Alt sayfadayken header'da "Geri" butonu çıkar.
+
+## Alt sayfa (pages/*.html) kuralları
+
+- Sayfa **tam HTML** olabilir (`<!DOCTYPE html> ... </html>`), iframe içinde kendi başına çalışır.
+- İçeride ayrı header/footer yapma — üstteki panel ve alttaki footer ana sayfadan geliyor.
+- Arka plan `#F7F4EF` (tema arka plan) olsun ki geçiş göze batmasın.
+- Tailwind kullanacaksan CDN + `tema` renk config'ini `index.html`'den kopyala.
+- iframe'den çıkınca sayfa DOM'dan silinir → timer/listener'lar otomatik temizlenir.
+
+## Ana sayfa davranışları
+
+- **Yapılacaklar:** Tik atılan görev `tamamlanmaTarihi` ile işaretlenir; ertesi gün (yerel gece yarısından sonra) otomatik silinir. Sayfa açılışında, 1 dakikalık kontrolde ve sekmeye dönünce temizlenir. Tik geri kaldırılırsa silme iptal olur.
+- **Bildirimler (sağ üst):** Önümüzdeki 1 ay içindeki etkinlikler + SKT'si 1 aydan az kalan veya süresi geçmiş ilaçlar, **"Etkinlikler" ve "İlaçlar" başlıkları altında gruplu** gösterilir. Öğeye tıklayınca ilgili sayfa açılır. Liste 5 dakikada bir, sayfa açılışında ve sekmeye dönünce yenilenir.
+- **Silme onayı:** Tüm silme işlemleri `onayIste()` ile onay ister.
+
+## Tema renkleri
+
+| Anahtar | Renk |
+|---|---|
+| arkaPlan | `#F7F4EF` |
+| kart | `#FCFBFA` |
+| kenar | `#EAE5DE` |
+| menu | `#8A9A86` |
+| menuKoyu | `#73836F` |
+| takvimBej | `#EFECE6` |
+| takvimYesil | `#D8E2DC` |
+| kiremit | `#C86D51` |
+| bildirim | `#FDF6E2` |
+| yazi | `#4A3B32` |
+| yaziAcik | `#8C7A6B` |
+
+## Firebase
+
+- Görevler / yemekler: `https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app`
+- Nöbet listesi: `https://dagci-ailesi-default-rtdb.firebaseio.com`
+
+Alt sayfalar da bu adresleri kullanabilir.
