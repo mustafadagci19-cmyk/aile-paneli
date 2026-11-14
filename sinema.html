@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sinema Kutusu</title>
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-main: #F7F4EF;           /* Ana sayfa arka planı */
+      --bg-card: #FCFBFA;           /* Kırık beyaz kartlar */
+
+      --nav-sage: #8A9A86;          /* Adaçayı yeşili */
+      --nav-sage-dark: #73836F;     /* Koyu adaçayı */
+      --nav-sage-light: #E9F0EA;    /* Açık adaçayı zemin */
+
+      --cal-beige: #EFECE6;         /* Bej yüzeyler */
+      --cal-soft-green: #D8E2DC;    /* Yumuşak yeşil vurgu */
+
+      --event-terracotta: #C86D51;  /* Kiremit tonu */
+      --event-terracotta-bg: #F8ECE8;
+
+      --alert-pale-yellow: #FDF6E2;
+      --alert-border: #E6CF8B;
+
+      /* Sinema vurgusu (ana sayfadaki kartla aynı indigo) */
+      --soft-indigo: #EEEDFB;
+      --soft-indigo-border: #DCD9F3;
+      --soft-indigo-text: #4338CA;
+
+      --soft-amber: #FAF0DF;
+      --soft-amber-border: #EBD9BC;
+      --soft-amber-text: #B45309;
+
+      --text-primary: #4A3B32;      /* Koyu kahve ana yazı */
+      --text-secondary: #8C7A6B;    /* Açık kahve alt yazı */
+      --border-color: #EAE5DE;      /* Sıcak bej kenarlık */
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Yatay kaydırılan filtre çipleri için ince kaydırma çubuğu */
+    .yatay-kaydirma {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .yatay-kaydirma::-webkit-scrollbar { display: none; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Ortak Üst Başlık -->
+  <header class="bg-[var(--nav-sage)] border-b border-[var(--border-color)] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[600px] mx-auto px-2.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-[var(--bg-card)] text-[var(--nav-sage-dark)] flex items-center justify-center border border-[var(--border-color)] shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[15px] font-extrabold text-[var(--bg-card)] tracking-tight leading-tight truncate">Sinema Kutusu</h1>
+        </div>
+      </div>
+
+      <button type="button" onclick="openStatsModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center transition-all shrink-0" title="İstatistikler" aria-label="İstatistikler">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.05A9 9 0 1020.95 13H12a1 1 0 01-1-1V3.05z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.5A8.5 8.5 0 0015.5 3v5.5H21z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="w-full max-w-[600px] mx-auto flex flex-col gap-3 p-2.5 pb-24">
+
+    <!-- Filtre Çipleri -->
+    <div id="filtreler" class="flex items-center gap-1.5 overflow-x-auto yatay-kaydirma -mx-0.5 px-0.5 pb-0.5"></div>
+
+    <!-- İçerik Izgarası -->
+    <div id="movie-grid" class="grid grid-cols-2 min-[460px]:grid-cols-3 gap-2 sm:gap-2.5"></div>
+
+    <!-- Yükleniyor -->
+    <div id="yukleniyor" class="py-14 text-center text-xs font-medium text-[var(--text-secondary)]">Arşiv yükleniyor…</div>
+
+    <!-- Boş Durum -->
+    <div id="empty-state" class="hidden flex-col items-center justify-center py-14 text-center px-4">
+      <div class="w-16 h-16 bg-[var(--cal-beige)] rounded-full flex items-center justify-center text-[var(--text-secondary)] mb-3 border border-[var(--border-color)]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+        </svg>
+      </div>
+      <p id="empty-title" class="text-[var(--text-primary)] font-semibold text-sm">Arşiv henüz boş</p>
+      <p id="empty-text" class="text-xs text-[var(--text-secondary)] mt-1 max-w-[240px] leading-snug">Sağ alttaki + butonuyla ilk film veya dizini ekle.</p>
+    </div>
+
+  </div>
+
+  <!-- Yeni Ekle Butonu (Yüzen) -->
+  <button type="button" onclick="openAddModal()" class="fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] flex items-center justify-center shadow-lg shadow-[#8A9A86]/30 border-4 border-[var(--bg-main)] active:scale-95 transition-all" title="Yeni ekle" aria-label="Yeni film veya dizi ekle">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-[var(--text-primary)] text-[var(--bg-card)] py-2.5 px-4 rounded-2xl text-xs font-semibold shadow-2xl text-center pointer-events-none opacity-0 transition-opacity duration-300 border border-[var(--border-color)]">
+    <span id="toast-mesaj">Kaydedildi</span>
+  </div>
+
+  <!-- Modal: Film / Dizi Ekle / Düzenle -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden bg-[var(--text-primary)]/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--bg-card)] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto border border-[var(--border-color)]">
+
+      <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+        <h3 id="modal-title" class="font-semibold text-[var(--text-primary)] text-sm sm:text-base">Yeni İçerik Ekle</h3>
+        <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors" aria-label="Kapat">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="content-form" onsubmit="handleFormSubmit(event)" class="space-y-3">
+        <input type="hidden" id="item-id">
+        <input type="hidden" id="original-node">
+
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Tür</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="tur" value="Film" checked class="peer sr-only">
+              <div class="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-secondary)] peer-checked:border-[var(--soft-indigo-border)] peer-checked:bg-[var(--soft-indigo)] peer-checked:text-[var(--soft-indigo-text)] font-semibold text-xs transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                </svg>
+                Film
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tur" value="Dizi" class="peer sr-only">
+              <div class="flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-secondary)] peer-checked:border-[var(--nav-sage)] peer-checked:bg-[var(--nav-sage-light)] peer-checked:text-[var(--nav-sage-dark)] font-semibold text-xs transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10M12 17v4M5 3h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                </svg>
+                Dizi
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="baslik" class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Başlık</label>
+          <input type="text" id="baslik" required placeholder="Örn: Recep İvedik 1" class="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--nav-sage)] transition-colors">
+        </div>
+
+        <div>
+          <label for="afis" class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Afiş Görsel URL (opsiyonel)</label>
+          <input type="url" id="afis" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--nav-sage)] transition-colors">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="durum" class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Durum</label>
+            <select id="durum" class="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--nav-sage)] transition-colors">
+              <option value="İzlenecek">İzlenecek</option>
+              <option value="İzlendi">İzlendi</option>
+            </select>
+          </div>
+          <div>
+            <label for="sure" class="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Süre (dakika)</label>
+            <input type="number" id="sure" min="0" inputmode="numeric" placeholder="Örn: 120" class="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--nav-sage)] transition-colors">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="notlar" class="block text-[11px] font-semibold text-[var(--text-secondary)]">Notlar / Bağlantı</label>
+            <a id="notlar-link" href="#" target="_blank" rel="noopener" class="hidden items-center gap-1 text-[10px] font-semibold text-[var(--nav-sage-dark)] hover:underline">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              Bağlantıyı aç
+            </a>
+          </div>
+          <textarea id="notlar" rows="2" placeholder="Kişisel görüşlerin veya bir bağlantı..." class="w-full px-3 py-2 text-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--nav-sage)] transition-colors resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="delete-btn" onclick="deleteCurrentItem()" class="hidden flex-1 items-center justify-center gap-1.5 bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] font-semibold py-2.5 rounded-xl hover:bg-[#F2DDD5] transition-colors text-xs border border-[#EBD5CD]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+            </svg>
+            Sil
+          </button>
+          <button type="submit" id="kaydet-btn" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold py-2.5 rounded-xl transition-colors text-xs shadow-md">
+            Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: İstatistikler -->
+  <div id="stats-modal" class="fixed inset-0 z-50 hidden bg-[var(--text-primary)]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--bg-card)] w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 border border-[var(--border-color)]">
+
+      <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+        <h3 class="font-semibold text-[var(--text-primary)] text-sm flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-[var(--soft-indigo)] text-[var(--soft-indigo-text)] flex items-center justify-center border border-[var(--soft-indigo-border)]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.05A9 9 0 1020.95 13H12a1 1 0 01-1-1V3.05z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.5A8.5 8.5 0 0015.5 3v5.5H21z" />
+            </svg>
+          </span>
+          İstatistikler
+        </h3>
+        <button type="button" onclick="closeStatsModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors" aria-label="Kapat">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-[var(--soft-indigo)] p-3 rounded-2xl border border-[var(--soft-indigo-border)] text-center">
+          <p class="text-[10.5px] text-[var(--soft-indigo-text)]/80 font-semibold">Toplam Film</p>
+          <p id="stat-film" class="text-xl font-bold text-[var(--soft-indigo-text)] mt-0.5">0</p>
+        </div>
+        <div class="bg-[var(--nav-sage-light)] p-3 rounded-2xl border border-[#D6E2D8] text-center">
+          <p class="text-[10.5px] text-[var(--nav-sage-dark)]/90 font-semibold">Toplam Dizi</p>
+          <p id="stat-dizi" class="text-xl font-bold text-[var(--nav-sage-dark)] mt-0.5">0</p>
+        </div>
+        <div class="bg-[var(--nav-sage-light)] p-3 rounded-2xl border border-[#D6E2D8] text-center">
+          <p class="text-[10.5px] text-[var(--nav-sage-dark)]/90 font-semibold">İzlendi</p>
+          <p id="stat-izlendi" class="text-xl font-bold text-[var(--nav-sage-dark)] mt-0.5">0</p>
+        </div>
+        <div class="bg-[var(--soft-amber)] p-3 rounded-2xl border border-[var(--soft-amber-border)] text-center">
+          <p class="text-[10.5px] text-[var(--soft-amber-text)]/90 font-semibold">İzlenecek</p>
+          <p id="stat-izlenecek" class="text-xl font-bold text-[var(--soft-amber-text)] mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div class="bg-[var(--alert-pale-yellow)]/70 p-3.5 rounded-2xl border border-[var(--alert-border)] text-center">
+        <p class="text-[10.5px] text-[var(--text-primary)] font-semibold">İzlenen Toplam Süre</p>
+        <p id="stat-sure" class="text-base font-bold text-[var(--text-primary)] mt-1">0 dk</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ana düğüm: SinemaKutusu altındaki filmler ve diziler
+    const BASE_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com/SinemaKutusu';
+
+    const FILTRELER = ['Tümü', 'Film', 'Dizi', 'İzlenecek', 'İzlendi'];
+
+    const VARSAYILAN_AFIS = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">' +
+      '<rect width="400" height="500" fill="#EFECE6"/>' +
+      '<g fill="none" stroke="#C9BFB2" stroke-width="7" stroke-linecap="round">' +
+      '<rect x="118" y="196" width="164" height="118" rx="16"/>' +
+      '<path d="M118 236h164M118 274h164M158 196v118M242 196v118"/>' +
+      '</g></svg>'
+    );
+
+    let allItems = {};
+    let activeFilter = 'Tümü';
+    let toastZaman = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchData();
+
+      document.getElementById('add-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'add-modal') closeAddModal();
+      });
+      document.getElementById('stats-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'stats-modal') closeStatsModal();
+      });
+      document.getElementById('notlar').addEventListener('input', notlarLinkGuncelle);
+    });
+
+    // HTML kaçışı
+    function kacis(deger) {
+      return String(deger == null ? '' : deger)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+    function onayIste(mesaj, baslik) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+          return window.parent.onayIste(mesaj, baslik);
+        }
+      } catch (err) {
+        // farklı kaynak (cross-origin) ise sessizce devam et
+      }
+      return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
+    }
+
+    function toastGoster(mesaj) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-mesaj').textContent = mesaj;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastZaman) clearTimeout(toastZaman);
+      toastZaman = setTimeout(() => {
+        toast.classList.add('opacity-0');
+        toast.classList.remove('opacity-100');
+      }, 2200);
+    }
+
+    // Firebase Realtime DB - SinemaKutusu altındaki filmler ve dizileri çekme
+    async function fetchData() {
+      try {
+        const res = await fetch(`${BASE_URL}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const data = await res.json() || {};
+        allItems = {};
+
+        if (data.filmler) {
+          Object.keys(data.filmler).forEach(id => {
+            allItems[id] = { ...data.filmler[id], node: 'filmler', tur: 'Film' };
+          });
+        }
+        if (data.diziler) {
+          Object.keys(data.diziler).forEach(id => {
+            allItems[id] = { ...data.diziler[id], node: 'diziler', tur: 'Dizi' };
+          });
+        }
+
+        renderGrid();
+      } catch (err) {
+        console.error('Veri çekilemedi:', err);
+        const yukleniyor = document.getElementById('yukleniyor');
+        if (yukleniyor) yukleniyor.classList.add('hidden');
+        toastGoster('Arşiv yüklenemedi');
+      }
+    }
+
+    function sayilariHesapla() {
+      const items = Object.values(allItems);
+      return {
+        'Tümü': items.length,
+        'Film': items.filter(i => i.tur === 'Film').length,
+        'Dizi': items.filter(i => i.tur === 'Dizi').length,
+        'İzlenecek': items.filter(i => i.durum !== 'İzlendi').length,
+        'İzlendi': items.filter(i => i.durum === 'İzlendi').length
+      };
+    }
+
+    function renderFilters() {
+      const kutu = document.getElementById('filtreler');
+      const sayilar = sayilariHesapla();
+
+      kutu.innerHTML = FILTRELER.map(filtre => {
+        const aktif = activeFilter === filtre;
+        const sinif = aktif
+          ? 'bg-[var(--nav-sage)] text-[var(--bg-card)] border-[var(--nav-sage)] shadow-sm'
+          : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-color)] hover:bg-[var(--cal-beige)]';
+        const sayiSinifi = aktif ? 'text-[var(--bg-card)]/70' : 'text-[var(--text-secondary)]/60';
+
+        return `<button type="button" onclick="setFilter('${filtre}')" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-all ${sinif}">
+          ${filtre}
+          <span class="text-[9.5px] font-bold ${sayiSinifi}">${sayilar[filtre]}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function sureMetni(dakika) {
+      const n = Number(dakika) || 0;
+      if (n <= 0) return 'Süre yok';
+      const saat = Math.floor(n / 60);
+      const kalan = n % 60;
+      if (saat && kalan) return `${saat} sa ${kalan} dk`;
+      if (saat) return `${saat} sa`;
+      return `${kalan} dk`;
+    }
+
+    function tipIkonu(tur) {
+      if (tur === 'Dizi') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" class="h-[11px] w-[11px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10M12 17v4M5 3h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+        </svg>`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" class="h-[11px] w-[11px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+      </svg>`;
+    }
+
+    // Liste görünümünü render etme
+    function renderGrid() {
+      const grid = document.getElementById('movie-grid');
+      const emptyState = document.getElementById('empty-state');
+      const yukleniyor = document.getElementById('yukleniyor');
+      const emptyTitle = document.getElementById('empty-title');
+      const emptyText = document.getElementById('empty-text');
+
+      if (yukleniyor) yukleniyor.classList.add('hidden');
+
+      renderFilters();
+      grid.innerHTML = '';
+
+      const keys = Object.keys(allItems).sort((a, b) => {
+        return (Number(allItems[b].guncellenmeTarihi) || 0) - (Number(allItems[a].guncellenmeTarihi) || 0);
+      });
+
+      const filteredKeys = keys.filter(key => {
+        const item = allItems[key];
+        if (activeFilter === 'Tümü') return true;
+        if (activeFilter === 'Film' || activeFilter === 'Dizi') return item.tur === activeFilter;
+        if (activeFilter === 'İzlendi') return item.durum === 'İzlendi';
+        if (activeFilter === 'İzlenecek') return item.durum !== 'İzlendi';
+        return true;
+      });
+
+      if (filteredKeys.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+
+        if (keys.length === 0) {
+          emptyTitle.textContent = 'Arşiv henüz boş';
+          emptyText.textContent = 'Sağ alttaki + butonuyla ilk film veya dizini ekle.';
+        } else {
+          emptyTitle.textContent = 'Bu filtrede içerik yok';
+          emptyText.textContent = 'Başka bir filtre seçebilir veya yeni bir içerik ekleyebilirsin.';
+        }
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+
+      filteredKeys.forEach(id => {
+        const item = allItems[id];
+        const afisUrl = item.afis && String(item.afis).trim() !== '' ? String(item.afis).trim() : VARSAYILAN_AFIS;
+        const izlendi = item.durum === 'İzlendi';
+        const notVar = item.notlar && String(item.notlar).trim() !== '';
+
+        const rozetRenk = item.tur === 'Dizi'
+          ? 'bg-[var(--nav-sage-light)]/90 text-[var(--nav-sage-dark)] border-[#D6E2D8]'
+          : 'bg-[var(--soft-indigo)]/90 text-[var(--soft-indigo-text)] border-[var(--soft-indigo-border)]';
+
+        grid.insertAdjacentHTML('beforeend', `
+          <div onclick="openEditModal('${id}')" class="bg-[var(--bg-card)] rounded-2xl overflow-hidden shadow-sm border border-[var(--border-color)] flex flex-col cursor-pointer active:scale-[0.98] transition-transform">
+            <div class="relative w-full aspect-[4/5] bg-[var(--cal-beige)] overflow-hidden">
+              <img src="${kacis(afisUrl)}" alt="${kacis(item.baslik)}" loading="lazy" class="w-full h-full object-cover ${izlendi ? 'opacity-90 saturate-[0.85]' : ''}">
+              <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold backdrop-blur-sm border ${rozetRenk}">
+                  ${tipIkonu(item.tur)}${item.tur}
+                </span>
+                ${izlendi ? `<span class="w-6 h-6 rounded-full bg-[var(--nav-sage)] text-[var(--bg-card)] flex items-center justify-center shadow-sm border border-white/40 shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>` : ''}
+              </div>
+            </div>
+
+            <div class="p-2 flex flex-col gap-1.5 flex-1">
+              <h4 class="font-semibold text-[12px] leading-snug text-[var(--text-primary)] line-clamp-2">${kacis(item.baslik || 'İsimsiz')}</h4>
+
+              <div class="mt-auto flex items-center justify-between gap-1 text-[9.5px] font-medium">
+                <span class="inline-flex items-center gap-1 text-[var(--text-secondary)] min-w-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="9" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                  </svg>
+                  <span class="truncate">${sureMetni(item.sure)}</span>
+                  ${notVar ? `<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0 text-[var(--event-terracotta)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h9M8 11h9M8 16h5M4 4h.01M4 9h.01M4 14h.01M4 19h.01" />
+                  </svg>` : ''}
+                </span>
+
+                <span class="inline-flex items-center gap-1 shrink-0 ${izlendi ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-secondary)]'}">
+                  <span class="w-1.5 h-1.5 rounded-full ${izlendi ? 'bg-[var(--nav-sage)]' : 'bg-[#C58B45]'}"></span>
+                  ${item.durum || 'İzlenecek'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      // Bozuk afişlerde varsayılan görsele dön
+      grid.querySelectorAll('img').forEach(img => {
+        img.addEventListener('error', () => {
+          img.src = VARSAYILAN_AFIS;
+        }, { once: true });
+      });
+
+      updateStats();
+    }
+
+    function setFilter(filtre) {
+      activeFilter = filtre;
+      renderGrid();
+
+      const secili = document.querySelector(`#filtreler button[onclick="setFilter('${filtre}')"]`);
+      if (secili && typeof secili.scrollIntoView === 'function') {
+        secili.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    // Form işleme (filmler / diziler düğümlerine ekleme veya güncelleme)
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('item-id').value;
+      const originalNode = document.getElementById('original-node').value;
+      const tur = document.querySelector('input[name="tur"]:checked').value;
+      const baslik = document.getElementById('baslik').value.trim();
+      const afis = document.getElementById('afis').value.trim();
+      const durum = document.getElementById('durum').value;
+      const sure = parseInt(document.getElementById('sure').value, 10) || 0;
+      const notlar = document.getElementById('notlar').value.trim();
+
+      if (!baslik) {
+        toastGoster('Başlık gerekli');
+        document.getElementById('baslik').focus();
+        return;
+      }
+
+      const targetNode = tur === 'Film' ? 'filmler' : 'diziler';
+      const payload = { baslik, afis, durum, sure, notlar, guncellenmeTarihi: Date.now() };
+
+      const kaydetBtn = document.getElementById('kaydet-btn');
+      const eskiMetin = kaydetBtn.textContent;
+      kaydetBtn.disabled = true;
+      kaydetBtn.textContent = 'Kaydediliyor…';
+
+      try {
+        if (id) {
+          if (originalNode && originalNode !== targetNode) {
+            // Tür değişti: eski düğümden sil, yenisine ekle
+            const silRes = await fetch(`${BASE_URL}/${originalNode}/${id}.json`, { method: 'DELETE' });
+            if (!silRes.ok) throw new Error('Silme başarısız');
+            const ekleRes = await fetch(`${BASE_URL}/${targetNode}.json`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!ekleRes.ok) throw new Error('Ekleme başarısız');
+          } else {
+            const guncelRes = await fetch(`${BASE_URL}/${targetNode}/${id}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!guncelRes.ok) throw new Error('Güncelleme başarısız');
+          }
+          toastGoster('Güncellendi');
+        } else {
+          const ekleRes = await fetch(`${BASE_URL}/${targetNode}.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!ekleRes.ok) throw new Error('Ekleme başarısız');
+          toastGoster('Eklendi');
+        }
+
+        closeAddModal();
+        await fetchData();
+      } catch (err) {
+        console.error('Kaydedilemedi:', err);
+        toastGoster('Kaydedilemedi');
+      } finally {
+        kaydetBtn.disabled = false;
+        kaydetBtn.textContent = eskiMetin;
+      }
+    }
+
+    // Silme işlemi (ana panelin onay penceresiyle)
+    async function deleteCurrentItem() {
+      const id = document.getElementById('item-id').value;
+      const node = document.getElementById('original-node').value;
+      if (!id || !node) return;
+
+      const onay = await onayIste('Bu içerik arşivden kalıcı olarak silinecek.', 'İçerik silinsin mi?');
+      if (!onay) return;
+
+      try {
+        const res = await fetch(`${BASE_URL}/${node}/${id}.json`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Silme başarısız');
+        closeAddModal();
+        toastGoster('Silindi');
+        await fetchData();
+      } catch (err) {
+        console.error('Silinemedi:', err);
+        toastGoster('Silinemedi');
+      }
+    }
+
+    // Modal aç / kapat
+    function openAddModal() {
+      document.getElementById('content-form').reset();
+      document.getElementById('item-id').value = '';
+      document.getElementById('original-node').value = '';
+      document.getElementById('modal-title').textContent = 'Yeni İçerik Ekle';
+      document.getElementById('delete-btn').classList.add('hidden');
+      document.getElementById('delete-btn').classList.remove('flex');
+      notlarLinkGuncelle();
+      document.getElementById('add-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('baslik').focus(), 80);
+    }
+
+    function openEditModal(id) {
+      const item = allItems[id];
+      if (!item) return;
+
+      document.getElementById('item-id').value = id;
+      document.getElementById('original-node').value = item.node;
+      document.getElementById('modal-title').textContent = 'İçeriği Düzenle';
+      document.querySelector(`input[name="tur"][value="${item.tur}"]`).checked = true;
+      document.getElementById('baslik').value = item.baslik || '';
+      document.getElementById('afis').value = item.afis || '';
+      document.getElementById('durum').value = item.durum || 'İzlenecek';
+      document.getElementById('sure').value = item.sure || '';
+      document.getElementById('notlar').value = item.notlar || '';
+
+      notlarLinkGuncelle();
+      document.getElementById('delete-btn').classList.remove('hidden');
+      document.getElementById('delete-btn').classList.add('flex');
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function notlarLinkGuncelle() {
+      const link = document.getElementById('notlar-link');
+      const deger = document.getElementById('notlar').value.trim();
+
+      if (/^https?:\/\/\S+$/i.test(deger)) {
+        link.href = deger;
+        link.classList.remove('hidden');
+        link.classList.add('inline-flex');
+      } else {
+        link.removeAttribute('href');
+        link.classList.add('hidden');
+        link.classList.remove('inline-flex');
+      }
+    }
+
+    function openStatsModal() {
+      updateStats();
+      document.getElementById('stats-modal').classList.remove('hidden');
+    }
+
+    function closeStatsModal() {
+      document.getElementById('stats-modal').classList.add('hidden');
+    }
+
+    // İstatistikleri hesaplama
+    function updateStats() {
+      const items = Object.values(allItems);
+
+      const film = items.filter(i => i.tur === 'Film').length;
+      const dizi = items.filter(i => i.tur === 'Dizi').length;
+      const izlendi = items.filter(i => i.durum === 'İzlendi').length;
+      const izlenecek = items.filter(i => i.durum !== 'İzlendi').length;
+
+      let toplamDakika = 0;
+      items.forEach(item => {
+        if (item.durum === 'İzlendi') toplamDakika += parseInt(item.sure, 10) || 0;
+      });
+
+      const saat = Math.floor(toplamDakika / 60);
+      const kalan = toplamDakika % 60;
+
+      document.getElementById('stat-film').textContent = film;
+      document.getElementById('stat-dizi').textContent = dizi;
+      document.getElementById('stat-izlendi').textContent = izlendi;
+      document.getElementById('stat-izlenecek').textContent = izlenecek;
+      document.getElementById('stat-sure').textContent =
+        toplamDakika > 0 ? (saat ? `${saat} sa ${kalan} dk` : `${kalan} dk`) : '0 dk';
+    }
+  </script>
+</body>
+</html>

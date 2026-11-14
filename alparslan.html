@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alparslan'ın Gelişim & Ek Gıda Takibi</title>
+    <!-- Firebase SDK (Realtime Database için) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh5pHbFSOJKZYUYNlhldTgy8JAZzRXDB1v466EpddFysZplhp0rhLZN_4IUYpEFGg2zpsD2X9U5K1oZE-8izgt7NrHLEnRUDtD8UJqkjwlLQk-wW6zn2-y5NAVhBDRPgJpTOevUfgo12dKjmqN7x6lmoNhT2WKFVWwC48OMTF1udsKUPDeoN_-iCybrQq6u/s320/Gemini_Generated_Image_n3xzv2n3xzv2n3xz.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            padding-top: 14px;
+            padding-bottom: 85px;
+            position: relative;
+        }
+
+        /* SAYFA GÖRÜNÜM KONTROLÜ (SEKMELER) */
+        .page-section {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .page-section.active-page {
+            display: flex;
+        }
+
+        /* EN ÜST GİRİŞ ALANI (EK GIDA) */
+        .top-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 253, 231, 0.95);
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 2px solid #ffd54f;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-input {
+            flex: 1;
+            width: 0;
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #4e342e;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .text-input::placeholder {
+            color: #bcaaa4;
+        }
+
+        .add-btn {
+            background: #ffb74d;
+            border: 2px solid #ffa726;
+            color: #ffffff;
+            padding: 0 18px;
+            border-radius: 12px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(255, 183, 77, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* KARTLARIN LİSTESİ (EK GIDA) */
+        .list-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 15px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+
+        /* TEMEL EK GIDA KART YAPISI */
+        .card-item {
+            padding: 14px 16px;
+            border-radius: 18px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+            border-width: 2px;
+            border-style: solid;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            gap: 8px;
+        }
+
+        .card-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .card-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mini-badge {
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .toggle-arrow {
+            font-size: 14px;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+            background: rgba(255, 255, 255, 0.6);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            flex-shrink: 0;
+        }
+
+        .card-item.open .toggle-arrow {
+            transform: rotate(180deg);
+        }
+
+        .card-details {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            border-top: 2px dashed rgba(0, 0, 0, 0.1);
+            padding-top: 12px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .card-item.open .card-details {
+            display: flex;
+        }
+
+        .card-actions-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn {
+            background: rgba(255, 82, 82, 0.15);
+            border: 2px solid #ef5350;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(239, 83, 80, 0.2);
+            flex-shrink: 0;
+        }
+
+        .delete-btn:active {
+            transform: scale(0.95);
+        }
+
+        .delete-confirm-box {
+            display: none;
+            background: rgba(255, 235, 238, 0.98);
+            border: 2px dashed #ef5350;
+            padding: 8px 12px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .delete-confirm-box span {
+            font-size: 13px;
+            font-weight: 700;
+            color: #c62828;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .conf-btn {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .yes-btn {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .no-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .tested-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px dashed rgba(0, 0, 0, 0.15);
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .tested-checkbox {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #2e7d32;
+            flex-shrink: 0;
+        }
+
+        .card-item.is-tested .tested-container {
+            background: #e8f5e9;
+            border: 2px solid #81c784;
+            color: #2e7d32;
+        }
+
+        .rating-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .rate-btn {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 10px 2px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #333333;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .rate-btn.active-beğendi { background: #2e7d32; border-color: #1b5e20; color: #ffffff; }
+        .rate-btn.active-kararsız { background: #fbc02d; border-color: #f57f17; color: #ffffff; }
+        .rate-btn.active-beğenmedi { background: #c62828; border-color: #b71c1c; color: #ffffff; }
+
+        .allergy-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .allergy-btn {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 8px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #333333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .allergy-btn.active-temiz { background: #0288d1; border-color: #01579b; color: #ffffff; }
+        .allergy-btn.active-alerji { background: #d32f2f; border-color: #b71c1c; color: #ffffff; }
+
+        .divider {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 2px;
+            margin: 5px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .divider span {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffb74d;
+            color: #ffffff;
+            font-size: 12px;
+            padding: 4px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            white-space: nowrap;
+        }
+
+        /* --- BÜYÜME (BOY/KİLO) TAKİP SAYFASI STİLLERİ --- */
+        .growth-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 20px;
+        }
+
+        .growth-form-card {
+            background: rgba(255, 253, 231, 0.96);
+            border: 2px solid #ffd54f;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .growth-inputs-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .growth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .growth-input-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6d4c41;
+            text-align: center;
+        }
+
+        .growth-input {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 10px;
+            padding: 10px 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4e342e;
+            outline: none;
+            text-align: center;
+        }
+
+        .growth-date-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .growth-date-row label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #6d4c41;
+        }
+
+        /* Tarih Kutusunun İçindeki Çarpı Butonu İçin Yapı */
+        .date-input-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .date-input-wrapper input {
+            padding-right: 36px !important;
+        }
+
+        .clear-date-btn {
+            position: absolute;
+            right: 10px;
+            background: #ffe082;
+            border: none;
+            color: #5d4037;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .clear-date-btn:active {
+            transform: scale(0.9);
+            background: #ffd54f;
+        }
+
+        .growth-save-btn {
+            background: linear-gradient(135deg, #ffb74d, #ffa726);
+            border: 2px solid #fb8c00;
+            color: #ffffff;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(255, 183, 77, 0.3);
+            transition: all 0.2s ease;
+            margin-top: 4px;
+        }
+
+        .growth-save-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Büyüme Geçmiş Listesi / Akordiyon Kartlar */
+        .growth-list-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 20px;
+        }
+
+        .growth-card-item {
+            background: rgba(255, 248, 225, 0.96);
+            border: 2px solid #ffb74d;
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .growth-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .growth-card-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .growth-card-details {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 2px dashed rgba(255, 183, 77, 0.5);
+            padding-top: 10px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .growth-card-item.open .growth-card-details {
+            display: flex;
+        }
+
+        .growth-card-details-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 2px;
+        }
+
+        .growth-delete-btn {
+            background: rgba(255, 82, 82, 0.12);
+            border: 1.5px solid #ef5350;
+            border-radius: 8px;
+            font-size: 11px;
+            padding: 3px 8px;
+            color: #c62828;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .growth-delete-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 82, 82, 0.25);
+        }
+
+        .growth-stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: #5d4037;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        /* SAYFA ÜSTÜ STANDART BUTON YAPISI */
+        .recipe-top-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 10px auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* TARİFLER ARAMA ÇUBUĞU */
+        .recipe-search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 15px auto;
+            background: rgba(255, 253, 231, 0.95);
+            padding: 8px 12px;
+            border-radius: 14px;
+            border: 2px solid #ffd54f;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+
+        .recipe-search-input {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: #4e342e;
+            outline: none;
+            font-weight: 500;
+        }
+
+        .recipe-search-input::placeholder {
+            color: #bcaaa4;
+        }
+
+        .footer-recipe-btn {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 15px auto;
+            background: linear-gradient(135deg, #ffb74d, #ffa726);
+            border: 2px solid #fb8c00;
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 183, 77, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .footer-recipe-btn:active {
+            transform: scale(0.96);
+        }
+
+        .recipe-fav-filter-btn {
+            width: 52px;
+            background: #ffffff;
+            border: 2px solid #ffb74d;
+            border-radius: 16px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            box-shadow: none;
+        }
+
+        .recipe-fav-filter-btn:active {
+            transform: scale(0.94);
+        }
+
+        .recipe-fav-filter-btn.active-filter {
+            background: #ffe0b2;
+            border-color: #e65100;
+        }
+
+        .recipe-grid-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding-bottom: 20px;
+        }
+
+        .recipe-card {
+            background: rgba(255, 243, 224, 0.96);
+            border: 2px solid #ffb74d;
+            border-radius: 16px;
+            padding: 10px 12px;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: fadeIn 0.3s ease;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            position: relative;
+            min-width: 0;
+        }
+
+        .recipe-card:active {
+            transform: scale(0.97);
+        }
+
+        .recipe-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .recipe-card-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            word-break: break-word;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .recipe-snippet {
+            font-size: 11px;
+            color: #6d4c41;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* --- ÖNEMLİ NOTLAR SAYFASI --- */
+        .herbs-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: 10px;
+        }
+
+        /* NOTLAR SAYFASI RENK FİLTRE ÇUBUĞU */
+        .note-filter-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(255, 253, 231, 0.9);
+            padding: 8px 12px;
+            border-radius: 14px;
+            border: 2px solid #ffd54f;
+        }
+
+        .filter-color-ball {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .filter-color-ball:active {
+            transform: scale(0.9);
+        }
+
+        .filter-color-ball.active-color-filter {
+            transform: scale(1.15);
+            border: 3px solid #333;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .herb-card {
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            border-width: 2px;
+            border-style: solid;
+            background: rgba(255, 253, 231, 0.96);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+
+        .herb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed rgba(0, 0, 0, 0.12);
+            padding-bottom: 10px;
+            gap: 10px;
+        }
+
+        .herb-title-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .herb-title {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+            flex: 1;
+            min-width: 0;
+            color: #4e342e;
+        }
+
+        .herb-timing {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 10px;
+            width: fit-content;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            flex-shrink: 0;
+            color: #333;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .herb-desc {
+            font-size: 13px;
+            line-height: 1.5;
+            word-break: break-word;
+            padding-left: 2px;
+            color: #4e342e;
+        }
+
+        .delete-herb-btn {
+            background: rgba(255, 82, 82, 0.12);
+            border: 2px solid #ef5350;
+            border-radius: 10px;
+            font-size: 12px;
+            padding: 6px 10px;
+            color: #c62828;
+            cursor: pointer;
+            font-weight: 700;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .delete-herb-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 82, 82, 0.25);
+        }
+
+        /* GÜNLÜK ÖNERİ KÖŞESİ */
+        .notes-bottom-advice-content {
+            background: rgba(225, 245, 254, 0.96);
+            border: 2px solid #81d4fa;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            font-size: 13px;
+            color: #01579b;
+            line-height: 1.5;
+            font-weight: 700;
+            margin: 14px auto 24px auto;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* AYARLAR & İSTATİSTİK SAYFASI STİLLERİ */
+        .settings-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 20px;
+        }
+
+        .settings-card {
+            background: rgba(255, 253, 231, 0.96);
+            border: 2px solid #ffd54f;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .settings-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+        }
+
+        .settings-desc {
+            font-size: 12px;
+            color: #6d4c41;
+            line-height: 1.4;
+        }
+
+        .birthdate-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .settings-input {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 16px;
+            color: #4e342e;
+            outline: none;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            min-width: 0;
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: 800;
+            color: #e65100;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #795548;
+        }
+
+        .settings-action-btn {
+            background: rgba(255, 82, 82, 0.12);
+            border: 2px dashed #ef5350;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .settings-action-btn:active {
+            transform: scale(0.97);
+            background: rgba(255, 82, 82, 0.25);
+        }
+
+        /* MODALLAR */
+        .recipe-detail-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 2500;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .recipe-detail-content {
+            background: #fffdef;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            border: 3px solid #ffb74d;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .recipe-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed #ffe082;
+            padding-bottom: 10px;
+            gap: 8px;
+        }
+
+        .recipe-detail-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .recipe-detail-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .recipe-detail-fav-btn {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 2px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            line-height: 1;
+            opacity: 0.35;
+        }
+
+        .recipe-detail-fav-btn.active-dino {
+            opacity: 1;
+        }
+
+        .recipe-detail-fav-btn:active {
+            transform: scale(1.2);
+        }
+
+        .recipe-full-block {
+            background: rgba(255, 243, 224, 0.7);
+            border: 2px solid #ffe082;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #3e2723;
+            line-height: 1.4;
+        }
+
+        .recipe-full-block b {
+            color: #d84315;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background: #fffdef;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            border: 3px solid #ffb74d;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: #e65100;
+            gap: 8px;
+        }
+
+        .close-modal-btn {
+            background: #ffe082;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #5d4037;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .modal-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .modal-input-group label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #5d4037;
+        }
+
+        .modal-textarea, .modal-text-input {
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #ffe082;
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #4e342e;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .modal-textarea {
+            resize: none;
+            height: 65px;
+        }
+
+        /* RENK SEÇİM ALANI (MODAL İÇİ) */
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .color-option-ball {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .color-option-ball:active {
+            transform: scale(0.9);
+        }
+
+        .color-option-ball.selected-ball {
+            transform: scale(1.18);
+            border: 3px solid #333;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .save-recipe-btn {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            border: 2px solid #2e7d32;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(67, 160, 71, 0.3);
+            transition: all 0.2s ease;
+            margin-top: 5px;
+        }
+
+        .save-recipe-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* EN ALT SABİT MENÜ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 253, 231, 0.95);
+            backdrop-filter: blur(8px);
+            border-top: 2px solid #ffd54f;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 1500;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #8d6e63;
+            font-size: 10px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item span.nav-icon {
+            font-size: 18px;
+        }
+
+        .nav-item.active-nav {
+            color: #e65100;
+        }
+
+        .nav-item.active-nav span.nav-icon {
+            transform: scale(1.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. SAYFA: EK GIDA TAKİBİ -->
+    <div id="foodPage" class="page-section">
+        <div class="top-container">
+            <input type="text" id="itemInput" class="text-input" placeholder="Sebze, meyve veya püre yaz...">
+            <button type="button" class="add-btn" id="addBtn">🥄</button>
+        </div>
+        <div id="listContainer" class="list-container"></div>
+    </div>
+
+    <!-- 2. SAYFA: GELİŞİM TAKİBİ -->
+    <div id="growthPage" class="page-section">
+        <div class="growth-container">
+            <!-- Ölçüm Ekleme Form Kartı -->
+            <div class="growth-form-card">
+                <div class="settings-title">📏 Gelişim Takibi</div>
+                <div class="growth-date-row">
+                    <label>Ölçüm Tarihi (GG.AA.YYYY):</label>
+                    <div class="date-input-wrapper">
+                        <input type="text" id="growthDateInput" class="settings-input" placeholder="GG.AA.YYYY" inputmode="numeric" maxlength="10">
+                        <button type="button" class="clear-date-btn" id="clearDateBtn" title="Tarihi Temizle">✕</button>
+                    </div>
+                </div>
+                <div class="growth-inputs-row">
+                    <div class="growth-input-group">
+                        <label>Boy (cm)</label>
+                        <input type="number" step="0.1" id="growthHeightInput" class="growth-input" placeholder="Örn: 70">
+                    </div>
+                    <div class="growth-input-group">
+                        <label>Kilo</label>
+                        <input type="number" id="growthWeightInput" class="growth-input" placeholder="Örn: 7500">
+                    </div>
+                    <div class="growth-input-group">
+                        <label>Baş Çev. (cm)</label>
+                        <input type="number" step="0.1" id="growthHeadInput" class="growth-input" placeholder="Örn: 44">
+                    </div>
+                </div>
+                <button type="button" class="growth-save-btn" id="saveGrowthBtn">Ölçümü Kaydet ✔️</button>
+            </div>
+
+            <!-- Geçmiş Ölçüm Listesi (Akordiyon) -->
+            <div id="growthListContainer" class="growth-list-container"></div>
+        </div>
+    </div>
+
+    <!-- 3. SAYFA: TARİF DEFTERİ -->
+    <div id="recipePage" class="page-section">
+        <div class="recipe-top-bar">
+            <button type="button" class="footer-recipe-btn" id="openRecipeModalBtn" style="margin: 0;">
+                <span style="font-size: 20px;">📖</span> Alparslan İçin Yeni Tarif Ekle
+            </button>
+            <button type="button" class="recipe-fav-filter-btn" id="recipeFavFilterBtn" title="Favori Tarifler">
+                🦕
+            </button>
+        </div>
+        <!-- Tarifler Arama Kutusu -->
+        <div class="recipe-search-bar">
+            <input type="text" id="recipeSearchInput" class="recipe-search-input" placeholder="🔍 Tarif adı veya malzeme ara...">
+        </div>
+        <div id="recipeListContainer" class="recipe-grid-container"></div>
+    </div>
+
+    <!-- 4. SAYFA: ÖNEMLİ NOTLAR -->
+    <div id="herbsPage" class="page-section">
+        <button type="button" class="footer-recipe-btn" id="openHerbModalBtn" style="background: linear-gradient(135deg, #66bb6a, #43a047); border-color: #388e3c; margin-bottom: 12px;">
+            <span style="font-size: 20px;">📝</span> Not Ekle
+        </button>
+
+        <!-- 6 RENK FİLTRE ÇUBUĞU -->
+        <div class="note-filter-bar" id="noteFilterBar"></div>
+
+        <div id="herbsListContainer" class="herbs-container"></div>
+
+        <!-- GÜNLÜK İPUCU KÖŞESİ -->
+        <div class="notes-bottom-advice-content" id="notesBottomAdviceBox">
+            <span>💡</span> <span id="adviceTextContent">Yükleniyor...</span>
+        </div>
+    </div>
+
+    <!-- 5. SAYFA: AYARLAR & İSTATİSTİKLER -->
+    <div id="settingsPage" class="page-section">
+        <div class="settings-container">
+            <!-- Doğum Tarihi & Yaş Kartı -->
+            <div class="settings-card">
+                <div class="settings-title">👶 Alparslan</div>
+                <div class="birthdate-row">
+                    <label style="font-size: 12px; font-weight: 700; color: #5d4037;">Doğum Tarihi (GG.AA.YYYY):</label>
+                    <input type="text" id="birthDateInput" class="settings-input" placeholder="GG.AA.YYYY" inputmode="numeric" maxlength="10">
+                </div>
+                <div id="ageResultBox" style="font-size: 14px; font-weight: 800; color: #2e7d32; background: #e8f5e9; padding: 12px; border-radius: 12px; border: 1px solid #a5d6a7; text-align: center; word-break: break-word;">
+                    Hesaplanıyor...
+                </div>
+            </div>
+
+            <!-- İstatistikler Kartı -->
+            <div class="settings-card">
+                <div class="settings-title">📊 Minik Gurme İstatistikleri</div>
+                <div class="settings-desc">Şu ana kadar denenen lezzetler ve kayıtlı tarif özetleri:</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-number" id="statTotalFood">0</span>
+                        <span class="stat-label">Toplam Besin</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="statTestedFood">0</span>
+                        <span class="stat-label">3 Gün Denenen</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="statLovedFood">0</span>
+                        <span class="stat-label">Severek Yedi 👶</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="statRecipes">0</span>
+                        <span class="stat-label">Tarif Defteri</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EN ALT SABİT MENÜ -->
+    <nav class="bottom-nav">
+        <button type="button" class="nav-item" id="navFoodBtn">
+            <span class="nav-icon">🥑</span>
+            <span>Ek Gıda</span>
+        </button>
+        <button type="button" class="nav-item" id="navGrowthBtn">
+            <span class="nav-icon">📈</span>
+            <span>Gelişim</span>
+        </button>
+        <button type="button" class="nav-item" id="navRecipeBtn">
+            <span class="nav-icon">📖</span>
+            <span>Tarifler</span>
+        </button>
+        <button type="button" class="nav-item" id="navHerbsBtn">
+            <span class="nav-icon">📝</span>
+            <span>Notlar</span>
+        </button>
+        <button type="button" class="nav-item" id="navSettingsBtn">
+            <span class="nav-icon">📊</span>
+            <span>İstatistik</span>
+        </button>
+    </nav>
+
+    <!-- TARİF EKLEME / DÜZENLEME MODAL -->
+    <div class="modal-overlay" id="recipeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalMainTitle">Minik Tarif Defteri</span>
+                <button type="button" class="close-modal-btn" id="closeModalBtn">✕</button>
+            </div>
+            
+            <div class="modal-input-group">
+                <label>Tarif Adı / Yemek İsmi</label>
+                <input type="text" id="recipeTitleInput" class="modal-text-input" placeholder="Örn: Balkabaklı Bebe Püresi">
+            </div>
+
+            <div class="modal-input-group">
+                <label>🥕 Malzemeler (Gerekli Malzemeler)</label>
+                <textarea id="recipeIngredientsInput" class="modal-textarea" placeholder="Örn: 1 dilim balkabağı, zeytinyağı..."></textarea>
+            </div>
+
+            <div class="modal-input-group">
+                <label>🍲 Hazırlanışı / Tarif Adımları</label>
+                <textarea id="recipeStepsInput" class="modal-textarea" placeholder="Örn: Buharda haşlayıp püre yapın..."></textarea>
+            </div>
+
+            <button type="button" class="save-recipe-btn" id="saveRecipeBtn">Tarifi Deftere Ekle ✔️</button>
+        </div>
+    </div>
+
+    <!-- BÜYÜK TARİF DETAY MODALI -->
+    <div class="recipe-detail-overlay" id="recipeDetailModal">
+        <div class="recipe-detail-content">
+            <div class="recipe-detail-header">
+                <div class="recipe-detail-title-area">
+                    <button type="button" class="recipe-detail-fav-btn" id="modalRecipeFavBtn" title="Favorilere Ekle">🦕</button>
+                    <div class="recipe-detail-title" id="modalRecipeTitle">🥣 Tarif Adı</div>
+                </div>
+                <button type="button" class="close-modal-btn" id="closeRecipeDetailBtn">✕</button>
+            </div>
+
+            <div class="recipe-full-block">
+                <b>🥕 Malzemeler:</b>
+                <span id="modalRecipeIngredients" style="white-space: pre-wrap;"></span>
+            </div>
+
+            <div class="recipe-full-block">
+                <b>🍲 Hazırlanışı / Tarif:</b>
+                <span id="modalRecipeSteps" style="white-space: pre-wrap;"></span>
+            </div>
+
+            <div style="border-top: 2px dashed #ffe082; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <button type="button" id="recipeDetailEditBtn" style="background: #ffa726; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;">✏️ Düzenle</button>
+                <button type="button" class="delete-btn" id="recipeDetailDeleteBtn" style="font-size: 13px; padding: 6px 12px; gap: 6px; background: rgba(255, 82, 82, 0.15); border: 2px solid #ef5350; border-radius: 10px; cursor: pointer; font-weight: 700; color: #c62828;">❌ Sil</button>
+            </div>
+
+            <div class="delete-confirm-box" id="recipeDetailConfirmBox">
+                <span>Bu tarif silinsin mi?</span>
+                <div class="confirm-actions">
+                    <button type="button" class="conf-btn yes-btn" id="recipeDetailYesBtn">Sil ✔️</button>
+                    <button type="button" class="conf-btn no-btn" id="recipeDetailNoBtn">Vazgeç ❌</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YENİ NOT EKLEME MODALI -->
+    <div class="modal-overlay" id="herbModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Not Ekle</span>
+                <button type="button" class="close-modal-btn" id="closeHerbModalBtn">✕</button>
+            </div>
+            
+            <div class="modal-input-group">
+                <label>Not Başlığı (Zorunlu)</label>
+                <input type="text" id="herbNameInput" class="modal-text-input" placeholder="Örn: Alerji Durumu / Dikkat Edilecekler">
+            </div>
+
+            <div class="modal-input-group">
+                <label>Kategori / Zaman</label>
+                <input type="text" id="herbTimingInput" class="modal-text-input" placeholder="Örn: Genel Kural">
+            </div>
+
+            <!-- 6 CANLI TEMA RENGİ SEÇİM ALANI -->
+            <div class="modal-input-group">
+                <label>Etiket Renk Teması</label>
+                <div class="color-picker-row" id="colorPickerRow"></div>
+            </div>
+
+            <div class="modal-input-group">
+                <label>Not İçeriği (Zorunlu)</label>
+                <textarea id="herbDescInput" class="modal-textarea" placeholder="Notunuzu buraya yazın..."></textarea>
+            </div>
+
+            <button type="button" class="save-recipe-btn" id="saveHerbBtn">Notu Ekle ✔️</button>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Konfigürasyonu
+        const firebaseConfig = {
+            databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com"
+        };
+
+        // Firebase Başlatma
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const database = firebase.database();
+
+        // Tüm verileri /Alparslan düğümü altında saklıyoruz
+        const alparslanRef = database.ref('Alparslan');
+        const dbRef = alparslanRef.child('foods');
+        const foodsRef = dbRef;
+        const growthRef = alparslanRef.child('growth');
+        const recipesDbRef = alparslanRef.child('recipes');
+        const herbsDbRef = alparslanRef.child('notes');
+        const notesRef = herbsDbRef;
+        const settingsRef = alparslanRef.child('settings');
+
+        // Global State Variables & Color Palettes
+        let rawRecipeData = {};
+        let rawHerbData = {};
+        let showOnlyFavorites = false;
+        let activeRecipeIdForModal = null;
+        let isEditingRecipe = false;
+        let selectedNoteColorId = 'theme-yellow';
+        let activeNoteColorFilter = null;
+        let colorIndex = 0;
+
+        // HTML 'onclick' özelliklerinden sorunsuz erişilebilmesi için fonksiyonları window'a tanımlıyoruz:
+
+        window.showDeleteConfirm = function(id) {
+            const box = document.getElementById(`del-box-${id}`);
+            if (box) box.style.display = 'flex';
+        };
+
+        window.hideDeleteConfirm = function(id) {
+            const box = document.getElementById(`del-box-${id}`);
+            if (box) box.style.display = 'none';
+        };
+
+        window.deleteFood = function(id) {
+            dbRef.child(id).remove().then(() => {
+                console.log("Besin başarıyla silindi");
+            }).catch((err) => {
+                console.error("Silme hatası:", err);
+            });
+        };
+
+        window.showGrowthDeleteConfirm = function(id) {
+            const box = document.getElementById(`growth-del-box-${id}`);
+            if (box) box.style.display = 'flex';
+        };
+
+        window.hideGrowthDeleteConfirm = function(id) {
+            const box = document.getElementById(`growth-del-box-${id}`);
+            if (box) box.style.display = 'none';
+        };
+
+        window.deleteGrowthData = function(id) {
+            growthRef.child(id).remove().then(() => {
+                console.log("Gelişim kaydı silindi");
+            }).catch((err) => {
+                console.error("Gelişim silme hatası:", err);
+            });
+        };
+
+        window.showHerbDeleteConfirm = function(id) {
+            const box = document.getElementById(`herb-del-box-${id}`);
+            if (box) box.style.display = 'flex';
+        };
+
+        window.hideHerbDeleteConfirm = function(id) {
+            const box = document.getElementById(`herb-del-box-${id}`);
+            if (box) box.style.display = 'none';
+        };
+
+        window.deleteHerb = function(id) {
+            herbsDbRef.child(id).remove().catch((err) => {
+                console.error("Not silinirken hata oluştu: ", err);
+            });
+        };
+
+        window.toggleTested = function(id, status) {
+            dbRef.child(id).update({ tested: status });
+        };
+
+        window.setRating = function(id, rating) {
+            dbRef.child(id).once('value', (snapshot) => {
+                const currentRating = snapshot.val() ? snapshot.val().rating : '';
+                const newRating = (currentRating === rating) ? '' : rating;
+                dbRef.child(id).update({ rating: newRating });
+            });
+        };
+
+        window.setAllergy = function(id, allergy) {
+            dbRef.child(id).once('value', (snapshot) => {
+                const currentAllergy = snapshot.val() ? snapshot.val().allergy : '';
+                const newAllergy = (currentAllergy === allergy) ? '' : allergy;
+                dbRef.child(id).update({ allergy: newAllergy });
+            });
+        };
+
+        // Tarih yazarken noktaları otomatik ekleyen yardımcı fonksiyon
+        function formatDateInput(e) {
+            let value = e.target.value.replace(/\D/g, ''); // Sadece rakamları al
+            if (value.length > 8) value = value.substring(0, 8);
+            
+            let formatted = '';
+            if (value.length > 0) {
+                formatted = value.substring(0, 2);
+                if (value.length > 2) {
+                    formatted += '.' + value.substring(2, 4);
+                    if (value.length > 4) {
+                        formatted += '.' + value.substring(4, 8);
+                    }
+                }
+            }
+            e.target.value = formatted;
+        }
+
+        // Yaş Hesaplama Fonksiyonu
+        function calculateAge(birthDateStr) {
+            if (!birthDateStr || birthDateStr.length !== 10) return "Lütfen geçerli bir tarih girin (GG.AA.YYYY)";
+            const parts = birthDateStr.split('.');
+            if (parts.length !== 3) return "Lütfen geçerli bir tarih girin (GG.AA.YYYY)";
+
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1; // JS ayları 0-11 arasıdır
+            const year = parseInt(parts[2], 10);
+
+            const birth = new Date(year, month, day);
+            const now = new Date();
+
+            if (isNaN(birth.getTime())) return "Geçersiz tarih formatı";
+
+            let years = now.getFullYear() - birth.getFullYear();
+            let months = now.getMonth() - birth.getMonth();
+            let days = now.getDate() - birth.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            let totalMonths = (years * 12) + months;
+            
+            let resultText = `🎉 Alparslan bugün `;
+            if (years > 0) {
+                resultText += `${years} Yaş ${months} Aylık (${totalMonths} Aylık)`;
+            } else {
+                resultText += `${months} Aylık`;
+            }
+            if (days > 0) {
+                resultText += ` ${days} Günlük! 👶`;
+            } else {
+                resultText += `! 👶`;
+            }
+
+            return resultText;
+        }
+
+        function updateAgeDisplay() {
+            const birthInput = document.getElementById('birthDateInput');
+            const ageBox = document.getElementById('ageResultBox');
+            if (birthInput && ageBox) {
+                const ageText = calculateAge(birthInput.value);
+                ageBox.textContent = ageText;
+            }
+        }
+
+        const pastelColors = [
+            { bg: 'rgba(255, 235, 238, 0.95)', border: '#ffcdd2', title: '#c62828' },
+            { bg: 'rgba(232, 245, 233, 0.95)', border: '#c8e6c9', title: '#2e7d32' },
+            { bg: 'rgba(227, 242, 253, 0.95)', border: '#bbdefb', title: '#1565c0' },
+            { bg: 'rgba(255, 243, 224, 0.95)', border: '#ffe0b2', title: '#e65100' },
+            { bg: 'rgba(243, 229, 245, 0.95)', border: '#e1bee7', title: '#6a1b9a' },
+            { bg: 'rgba(224, 242, 241, 0.95)', border: '#b2dfdb', title: '#00695c' }
+        ];
+
+        const noteThemeColors = [
+            { id: 'theme-yellow', bg: '#fff9c4', border: '#fbc02d', text: '#f57f17' },
+            { id: 'theme-blue', bg: '#e1f5fe', border: '#03a9f4', text: '#0288d1' },
+            { id: 'theme-green', bg: '#e8f5e9', border: '#4caf50', text: '#2e7d32' },
+            { id: 'theme-pink', bg: '#fce4ec', border: '#ec407a', text: '#c2185b' },
+            { id: 'theme-purple', bg: '#f3e5f5', border: '#ab47bc', text: '#7b1fa2' },
+            { id: 'theme-orange', bg: '#fff3e0', border: '#ff9800', text: '#e65100' }
+        ];
+
+        function getFoodIcon(text) {
+            const str = text.toLowerCase();
+            if (str.includes('elma')) return '🍎';
+            if (str.includes('muz')) return '🍌';
+            if (str.includes('havuç')) return '🥕';
+            if (str.includes('kabak') || str.includes('balkabağı')) return '🎃';
+            if (str.includes('patates')) return '🥔';
+            if (str.includes('yoğurt')) return '🥛';
+            if (str.includes('çorba') || str.includes('püre')) return '🥣';
+            if (str.includes('avokado')) return '🥑';
+            if (str.includes('brokoli')) return '🥦';
+            if (str.includes('tavuk')) return '🍗';
+            if (str.includes('balık')) return '🐟';
+            if (str.includes('et') || str.includes('kıyma')) return '🥩';
+            if (str.includes('yumurta')) return '🥚';
+            if (str.includes('peynir')) return '🧀';
+            if (str.includes('armut')) return '🍐';
+            if (str.includes('şeftali')) return '🍑';
+            if (str.includes('çilek')) return '🍓';
+            return '🥑';
+        }
+
+        function renderColorPicker() {
+            const pickerRow = document.getElementById('colorPickerRow');
+            if (!pickerRow) return;
+            pickerRow.innerHTML = '';
+            noteThemeColors.forEach(theme => {
+                const ball = document.createElement('div');
+                ball.className = 'color-option-ball' + (theme.id === selectedNoteColorId ? ' selected-ball' : '');
+                ball.style.backgroundColor = theme.bg;
+                ball.style.borderColor = theme.border;
+                ball.onclick = () => {
+                    selectedNoteColorId = theme.id;
+                    renderColorPicker();
+                };
+                pickerRow.appendChild(ball);
+            });
+        }
+
+        function renderNoteFilterBar() {
+            const bar = document.getElementById('noteFilterBar');
+            if (!bar) return;
+            bar.innerHTML = '';
+
+            const allBall = document.createElement('div');
+            allBall.className = 'filter-color-ball' + (activeNoteColorFilter === null ? ' active-color-filter' : '');
+            allBall.style.backgroundColor = '#ffffff';
+            allBall.style.borderColor = '#999999';
+            allBall.title = 'Tüm Notlar';
+            allBall.onclick = () => {
+                activeNoteColorFilter = null;
+                renderNoteFilterBar();
+                renderHerbs();
+            };
+            bar.appendChild(allBall);
+
+            noteThemeColors.forEach(theme => {
+                const ball = document.createElement('div');
+                ball.className = 'filter-color-ball' + (activeNoteColorFilter === theme.id ? ' active-color-filter' : '');
+                ball.style.backgroundColor = theme.bg;
+                ball.style.borderColor = theme.border;
+                ball.onclick = () => {
+                    activeNoteColorFilter = (activeNoteColorFilter === theme.id) ? null : theme.id;
+                    renderNoteFilterBar();
+                    renderHerbs();
+                };
+                bar.appendChild(ball);
+            });
+        }
+
+        function toggleFavorite(id, currentStatus) {
+            recipesDbRef.child(id).update({ isFavorite: !currentStatus });
+        }
+
+        // Realtime Subscriptions
+        dbRef.on('value', (snapshot) => {
+            const listContainer = document.getElementById('listContainer');
+            if (listContainer) listContainer.innerHTML = '';
+            const data = snapshot.val();
+            let total = 0, tested = 0, loved = 0;
+            if (data) {
+                const entries = Object.entries(data);
+                total = entries.length;
+                entries.forEach(([id, itemData]) => {
+                    if (itemData.tested) tested++;
+                    if (itemData.rating === 'beğendi') loved++;
+                    createCardElement(id, itemData);
+                });
+                updateListOrder();
+            }
+            const elTotal = document.getElementById('statTotalFood');
+            const elTested = document.getElementById('statTestedFood');
+            const elLoved = document.getElementById('statLovedFood');
+            if (elTotal) elTotal.textContent = total;
+            if (elTested) elTested.textContent = tested;
+            if (elLoved) elLoved.textContent = loved;
+        });
+
+        recipesDbRef.on('value', (snapshot) => {
+            rawRecipeData = snapshot.val() || {};
+            renderRecipes();
+            if (activeRecipeIdForModal && rawRecipeData[activeRecipeIdForModal]) {
+                updateDetailModalFavState(rawRecipeData[activeRecipeIdForModal]);
+            }
+            const elRecipes = document.getElementById('statRecipes');
+            if (elRecipes) elRecipes.textContent = Object.keys(rawRecipeData).length;
+        });
+
+        growthRef.on('value', (snapshot) => {
+            const growthListContainer = document.getElementById('growthListContainer');
+            if (!growthListContainer) return;
+            growthListContainer.innerHTML = '';
+            const data = snapshot.val();
+            if (data) {
+                // En yeni tarihli ölçüm üstte olsun diye sıralıyoruz
+                const entries = Object.entries(data).sort((a, b) => {
+                    const dateA = a[1].date ? a[1].date.split('.').reverse().join('-') : '0';
+                    const dateB = b[1].date ? b[1].date.split('.').reverse().join('-') : '0';
+                    return new Date(dateB) - new Date(dateA);
+                });
+                entries.forEach(([id, item]) => {
+                    renderGrowthCard(id, item);
+                });
+            }
+        });
+
+        herbsDbRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            rawHerbData = data || {};
+            renderHerbs();
+        });
+
+        // Sayfa yüklendiğinde doğum tarihi ve verileri senkronize et
+        window.addEventListener('DOMContentLoaded', () => {
+            renderColorPicker();
+            renderNoteFilterBar();
+
+            // Bugünün tarihini GG.AA.YYYY formatında döndüren yardımcı fonksiyon
+            function getTodayString() {
+                const today = new Date();
+                const dd = String(today.getDate()).padStart(2, '0');
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const yyyy = today.getFullYear();
+                return `${dd}.${mm}.${yyyy}`;
+            }
+
+            const growthDateInput = document.getElementById('growthDateInput');
+            const clearDateBtn = document.getElementById('clearDateBtn');
+
+            if (growthDateInput) {
+                // Varsayılan olarak bugünün tarihini yüklüyoruz
+                growthDateInput.value = getTodayString();
+                growthDateInput.addEventListener('input', formatDateInput);
+            }
+
+            if (clearDateBtn && growthDateInput) {
+                clearDateBtn.addEventListener('click', () => {
+                    growthDateInput.value = '';
+                    growthDateInput.focus();
+                });
+            }
+
+            const birthInput = document.getElementById('birthDateInput');
+            if (birthInput) {
+                birthInput.addEventListener('input', (e) => {
+                    formatDateInput(e);
+                    if (e.target.value.length === 10) {
+                        localStorage.setItem('alparslan_birthdate', e.target.value);
+                        settingsRef.child('birthDate').set(e.target.value);
+                        updateAgeDisplay();
+                    }
+                });
+            }
+
+            const saveGrowthBtn = document.getElementById('saveGrowthBtn');
+            if (saveGrowthBtn) {
+                saveGrowthBtn.addEventListener('click', saveGrowthData);
+            }
+
+            // Tarif Arama Dinleyicisi
+            const recipeSearchInput = document.getElementById('recipeSearchInput');
+            if (recipeSearchInput) {
+                recipeSearchInput.addEventListener('input', () => {
+                    renderRecipes();
+                });
+            }
+
+            // Tab Navigation
+            const navButtons = [
+                { id: 'navFoodBtn', page: 'foodPage' },
+                { id: 'navGrowthBtn', page: 'growthPage' },
+                { id: 'navRecipeBtn', page: 'recipePage' },
+                { id: 'navHerbsBtn', page: 'herbsPage' },
+                { id: 'navSettingsBtn', page: 'settingsPage' }
+            ];
+
+            navButtons.forEach(btnConfig => {
+                const btn = document.getElementById(btnConfig.id);
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active-page'));
+                        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active-nav'));
+                        
+                        document.getElementById(btnConfig.page).classList.add('active-page');
+                        btn.classList.add('active-nav');
+                    });
+                }
+            });
+
+            // Set default active tab
+            const defaultNav = document.getElementById('navFoodBtn');
+            const defaultPage = document.getElementById('foodPage');
+            if (defaultNav && defaultPage) {
+                defaultPage.classList.add('active-page');
+                defaultNav.classList.add('active-nav');
+            }
+
+            // Advice Box Quote
+            const adviceBox = document.getElementById('adviceTextContent');
+            if (adviceBox) {
+                const adviceQuotes = [
+                    "Ek gıdaya geçerken her yeni besin için 3 gün kuralını uygulamayı unutmayın!",
+                    "Bebeklerin böbrek sağlığı için 1 yaşına kadar yemeklere tuz eklenmemelidir.",
+                    "Bal, botulizm riski nedeniyle 1 yaşından önce bebeklere verilmemelidir.",
+                    "İnek sütü ana öğün olarak 1 yaşından sonra önerilmektedir."
+                ];
+                adviceBox.textContent = adviceQuotes[Math.floor(Math.random() * adviceQuotes.length)];
+            }
+
+            // Doğum Tarihini Firebase'den Oku & Dinle
+            settingsRef.child('birthDate').on('value', (snapshot) => {
+                const bDate = snapshot.val();
+                if (bDate) {
+                    localStorage.setItem('alparslan_birthdate', bDate);
+                    if (birthInput) birthInput.value = bDate;
+                    updateAgeDisplay();
+                }
+            });
+        });
+
+        function createCardElement(id, itemData) {
+            const container = document.getElementById('listContainer');
+            if (!container) return;
+
+            const card = document.createElement('div');
+            card.id = `card-${id}`;
+            const isTested = itemData.tested || false;
+            card.className = `card-item ${isTested ? 'is-tested' : ''}`;
+            
+            const color = pastelColors[colorIndex % pastelColors.length];
+            colorIndex++;
+
+            card.style.backgroundColor = color.bg;
+            card.style.borderColor = color.border;
+
+            const icon = getFoodIcon(itemData.name || '');
+
+            card.innerHTML = `
+                <div class="card-header" onclick="toggleCard('${id}')">
+                    <div class="card-title-wrapper">
+                        <div class="card-title" style="color:${color.title}">
+                            <span>${icon}</span>
+                            <span>${itemData.name}</span>
+                        </div>
+                    </div>
+                    <div class="card-badges">
+                        ${itemData.rating ? `<span class="mini-badge">${itemData.rating === 'beğendi' ? '😋' : itemData.rating === 'kararsız' ? '😐' : '🤢'}</span>` : ''}
+                        ${itemData.allergy ? `<span class="mini-badge">${itemData.allergy === 'temiz' ? '✅' : '🚨'}</span>` : ''}
+                        <div class="toggle-arrow">▼</div>
+                    </div>
+                </div>
+
+                <div class="card-details">
+                    <div class="card-actions-top">
+                        <button type="button" class="delete-btn" onclick="showDeleteConfirm('${id}')">🗑️</button>
+                    </div>
+
+                    <div class="delete-confirm-box" id="del-box-${id}">
+                        <span>Bu besin silinsin mi?</span>
+                        <div class="confirm-actions">
+                            <button type="button" class="conf-btn yes-btn" onclick="deleteFood('${id}')">Sil</button>
+                            <button type="button" class="conf-btn no-btn" onclick="hideDeleteConfirm('${id}')">Vazgeç</button>
+                        </div>
+                    </div>
+
+                    <label class="tested-container">
+                        <input type="checkbox" class="tested-checkbox" ${isTested ? 'checked' : ''} onchange="toggleTested('${id}', this.checked)">
+                        <span>3 Gün Kuralı Denendi mi?</span>
+                    </label>
+
+                    <div class="rating-container">
+                        <button type="button" class="rate-btn ${itemData.rating === 'beğendi' ? 'active-beğendi' : ''}" onclick="setRating('${id}', 'beğendi')">😋 Beğendi</button>
+                        <button type="button" class="rate-btn ${itemData.rating === 'kararsız' ? 'active-kararsız' : ''}" onclick="setRating('${id}', 'kararsız')">😐 Kararsız</button>
+                        <button type="button" class="rate-btn ${itemData.rating === 'beğenmedi' ? 'active-beğenmedi' : ''}" onclick="setRating('${id}', 'beğenmedi')">🤢 Sevmedi</button>
+                    </div>
+
+                    <div class="allergy-container">
+                        <button type="button" class="allergy-btn ${itemData.allergy === 'temiz' ? 'active-temiz' : ''}" onclick="setAllergy('${id}', 'temiz')">🛡️ Temiz</button>
+                        <button type="button" class="allergy-btn ${itemData.allergy === 'alerji' ? 'active-alerji' : ''}" onclick="setAllergy('${id}', 'alerji')">🚨 Alerji/Tepki Var</button>
+                    </div>
+                </div>
+            `;
+
+            // En son eklenen öğenin listenin başında (en üstte) görünmesi için prepend kullanıyoruz
+            container.prepend(card);
+        }
+
+        function toggleCard(id) {
+            const card = document.getElementById(`card-${id}`);
+            if (card) card.classList.toggle('open');
+        }
+
+        function updateListOrder() {
+            const container = document.getElementById('listContainer');
+            if (!container) return;
+
+            const cards = Array.from(container.children);
+            // Kartları önce "denenmemişler üstte, denenmişler altta" kuralına göre gruplar
+            cards.sort((a, b) => {
+                const aTested = a.classList.contains('is-tested');
+                const bTested = b.classList.contains('is-tested');
+                if (aTested === bTested) return 0;
+                return aTested ? 1 : -1;
+            });
+
+            cards.forEach(card => container.appendChild(card));
+        }
+
+        function saveGrowthData() {
+            const date = document.getElementById('growthDateInput').value.trim();
+            const height = document.getElementById('growthHeightInput').value;
+            const weight = document.getElementById('growthWeightInput').value;
+            const head = document.getElementById('growthHeadInput').value;
+
+            if (!date) {
+                alert("Lütfen geçerli bir ölçüm tarihi giriniz!");
+                return;
+            }
+
+            growthRef.push({
+                date,
+                height: height || '-',
+                weight: weight || '-',
+                head: head || '-'
+            }).then(() => {
+                document.getElementById('growthHeightInput').value = '';
+                document.getElementById('growthWeightInput').value = '';
+                document.getElementById('growthHeadInput').value = '';
+            });
+        }
+
+        function renderGrowthCard(id, item) {
+            const container = document.getElementById('growthListContainer');
+            if (!container) return;
+
+            const card = document.createElement('div');
+            card.className = 'growth-card-item';
+            card.id = `growth-card-${id}`;
+
+            card.innerHTML = `
+                <div class="growth-card-header" onclick="toggleGrowthCard('${id}')">
+                    <div class="growth-card-title">📅 ${item.date}</div>
+                    <div class="toggle-arrow">▼</div>
+                </div>
+
+                <div class="growth-card-details">
+                    <div class="growth-stat-row"><span>📏 Boy:</span> <span>${item.height} cm</span></div>
+                    <div class="growth-stat-row"><span>⚖️ Kilo:</span> <span>${item.weight} g</span></div>
+                    <div class="growth-stat-row"><span>🧢 Baş Çevresi:</span> <span>${item.head} cm</span></div>
+                    
+                    <div class="delete-confirm-box" id="growth-del-box-${id}">
+                        <span>Bu ölçüm silinsin mi?</span>
+                        <div class="confirm-actions">
+                            <button type="button" class="conf-btn yes-btn" onclick="deleteGrowthData('${id}')">Sil</button>
+                            <button type="button" class="conf-btn no-btn" onclick="hideGrowthDeleteConfirm('${id}')">Vazgeç</button>
+                        </div>
+                    </div>
+
+                    <div class="growth-card-details-footer">
+                        <button type="button" class="growth-delete-btn" onclick="showGrowthDeleteConfirm('${id}')">🗑️ Sil</button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        function toggleGrowthCard(id) {
+            const card = document.getElementById(`growth-card-${id}`);
+            if (card) card.classList.toggle('open');
+        }
+
+        function renderRecipes() {
+            const container = document.getElementById('recipeListContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const searchInput = document.getElementById('recipeSearchInput');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const keys = Object.keys(rawRecipeData);
+            keys.forEach(id => {
+                const recipe = rawRecipeData[id];
+                if (showOnlyFavorites && !recipe.isFavorite) return;
+
+                // Arama filtresi kontrolü (Tarif adı veya malzemelerde arama)
+                const title = (recipe.title || '').toLowerCase();
+                const ingredients = (recipe.ingredients || '').toLowerCase();
+                if (searchTerm && !title.includes(searchTerm) && !ingredients.includes(searchTerm)) {
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.onclick = () => openRecipeDetailModal(id);
+
+                const icon = getFoodIcon(recipe.title || '');
+
+                card.innerHTML = `
+                    <div class="recipe-card-header">
+                        <div class="recipe-card-title">${icon} ${recipe.title}</div>
+                        ${recipe.isFavorite ? '<span>🦕</span>' : ''}
+                    </div>
+                    <div class="recipe-snippet">${recipe.ingredients || 'Malzeme belirtilmemiş.'}</div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function openRecipeDetailModal(id) {
+            activeRecipeIdForModal = id;
+            const recipe = rawRecipeData[id];
+            if (!recipe) return;
+
+            const icon = getFoodIcon(recipe.title || '');
+            document.getElementById('modalRecipeTitle').textContent = `${icon} ${recipe.title}`;
+            document.getElementById('modalRecipeIngredients').textContent = recipe.ingredients || '-';
+            document.getElementById('modalRecipeSteps').textContent = recipe.steps || '-';
+
+            updateDetailModalFavState(recipe);
+
+            const modal = document.getElementById('recipeDetailModal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function updateDetailModalFavState(recipe) {
+            const favBtn = document.getElementById('modalRecipeFavBtn');
+            if (favBtn) {
+                favBtn.className = `recipe-detail-fav-btn ${recipe.isFavorite ? 'active-dino' : ''}`;
+                favBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(activeRecipeIdForModal, recipe.isFavorite);
+                };
+            }
+        }
+
+        function renderHerbs() {
+            const container = document.getElementById('herbsListContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            Object.entries(rawHerbData).forEach(([id, note]) => {
+                if (!note) return;
+                if (activeNoteColorFilter && note.colorTheme !== activeNoteColorFilter) return;
+
+                const theme = noteThemeColors.find(t => t.id === note.colorTheme) || noteThemeColors[0];
+
+                const card = document.createElement('div');
+                card.className = 'herb-card';
+                card.style.backgroundColor = theme.bg;
+                card.style.borderColor = theme.border;
+
+                const titleText = note.title || 'Başlıksız Not';
+                const timingText = note.timing || '';
+                const descText = note.description || '';
+
+                card.innerHTML = `
+                    <div class="herb-header">
+                        <div class="herb-title-area">
+                            <div class="herb-title" style="color: ${theme.text}">${titleText}</div>
+                        </div>
+                        ${timingText ? `<div class="herb-timing">${timingText}</div>` : ''}
+                    </div>
+                    <div class="herb-desc">${descText}</div>
+                    
+                    <div class="delete-confirm-box" id="herb-del-box-${id}">
+                        <span>Bu not silinsin mi?</span>
+                        <div class="confirm-actions">
+                            <button type="button" class="conf-btn yes-btn" onclick="deleteHerb('${id}')">Sil</button>
+                            <button type="button" class="conf-btn no-btn" onclick="hideHerbDeleteConfirm('${id}')">Vazgeç</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+                        <button type="button" class="delete-herb-btn" onclick="showHerbDeleteConfirm('${id}')">🗑️ Sil</button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        const addBtn = document.getElementById('addBtn');
+        const itemInput = document.getElementById('itemInput');
+        if (addBtn && itemInput) {
+            addBtn.addEventListener('click', () => {
+                const name = itemInput.value.trim();
+                if (name) {
+                    dbRef.push({ name, tested: false, rating: '', allergy: '' }).then(() => {
+                        itemInput.value = '';
+                    });
+                }
+            });
+        }
+
+        // Modal Controls
+        const openRecipeModalBtn = document.getElementById('openRecipeModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const recipeModal = document.getElementById('recipeModal');
+        const saveRecipeBtn = document.getElementById('saveRecipeBtn');
+
+        if (openRecipeModalBtn) {
+            openRecipeModalBtn.onclick = () => {
+                isEditingRecipe = false;
+                document.getElementById('modalMainTitle').textContent = "Minik Tarif Defteri";
+                document.getElementById('recipeTitleInput').value = '';
+                document.getElementById('recipeIngredientsInput').value = '';
+                document.getElementById('recipeStepsInput').value = '';
+                recipeModal.style.display = 'flex';
+            };
+        }
+
+        if (closeModalBtn) {
+            closeModalBtn.onclick = () => {
+                recipeModal.style.display = 'none';
+            };
+        }
+
+        if (saveRecipeBtn) {
+            saveRecipeBtn.onclick = () => {
+                const title = document.getElementById('recipeTitleInput').value.trim();
+                const ingredients = document.getElementById('recipeIngredientsInput').value.trim();
+                const steps = document.getElementById('recipeStepsInput').value.trim();
+
+                if (!title) {
+                    alert("Lütfen tarif adını girin.");
+                    return;
+                }
+
+                if (isEditingRecipe && activeRecipeIdForModal) {
+                    recipesDbRef.child(activeRecipeIdForModal).update({ title, ingredients, steps });
+                } else {
+                    recipesDbRef.push({ title, ingredients, steps, isFavorite: false });
+                }
+
+                recipeModal.style.display = 'none';
+            };
+        }
+
+        const closeRecipeDetailBtn = document.getElementById('closeRecipeDetailBtn');
+        const recipeDetailModal = document.getElementById('recipeDetailModal');
+        if (closeRecipeDetailBtn) {
+            closeRecipeDetailBtn.onclick = () => {
+                recipeDetailModal.style.display = 'none';
+                document.getElementById('recipeDetailConfirmBox').style.display = 'none';
+            };
+        }
+
+        const recipeDetailDeleteBtn = document.getElementById('recipeDetailDeleteBtn');
+        const recipeDetailYesBtn = document.getElementById('recipeDetailYesBtn');
+        const recipeDetailNoBtn = document.getElementById('recipeDetailNoBtn');
+        const recipeDetailConfirmBox = document.getElementById('recipeDetailConfirmBox');
+
+        if (recipeDetailDeleteBtn) {
+            recipeDetailDeleteBtn.onclick = () => {
+                recipeDetailConfirmBox.style.display = 'flex';
+            };
+        }
+
+        if (recipeDetailNoBtn) {
+            recipeDetailNoBtn.onclick = () => {
+                recipeDetailConfirmBox.style.display = 'none';
+            };
+        }
+
+        if (recipeDetailYesBtn) {
+            recipeDetailYesBtn.onclick = () => {
+                if (activeRecipeIdForModal) {
+                    recipesDbRef.child(activeRecipeIdForModal).remove().then(() => {
+                        recipeDetailConfirmBox.style.display = 'none';
+                        recipeDetailModal.style.display = 'none';
+                    });
+                }
+            };
+        }
+
+        const recipeDetailEditBtn = document.getElementById('recipeDetailEditBtn');
+        if (recipeDetailEditBtn) {
+            recipeDetailEditBtn.onclick = () => {
+                const recipe = rawRecipeData[activeRecipeIdForModal];
+                if (!recipe) return;
+
+                isEditingRecipe = true;
+                document.getElementById('modalMainTitle').textContent = "Tarifi Düzenle";
+                document.getElementById('recipeTitleInput').value = recipe.title || '';
+                document.getElementById('recipeIngredientsInput').value = recipe.ingredients || '';
+                document.getElementById('recipeStepsInput').value = recipe.steps || '';
+
+                recipeDetailModal.style.display = 'none';
+                recipeModal.style.display = 'flex';
+            };
+        }
+
+        const recipeFavFilterBtn = document.getElementById('recipeFavFilterBtn');
+        if (recipeFavFilterBtn) {
+            recipeFavFilterBtn.onclick = () => {
+                showOnlyFavorites = !showOnlyFavorites;
+                recipeFavFilterBtn.classList.toggle('active-filter', showOnlyFavorites);
+                renderRecipes();
+            };
+        }
+
+        // Herb Modal
+        const openHerbModalBtn = document.getElementById('openHerbModalBtn');
+        const closeHerbModalBtn = document.getElementById('closeHerbModalBtn');
+        const herbModal = document.getElementById('herbModal');
+        const saveHerbBtn = document.getElementById('saveHerbBtn');
+
+        if (openHerbModalBtn) {
+            openHerbModalBtn.onclick = () => {
+                document.getElementById('herbNameInput').value = '';
+                document.getElementById('herbTimingInput').value = '';
+                document.getElementById('herbDescInput').value = '';
+                selectedNoteColorId = 'theme-yellow';
+                renderColorPicker();
+                herbModal.style.display = 'flex';
+            };
+        }
+
+        if (closeHerbModalBtn) {
+            closeHerbModalBtn.onclick = () => {
+                herbModal.style.display = 'none';
+            };
+        }
+
+        if (saveHerbBtn) {
+            saveHerbBtn.onclick = () => {
+                const title = document.getElementById('herbNameInput').value.trim();
+                const timing = document.getElementById('herbTimingInput').value.trim();
+                const description = document.getElementById('herbDescInput').value.trim();
+
+                if (!title || !description) {
+                    alert("Lütfen başlık ve açıklama alanlarını doldurun.");
+                    return;
+                }
+
+                herbsDbRef.push({
+                    title,
+                    timing,
+                    description,
+                    colorTheme: selectedNoteColorId
+                }).then(() => {
+                    herbModal.style.display = 'none';
+                }).catch((err) => {
+                    alert("Not kaydedilirken bir hata oluştu: " + err.message);
+                });
+            };
+        }
+    </script>
+</body>
+</html>

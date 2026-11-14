@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Yoğun Bakım Patient Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { 
+                extend: {
+                    colors: { 
+                        medical: { 
+                            50: '#E8EFE9', 
+                            100: '#C5D3C6', 
+                            500: '#8FA691', 
+                            600: '#748C76', 
+                            700: '#5A6F5C', 
+                            800: '#405242' 
+                        } 
+                    },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+                } 
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #FAF7F2;           /* Hafif krem arka plan */
+            --bg-card: #FFFDF9;           /* Kırık beyaz kartlar */
+            --shadow-card: 0 4px 12px rgba(61, 50, 44, 0.06); /* Çok hafif gölge */
+
+            --nav-sage: #8FA691;          /* Adaçayı yeşili (Menü & Aksiyonlar) */
+            --nav-sage-dark: #748C76;     /* Koyu adaçayı (Hover/Aktif) */
+            --nav-sage-light: #E8EFE9;    /* Açık adaçayı zemin */
+
+            --cal-beige: #EFECE6;         /* Takvim / Bej yüzeyler */
+            --cal-soft-green: #C5D3C6;    /* Yumuşak yeşil vurgu */
+
+            --event-terracotta: #C86D51;  /* Kiremit tonu (Vurgu & Silme) */
+            --event-terracotta-bg: #F8ECE8; /* Kiremit açık zemin */
+
+            --alert-pale-yellow: #F7E8B5; /* Soluk sarı (Önemli bildirimler) */
+            --alert-border: #E6CF8B;      /* Soluk sarı kenarlık */
+
+            --text-primary: #3D322C;      /* Koyu kahve ana yazı */
+            --text-secondary: #6E615A;    /* Koyu kahve alt yazı */
+            --border-color: #E6E0D6;      /* Sıcak bej kenarlık */
+        }
+
+        body { 
+            -webkit-tap-highlight-color: transparent; 
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        input, textarea, button, select { font-size: 16px !important; }
+        input, textarea, select { -webkit-user-select: text; user-select: text; }
+        .auto-wrap-textarea { word-break: break-word; overflow-wrap: break-word; resize: none; overflow-y: hidden; line-height: 1.5rem; min-height: 2.75rem; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col select-none">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastNotification" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[var(--text-primary)] text-[var(--bg-card)] px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm font-medium border border-[var(--border-color)]">
+            <div id="toastIcon" class="w-7 h-7 rounded-full bg-[var(--cal-soft-green)]/30 text-[var(--cal-soft-green)] flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-xs"></i></div>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-color)] px-4 py-2 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <div class="flex items-center space-x-2">
+            <div class="bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] font-bold px-2.5 py-1 rounded-xl text-xs border border-[var(--border-color)] flex items-center space-x-1.5 shadow-inner">
+                <i class="fa-solid fa-hospital text-xs"></i>
+                <span>Oda <span id="topHeaderOdaNo">1</span></span>
+            </div>
+            <div class="h-3.5 w-[1px] bg-[var(--border-color)]"></div>
+            <div class="flex items-center space-x-1.5 text-[var(--text-primary)] font-semibold text-xs">
+                <i id="topHeaderIcon" class="fa-solid fa-user-pen text-[var(--nav-sage)] text-xs"></i>
+                <span id="topHeaderPageName">Bilgi Girişi</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <button onclick="testFirebaseConnection()" title="Firebase Bağlantısını Kontrol Et" id="dbStatusBtn" class="bg-[var(--cal-soft-green)]/40 text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-semibold px-2.5 py-1 rounded-xl transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-[var(--nav-sage-dark)] animate-pulse" id="dbStatusDot"></span>
+                <span id="dbStatusText" class="hidden sm:inline">Firebase Bağlı</span>
+            </button>
+
+            <button onclick="cycleWakeLockMode()" id="wakeLockBtn" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold px-2.5 py-1 rounded-xl border border-[var(--border-color)] transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs">
+                <i id="wakeLockIcon" class="fa-solid fa-moon text-[var(--text-secondary)] text-xs"></i>
+                <span id="wakeLockText">Kapalı</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-32">
+
+        <!-- BİLGİ GİRİŞİ -->
+        <section id="pageBilgiGirisi" class="bg-[var(--bg-card)] rounded-3xl p-4 sm:p-6 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
+            <div class="space-y-3.5 max-w-xl mx-auto">
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Ad-Soyad</label>
+                        <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <input type="text" id="inputAdSoyad" placeholder="Ad Soyad" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <button type="button" onclick="clearInput('inputAdSoyad')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Yaş</label>
+                        <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <input type="number" id="inputYas" placeholder="Yaş" min="0" max="120" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <button type="button" onclick="clearInput('inputYas')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">İnfüzyonlar</label>
+                    <div id="infuzyonContainer" class="space-y-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Beslenme</label>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <select id="selectBeslenmeTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
+                                <option value="">Seçiniz</option>
+                                <option value="Oral">Oral</option>
+                                <option value="Enteral">Enteral</option>
+                                <option value="Parenteral">Parenteral</option>
+                            </select>
+                            <div class="flex items-center">
+                                <textarea id="inputBeslenmeNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <button type="button" onclick="clearInput('inputBeslenmeNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 self-start mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İdrar</label>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <select id="selectIdrarTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
+                                <option value="">Seçiniz</option>
+                                <option value="İyi">İyi</option>
+                                <option value="Az">Az</option>
+                                <option value="Kötü">Kötü</option>
+                            </select>
+                            <div class="flex items-center">
+                                <textarea id="inputIdrarNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <button type="button" onclick="clearInput('inputIdrarNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 self-start mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">İzolasyon</label>
+                    <div id="izolasyonContainer" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Bası Yarası-Yaralar</label>
+                    <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                        <textarea id="inputBasiYarasi" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <button type="button" onclick="clearInput('inputBasiYarasi')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-3"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Yatış Tanısı</label>
+                    <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                        <textarea id="inputYatisTanisi" rows="1" placeholder="Tanı bilgisi" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <button type="button" onclick="clearInput('inputYatisTanisi')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-3"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Hikayesi (kronik hastalık ameliyat vb)</label>
+                    <div class="hl relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
+                        <textarea id="inputHikayesi" rows="2" placeholder="Özgeçmiş, ek hastalıklar, ameliyatlar..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 pr-8 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <button type="button" onclick="clearInput('inputHikayesi')" class="absolute top-2.5 right-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Bilinç</label>
+                        <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                            <div class="flex flex-col space-y-1.5" id="bilincChips"></div>
+                            <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                                <textarea id="inputBilincNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <button type="button" onclick="clearInput('inputBilincNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
+                            <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                                <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
+                                    <option value="">Seçiniz</option>
+                                    <option value="Oda havası">Oda havası</option>
+                                    <option value="Nazal o2">Nazal o2</option>
+                                    <option value="Maske o2">Maske o2</option>
+                                    <option value="Entübe">Entübe</option>
+                                    <option value="Trakeostomize">Trakeostomize</option>
+                                </select>
+                                <div class="relative flex items-start ilac-autocomplete-container">
+                                    <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                    <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                                    <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Sekresyon</label>
+                            <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                                <div class="flex flex-col space-y-1.5" id="sekresyonChips"></div>
+                                <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                                    <textarea id="inputSekresyonNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                    <button type="button" onclick="clearInput('inputSekresyonNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EK BAŞLIK SEÇİM ALANI (COMBOBOX) -->
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <select id="selectEkBaslik" class="flex-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-xs sm:text-sm outline-none font-medium cursor-pointer focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)]">
+                            <option value="">Ek Bilgiler…</option>
+                            <option value="Alerji" id="optAlerji">Alerji</option>
+                            <option value="Kısıtlama" id="optKisitlama">Kısıtlama</option>
+                            <option value="Ateş" id="optAtes">Ateş</option>
+                            <option value="Defekasyon" id="optDefekasyon">Defekasyon</option>
+                            <option value="Kan Şekeri" id="optKanSekeri">Kan Şekeri</option>
+                        </select>
+                        <button type="button" onclick="addEkBaslik()" class="h-11 px-4 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold rounded-2xl text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center shrink-0 space-x-1.5 active:scale-95">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Ekle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- EK BAŞLIKLAR KARTLARI (2'Lİ GRID LAYOUT) -->
+                <div id="ekBasliklarGrid" class="grid grid-cols-2 gap-2"></div>
+
+                <!-- HIZLI NOT ALANI -->
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1 flex items-center justify-between">
+                        <span>Hızlı Notlar</span>
+                        <i class="fa-solid fa-bolt text-[var(--nav-sage-dark)] text-xs"></i>
+                    </label>
+                    <div class="flex items-start space-x-2">
+                        <div class="hl flex-1 relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
+                            <textarea id="inputHizliNot" rows="1" placeholder="Hızlı not yazın..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        </div>
+                        <button type="button" onclick="addHizliNot()" class="h-11 px-4 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold rounded-2xl text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center shrink-0 space-x-1.5 active:scale-95">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Ekle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 pt-2">
+                    <button onclick="kaydetBilgi()" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-sm shadow-md transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-floppy-disk"></i><span>Bilgileri Kaydet</span>
+                    </button>
+                    <button onclick="showDeleteConfirmModal()" title="Tüm bilgileri temizle" class="bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 active:scale-[0.98] font-semibold rounded-2xl p-3 text-sm shadow-sm transition-all flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-trash-can text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÖZET -->
+        <section id="pageOzet" class="hidden bg-[var(--bg-card)] rounded-3xl p-4 sm:p-5 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div class="grid grid-cols-3 gap-2 border-b border-[var(--border-color)] pb-2">
+                    <div class="col-span-2">
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Ad-Soyad:</span>
+                        <div id="ozetAdSoyadText" class="text-[var(--text-primary)] font-bold break-words">--</div>
+                    </div>
+                    <div class="col-span-1 border-l border-[var(--border-color)] pl-2">
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Yaş:</span>
+                        <div id="ozetYasText" class="text-[var(--text-primary)] font-bold break-words">--</div>
+                    </div>
+                </div>
+                <div class="border-b border-[var(--border-color)] pb-2">
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Yatış Tanısı:</span>
+                    <div id="ozetYatisTanisiText" class="text-[var(--text-primary)] font-semibold break-words leading-normal">--</div>
+                </div>
+                <div class="border-b border-[var(--border-color)] pb-2">
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Hikayesi (kronik hastalık ameliyat vb):</span>
+                    <div id="ozetHikayesiText" class="text-[var(--text-primary)] font-medium leading-normal mt-0.5 break-words">--</div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 border-b border-[var(--border-color)] pb-2">
+                    <div>
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Bilinç:</span>
+                        <div id="ozetBilincText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
+                    </div>
+                    <div class="border-l border-[var(--border-color)] pl-1.5">
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Solunum:</span>
+                        <div id="ozetSolunumText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
+                    </div>
+                    <div class="border-l border-[var(--border-color)] pl-1.5">
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Sekresyon:</span>
+                        <div id="ozetSekresyonText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
+                    </div>
+                </div>
+                <div class="border-b border-[var(--border-color)] pb-2">
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İnfüzyonlar:</span>
+                    <div id="ozetInfuzyonlarList" class="space-y-0.5"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 border-b border-[var(--border-color)] pb-2">
+                    <div>
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Beslenme:</span>
+                        <div id="ozetBeslenmeText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
+                    </div>
+                    <div class="border-l border-[var(--border-color)] pl-2">
+                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">İdrar:</span>
+                        <div id="ozetIdrarText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
+                    </div>
+                </div>
+                <div class="border-b border-[var(--border-color)] pb-2">
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Bası Yarası-Yaralar:</span>
+                    <div id="ozetBasiYarasiText" class="text-[var(--text-primary)] font-medium break-words leading-normal mt-0.5">--</div>
+                </div>
+                <div class="border-b border-[var(--border-color)] pb-2">
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İzolasyon:</span>
+                    <div id="ozetIzolasyonList" class="space-y-0.5"></div>
+                </div>
+
+                <!-- DİNAMİK EK BAŞLIKLAR ÖZET ALANI -->
+                <div id="ozetEkBasliklarContainer" class="hidden border-b border-[var(--border-color)] pb-2">
+                    <div id="ozetEkBasliklarList" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <div>
+                    <div id="ozetHizliNotList" class="space-y-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOTLAR (TEK PARAGRAF OTOMATİK TESLİM NOTU) -->
+        <section id="pageNotlar" class="hidden bg-[var(--bg-card)] rounded-3xl p-4 sm:p-5 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
+            <div class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold tracking-wide text-[var(--text-primary)] flex items-center space-x-1.5">
+                            <i class="fa-solid fa-file-signature text-[var(--nav-sage)]"></i>
+                            <span>Teslim Notu (Oda <span id="notlarOdaNoText">1</span>)</span>
+                        </label>
+                    </div>
+                    <div class="hl relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
+                        <textarea id="inputTeslimAlindiNotu" rows="6" placeholder="Teslim notu..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-3 text-xs sm:text-sm outline-none auto-wrap-textarea font-normal leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button type="button" onclick="copyTeslimNotu()" class="w-full bg-[var(--event-terracotta)] hover:bg-[var(--event-terracotta)]/90 active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-xs sm:text-sm shadow-md transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                        <span>Gönder</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ODA MODALI -->
+    <div id="odaModal" onclick="if(event.target === this) toggleOdaModal(false)" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-all duration-200">
+        <div class="bg-[var(--bg-card)] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 transform translate-y-full sm:translate-y-0 transition-all duration-300 border border-[var(--border-color)]">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+                <h3 class="font-bold text-[var(--text-primary)] text-lg flex items-center"><i class="fa-solid fa-door-open text-[var(--nav-sage)] mr-2"></i>Oda Seçin</h3>
+                <button onclick="toggleOdaModal(false)" class="w-8 h-8 rounded-full bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center text-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-[60vh] overflow-y-auto p-1"></div>
+        </div>
+    </div>
+
+    <!-- SİLME ONAY MODALİ -->
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-200">
+        <div class="bg-[var(--bg-card)] w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 transform scale-95 transition-all duration-300 border border-[var(--border-color)]">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] rounded-2xl flex items-center justify-center mx-auto text-xl border border-[var(--event-terracotta)]/30"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h4 class="font-bold text-[var(--text-primary)] text-base">Odayı Komple Temizle</h4>
+                <p class="text-xs text-[var(--text-secondary)]">Oda <span id="deleteRoomNoText" class="font-bold"></span> için tüm bilgiler ve notlar sıfırlanacak. Emin misiniz?</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closeDeleteConfirmModal()" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-semibold rounded-2xl py-2.5 text-xs transition-all border border-[var(--border-color)]">Vazgeç</button>
+                <button onclick="confirmTemizleOdaBilgileri()" class="bg-[var(--event-terracotta)] hover:bg-[var(--event-terracotta)]/90 text-[var(--bg-card)] font-semibold rounded-2xl py-2.5 text-xs shadow-md transition-all">Evet, Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALT GEZİNTİ BARI -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-2 sm:px-4">
+        <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 sm:gap-2">
+            <button onclick="toggleOdaModal(true)" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-hospital text-lg mb-1"></i><span class="text-[11px] font-bold">Oda Seçimi</span>
+            </button>
+            <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
+                <i class="fa-solid fa-user-pen text-lg mb-1"></i><span class="text-[11px] font-bold">Bilgi Girişi</span>
+            </button>
+            <button id="btnNavOzet" onclick="switchPage('pageOzet')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-file-invoice text-lg mb-1"></i><span class="text-[11px] font-bold">Özet</span>
+            </button>
+            <button id="btnNavNotlar" onclick="switchPage('pageNotlar')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-note-sticky text-lg mb-1"></i><span class="text-[11px] font-bold">Notlar</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const odaListesi = ['1', '2', '3', '4', '5', '6A', '6B', '7', '8', '9', '10', 'İ1', 'İ2'];
+        const ILAC_LISTESI = [
+            'Noradrenalin', 'Adrenalin', 'Dopamin', 'Dobutamin', 'Propofol',
+            'Fentanil', 'Midazolam', 'Klonidin', 'Remifentanil', 'Rokuronyum',
+            'Atracurium', 'Cisatracurium', 'Vekuronyum', 'Morfin', 'Nitrogliserin',
+            'Perlinganit', 'Nipruss', 'Esmolol', 'Amiodaron', 'Diltiazem',
+            'Furosemid', 'Heparin', 'Clexane', 'Insulin', 'Kalsiyum',
+            'Magnezyum', 'Potasyum', 'Bikarbonat', 'Sodyum Klorür %3', 'Somatostatin'
+        ];
+        const SOLUNUM_ONERILERI = ['Spontan', 'SIMV', 'BiPAP', 'CPAP', 'Pressure Control', 'Volume Control', 'T-Tüp', 'Yüksek Akış O2 (HFNC)'];
+        
+        const FIREBASE_BASE = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/rooms';
+
+        const TEXT_IDS = { adSoyad: 'inputAdSoyad', yas: 'inputYas', basiYarasi: 'inputBasiYarasi', yatisTanisi: 'inputYatisTanisi', hikayesi: 'inputHikayesi', teslimAlindiNotu: 'inputTeslimAlindiNotu' };
+        const SEL = { beslenme: ['selectBeslenmeTipi', 'inputBeslenmeNot'], idrar: ['selectIdrarTipi', 'inputIdrarNot'], solunum: ['selectSolunumTipi', 'inputSolunumNot'] };
+        const CHIP_GROUPS = {
+            bilinc: [['Bilinç açık'], ['Oryante', 'Dezoryante'], ['Koopere', 'Nonkoopere'], ['Konfüze'], ['Letarjik'], ['Sedatize']],
+            sekresyon: [['Normal'], ['Bol'], ['Pürülan'], ['Kanlı']]
+        };
+        const CHIP_NOTE = { bilinc: 'inputBilincNot', sekresyon: 'inputSekresyonNot' };
+        const FIELDS = [...Object.keys(TEXT_IDS), ...Object.keys(SEL), ...Object.keys(CHIP_GROUPS), 'not1', 'not2'];
+
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let activeOdaNo = '1', roomsData = {}, toastTimeout = null;
+
+        function emptyRoom() {
+            const r = { infuzyonlar: [{ ilac: '', hiz: '' }], izolasyonlar: [{ tip: '', detay: '' }], hizliNotlar: [], ekBasliklar: [] };
+            FIELDS.forEach(f => r[f] = '');
+            return r;
+        }
+
+        function initializeEmptyData() {
+            odaListesi.forEach(o => { 
+                const existing = roomsData[o] || {};
+                let parsedNotlar = existing.hizliNotlar;
+                if (!Array.isArray(parsedNotlar)) {
+                    parsedNotlar = existing.hizliNot ? [{ text: existing.hizliNot, timestamp: Date.now() }] : [];
+                }
+                let parsedEkBasliklar = Array.isArray(existing.ekBasliklar) ? existing.ekBasliklar : [];
+                roomsData[o] = { ...emptyRoom(), ...existing, hizliNotlar: parsedNotlar, ekBasliklar: parsedEkBasliklar }; 
+            });
+        }
+
+        function updateDbStatus(isOnline, msg) {
+            const dot = $('dbStatusDot');
+            const text = $('dbStatusText');
+            const btn = $('dbStatusBtn');
+            if (isOnline) {
+                dot.className = 'w-2 h-2 rounded-full bg-[var(--nav-sage-dark)] animate-pulse';
+                btn.className = 'bg-[var(--cal-soft-green)]/40 text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-semibold px-2.5 py-1 rounded-xl transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs';
+                text.innerText = 'Firebase Bağlı';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-[var(--event-terracotta)]';
+                btn.className = 'bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 text-xs font-semibold px-2.5 py-1 rounded-xl transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs';
+                text.innerText = 'Bağlantı Yok';
+            }
+        }
+
+        async function testFirebaseConnection() {
+            try {
+                const res = await fetch(`${FIREBASE_BASE}.json`, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    updateDbStatus(true);
+                    showToast('Firebase veritabanı aktif ve erişilebilir.');
+                } else {
+                    updateDbStatus(false);
+                    showToast(`Firebase Hata Kodu: ${res.status}. Kuralları kontrol edin!`, true);
+                }
+            } catch (e) {
+                updateDbStatus(false);
+                showToast('Firebase sunucusuna ulaşılamadı.', true);
+            }
+        }
+
+        async function fetchFromFirebase() {
+            try {
+                const res = await fetch(`${FIREBASE_BASE}.json`, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data) {
+                        roomsData = data;
+                        updateDbStatus(true);
+                        showToast('Veriler Firebase üzerinden senkronize edildi.');
+                    }
+                } else {
+                    updateDbStatus(false);
+                }
+            } catch (e) { 
+                updateDbStatus(false); 
+            }
+            initializeEmptyData();
+            loadOdaData();
+        }
+
+        async function saveToFirebase(oda = activeOdaNo) {
+            try {
+                const res = await fetch(`${FIREBASE_BASE}/${encodeURIComponent(oda)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(roomsData[oda])
+                });
+                if (res.ok) {
+                    updateDbStatus(true);
+                    return true;
+                } else {
+                    updateDbStatus(false);
+                    return false;
+                }
+            } catch (e) { 
+                updateDbStatus(false);
+                return false; 
+            }
+        }
+
+        const WAKE = [
+            { t: 'Kapalı', i: 'fa-moon text-[var(--text-secondary)]', c: 'bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] border-[var(--border-color)]' },
+            { t: '2 dk', i: 'fa-bolt text-[var(--nav-sage-dark)]', c: 'bg-[var(--cal-soft-green)]/40 hover:bg-[var(--cal-soft-green)]/70 text-[var(--text-primary)] border-[var(--border-color)]', ms: 120000 },
+            { t: '5 dk', i: 'fa-sun text-[var(--alert-pale-yellow)]', c: 'bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] border-[var(--border-color)]', ms: 300000 }
+        ];
+        let wakeState = 0, wakeLock = null, wakeTimer = null;
+
+        async function releaseWakeLock() {
+            clearTimeout(wakeTimer);
+            wakeTimer = null;
+            if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+        }
+
+        async function requestWakeLock(ms) {
+            if (!('wakeLock' in navigator)) { wakeState = 0; updateWakeLockUI(); return; }
+            try {
+                await releaseWakeLock();
+                wakeLock = await navigator.wakeLock.request('screen');
+                showToast(`Ekran açık tutuluyor (${ms === 120000 ? '2 dk' : '5 dk'})`);
+                wakeTimer = setTimeout(async () => {
+                    await releaseWakeLock();
+                    wakeState = 0;
+                    updateWakeLockUI();
+                }, ms);
+            } catch (err) {
+                wakeState = 0;
+                updateWakeLockUI();
+            }
+        }
+
+        async function cycleWakeLockMode() {
+            wakeState = (wakeState + 1) % 3;
+            updateWakeLockUI();
+            if (wakeState === 0) {
+                await releaseWakeLock();
+                showToast('Ekran kapanmama modu kapatıldı.');
+            } else {
+                await requestWakeLock(WAKE[wakeState].ms);
+            }
+        }
+
+        function updateWakeLockUI() {
+            const w = WAKE[wakeState];
+            $('wakeLockBtn').className = `${w.c} text-xs font-semibold px-2.5 py-1 rounded-xl border transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs`;
+            $('wakeLockIcon').className = `fa-solid ${w.i} text-xs`;
+            $('wakeLockText').innerText = w.t;
+        }
+
+        function autoResizeTextarea(el) {
+            if (!el || el.tagName !== 'TEXTAREA') return;
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight + 4) + 'px';
+        }
+
+        function autoResizeAllTextareas() {
+            document.querySelectorAll('.auto-wrap-textarea').forEach(autoResizeTextarea);
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = $('toastNotification');
+            const icon = $('toastIcon');
+            $('toastMessage').innerText = msg;
+            
+            if (isError) {
+                icon.className = 'w-7 h-7 rounded-full bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] flex items-center justify-center shrink-0 border border-[var(--event-terracotta)]/30';
+                icon.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
+            } else {
+                icon.className = 'w-7 h-7 rounded-full bg-[var(--cal-soft-green)]/40 text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0';
+                icon.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+            }
+
+            toast.classList.remove('-translate-y-16', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-16', 'opacity-0');
+            }, 2500);
+        }
+
+        // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+        function onayIste(mesaj, baslik) {
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+                    return window.parent.onayIste(mesaj, baslik);
+                }
+            } catch (err) {
+                // farklı kaynak (cross-origin) ise sessizce devam et
+            }
+            return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
+        }
+
+        function refreshWrapper(el) {
+            const w = el && el.closest && el.closest('.hl');
+            if (!w) return;
+            const filled = [...w.querySelectorAll('input,textarea,select')].some(x => x.value.trim())
+                || [...w.querySelectorAll('button[data-state]')].some(b => +b.dataset.state);
+            w.classList.toggle('border-[var(--border-color)]', filled);
+            w.classList.toggle('bg-[var(--cal-beige)]', filled);
+            w.classList.toggle('border-[var(--nav-sage)]', !filled);
+            w.classList.toggle('bg-[var(--cal-soft-green)]/10', !filled);
+        }
+
+        function clearInput(id) {
+            const el = $(id);
+            if (!el) return;
+            el.value = '';
+            autoResizeTextarea(el);
+            refreshWrapper(el);
+        }
+
+        function showSuggestions(input, selector, list, pick) {
+            const v = input.value.trim().toLowerCase();
+            const box = input.parentElement.querySelector(selector);
+            const matches = v.length < 2 ? [] : list.filter(x => x.toLowerCase().includes(v));
+            box.innerHTML = '';
+            box.classList.toggle('hidden', !matches.length);
+            matches.forEach(x => {
+                const d = document.createElement('div');
+                d.className = 'px-3 py-2 text-xs sm:text-sm hover:bg-[var(--cal-beige)] text-[var(--text-primary)] cursor-pointer font-medium border-b border-[var(--border-color)] last:border-b-0';
+                d.innerText = x;
+                d.onclick = () => { input.value = x; box.classList.add('hidden'); pick(input); };
+                box.appendChild(d);
+            });
+        }
+
+        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ILAC_LISTESI, () => {});
+        const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
+
+        function renderOdaGrid() {
+            const grid = document.querySelector('#odaModal .grid');
+            grid.innerHTML = '';
+            odaListesi.forEach(oda => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOda(oda);
+                btn.className = `py-2.5 px-2 rounded-2xl border flex items-center justify-center font-bold transition-all ${
+                    oda === activeOdaNo
+                        ? 'bg-[var(--nav-sage)] border-[var(--nav-sage)] text-[var(--bg-card)] shadow-md scale-105'
+                        : 'bg-[var(--cal-beige)] border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--cal-soft-green)]/40 hover:border-[var(--nav-sage)]'}`;
+                btn.innerText = oda;
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOdaModal(show) {
+            $('odaModal').classList.toggle('opacity-0', !show);
+            $('odaModal').classList.toggle('pointer-events-none', !show);
+            $('odaModal').querySelector('div').classList.toggle('translate-y-full', !show);
+        }
+
+        function selectOda(roomNo) {
+            activeOdaNo = roomNo;
+            renderOdaGrid();
+            toggleOdaModal(false);
+            loadOdaData();
+            generateOtomatikTeslimNotu();
+        }
+
+        const NAV_BASE = 'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all active:scale-95 ';
+        const PAGES = {
+            pageBilgiGirisi: { nav: 'btnNavBilgi', name: 'Bilgi Girişi', icon: 'fa-user-pen text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
+            pageOzet: { nav: 'btnNavOzet', name: 'Özet', icon: 'fa-file-invoice text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
+            pageNotlar: { nav: 'btnNavNotlar', name: 'Notlar', icon: 'fa-note-sticky text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' }
+        };
+
+        function switchPage(pageId) {
+            Object.entries(PAGES).forEach(([id, p]) => {
+                $(id).classList.toggle('hidden', id !== pageId);
+                $(p.nav).className = NAV_BASE + (id === pageId ? p.on : p.off);
+            });
+            $('topHeaderPageName').innerText = PAGES[pageId].name;
+            $('topHeaderIcon').className = `fa-solid ${PAGES[pageId].icon} text-xs`;
+            if (pageId === 'pageOzet') renderOzet();
+            else if (pageId === 'pageNotlar') {
+                generateOtomatikTeslimNotu();
+                setTimeout(autoResizeAllTextareas, 50);
+            }
+            else setTimeout(autoResizeAllTextareas, 50);
+        }
+
+        const CHIP = 'text-left px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all ';
+        const CHIP_OFF = CHIP + 'bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--nav-sage)]';
+        const CHIP_ON = CHIP + 'bg-[var(--nav-sage)] border-[var(--nav-sage)] text-[var(--bg-card)] shadow-sm';
+
+        function setChip(btn, state) {
+            const vals = btn.dataset.values.split('|');
+            btn.dataset.state = state;
+            btn.className = state ? CHIP_ON : CHIP_OFF;
+            btn.innerHTML = `<i class="${state ? 'fa-solid fa-circle-check text-[var(--bg-card)]' : 'fa-regular fa-circle text-[var(--text-secondary)]/50'} mr-2"></i>${vals[Math.max(state - 1, 0)]}`;
+        }
+
+        function buildChips() {
+            Object.entries(CHIP_GROUPS).forEach(([group, list]) => {
+                const box = $(group + 'Chips');
+                box.innerHTML = '';
+                list.forEach(vals => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.dataset.group = group;
+                    b.dataset.values = vals.join('|');
+                    b.onclick = () => { setChip(b, (+b.dataset.state + 1) % (vals.length + 1)); refreshWrapper(b); };
+                    setChip(b, 0);
+                    box.appendChild(b);
+                });
+            });
+        }
+
+        const chipButtons = g => [...document.querySelectorAll(`button[data-group="${g}"]`)];
+        const chipValues = g => chipButtons(g).filter(b => +b.dataset.state).map(b => b.dataset.values.split('|')[b.dataset.state - 1]);
+
+        function loadChips(group, saved) {
+            const list = (saved || '').split(',').map(s => s.trim()).filter(Boolean);
+            const known = [];
+            chipButtons(group).forEach(b => {
+                const vals = b.dataset.values.split('|');
+                known.push(...vals);
+                setChip(b, vals.findIndex(v => list.includes(v)) + 1);
+            });
+            $(CHIP_NOTE[group]).value = list.filter(x => !known.includes(x)).join(', ');
+        }
+
+        function joinSel([s, n]) {
+            const t = $(s).value, x = $(n).value.trim();
+            return t && x ? `${t} - ${x}` : (t || x);
+        }
+
+        function splitSel([s, n], val = '') {
+            const opts = [...$(s).options].map(o => o.value).filter(Boolean);
+            const i = val.indexOf(' - ');
+            const head = i > -1 ? val.slice(0, i) : val;
+            if (opts.includes(head)) { $(s).value = head; $(n).value = i > -1 ? val.slice(i + 3) : ''; }
+            else { $(s).value = ''; $(n).value = val; }
+        }
+
+        const INPUT = 'w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50';
+        const filledRows = (arr, a, b) => (Array.isArray(arr) ? arr : []).filter(r => String(r[a] || '').trim() || String(r[b] || '').trim());
+
+        function rowBtn(isFirst, i, add, rem) {
+            return isFirst
+                ? `<button type="button" onclick="${add}()" class="w-10 h-10 rounded-2xl bg-[var(--nav-sage-light)] hover:bg-[var(--cal-soft-green)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0 border border-[var(--border-color)] shadow-xs transition-all" title="Yeni Satır Ekle"><i class="fa-solid fa-plus text-xs"></i></button>`
+                : `<button type="button" onclick="${rem}(${i})" class="w-10 h-10 rounded-2xl bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] flex items-center justify-center shrink-0 border border-[var(--event-terracotta)]/30 shadow-xs transition-all" title="Satırı Sil"><i class="fa-solid fa-trash text-xs"></i></button>`;
+        }
+
+        function renderInfuzyonInputs() {
+            const saved = roomsData[activeOdaNo].infuzyonlar;
+            const list = Array.isArray(saved) && saved.length ? saved : [{ ilac: '', hiz: '' }];
+            $('infuzyonContainer').innerHTML = list.map((it, i) => `
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1 relative ilac-autocomplete-container">
+                        <input type="text" placeholder="İlaç Adı" value="${esc(it.ilac)}" class="${INPUT}" oninput="onIlacInput(this)">
+                        <div class="ilac-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                    </div>
+                    <div class="w-28"><input type="text" placeholder="Hız / Doz" value="${esc(it.hiz)}" class="${INPUT}"></div>
+                    ${rowBtn(i === 0, i, 'addInfuzyonRow', 'removeInfuzyonRow')}
+                </div>`).join('');
+        }
+
+        function collectInfuzyonValues() {
+            roomsData[activeOdaNo].infuzyonlar = [...$('infuzyonContainer').children].map(row => {
+                const [a, b] = row.querySelectorAll('input');
+                return { ilac: a ? a.value : '', hiz: b ? b.value : '' };
+            });
+        }
+
+        function addInfuzyonRow() { collectInfuzyonValues(); roomsData[activeOdaNo].infuzyonlar.push({ ilac: '', hiz: '' }); renderInfuzyonInputs(); }
+        async function removeInfuzyonRow(i) {
+            const onay = await onayIste('Bu infüzyon satırı silinecek.', 'İnfüzyon satırı silinsin mi?');
+            if (!onay) return;
+            collectInfuzyonValues();
+            roomsData[activeOdaNo].infuzyonlar.splice(i, 1);
+            renderInfuzyonInputs();
+        }
+
+        const IZO_TIPLERI = ['Temas', 'Sıkı Temas', 'Damlacık', 'Solunum'];
+
+        function renderIzolasyonInputs() {
+            const saved = roomsData[activeOdaNo].izolasyonlar;
+            const list = Array.isArray(saved) && saved.length ? saved : [{ tip: '', detay: '' }];
+            $('izolasyonContainer').innerHTML = list.map((it, i) => `
+                <div class="flex items-center space-x-2">
+                    <div class="flex-1">
+                        <select class="${INPUT} font-medium cursor-pointer">
+                            <option value="">Tür Seçiniz</option>
+                            ${IZO_TIPLERI.map(t => `<option value="${t}" ${it.tip === t ? 'selected' : ''}>${t}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="flex-1"><input type="text" placeholder="Açıklama" value="${esc(it.detay)}" class="${INPUT}"></div>
+                    ${rowBtn(i === 0, i, 'addIzolasyonRow', 'removeIzolasyonRow')}
+                </div>`).join('');
+        }
+
+        function collectIzolasyonValues() {
+            roomsData[activeOdaNo].izolasyonlar = [...$('izolasyonContainer').children].map(row => ({
+                tip: row.querySelector('select') ? row.querySelector('select').value : '',
+                detay: row.querySelector('input') ? row.querySelector('input').value : ''
+            }));
+        }
+
+        function addIzolasyonRow() { collectIzolasyonValues(); roomsData[activeOdaNo].izolasyonlar.push({ tip: '', detay: '' }); renderIzolasyonInputs(); }
+        async function removeIzolasyonRow(i) {
+            const onay = await onayIste('Bu izolasyon satırı silinecek.', 'İzolasyon satırı silinsin mi?');
+            if (!onay) return;
+            collectIzolasyonValues();
+            roomsData[activeOdaNo].izolasyonlar.splice(i, 1);
+            renderIzolasyonInputs();
+        }
+
+        // ---------- EK BAŞLIKLAR DİNAMİK ALANI ----------
+        function updateEkBaslikOptions() {
+            const list = roomsData[activeOdaNo]?.ekBasliklar || [];
+            const optionsMap = {
+                'Alerji': 'optAlerji',
+                'Kısıtlama': 'optKisitlama',
+                'Ateş': 'optAtes',
+                'Defekasyon': 'optDefekasyon',
+                'Kan Şekeri': 'optKanSekeri'
+            };
+
+            Object.entries(optionsMap).forEach(([baslik, optId]) => {
+                const optEl = $(optId);
+                if (optEl) {
+                    optEl.disabled = list.some(x => x.baslik === baslik);
+                }
+            });
+        }
+
+        function renderEkBasliklarInputs() {
+            const grid = $('ekBasliklarGrid');
+            grid.innerHTML = '';
+            const list = roomsData[activeOdaNo]?.ekBasliklar || [];
+
+            list.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'col-span-1';
+                
+                if (item.baslik === 'Kısıtlama') {
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] truncate pr-1">${esc(item.baslik)}</label>
+                            <button type="button" onclick="removeEkBaslik(${index})" class="text-[var(--event-terracotta)] hover:opacity-80 text-xs shrink-0 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden bg-[var(--cal-beige)] p-2 text-xs sm:text-sm font-semibold text-[var(--text-primary)] flex items-center space-x-1.5 shadow-xs">
+                            <i class="fa-solid fa-circle-check text-[var(--nav-sage-dark)] text-xs"></i>
+                            <span>Hasta kısıtlı takip ediliyor.</span>
+                        </div>
+                    `;
+                } else if (item.baslik === 'Defekasyon') {
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] truncate pr-1">${esc(item.baslik)}</label>
+                            <button type="button" onclick="removeEkBaslik(${index})" class="text-[var(--event-terracotta)] hover:opacity-80 text-xs shrink-0 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden bg-[var(--cal-soft-green)]/30 text-[var(--text-primary)] p-2 text-xs sm:text-sm font-semibold flex items-center space-x-1.5 shadow-xs">
+                            <i class="fa-solid fa-circle-check text-[var(--nav-sage-dark)] text-xs"></i>
+                            <span>Defekasyon var.</span>
+                        </div>
+                    `;
+                } else if (item.baslik === 'Ateş') {
+                    const statusText = item.deger || 'Ateşi yüksek';
+                    const isHigh = statusText === 'Ateşi yüksek';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] truncate pr-1">${esc(item.baslik)}</label>
+                            <button type="button" onclick="removeEkBaslik(${index})" class="text-[var(--event-terracotta)] hover:opacity-80 text-xs shrink-0 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <button type="button" onclick="toggleAtesStatus(${index})" class="w-full text-left hl border border-[var(--border-color)] rounded-2xl overflow-hidden ${isHigh ? 'bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)]' : 'bg-[var(--cal-soft-green)]/30 text-[var(--text-primary)]'} p-2 text-xs sm:text-sm font-semibold flex items-center justify-between transition-all active:scale-95 shadow-xs">
+                            <div class="flex items-center space-x-1.5">
+                                <i class="fa-solid ${isHigh ? 'fa-temperature-high text-[var(--event-terracotta)]' : 'fa-temperature-low text-[var(--nav-sage-dark)]'} text-xs"></i>
+                                <span>${esc(statusText)}</span>
+                            </div>
+                            <i class="fa-solid fa-rotate text-[10px] opacity-50"></i>
+                        </button>
+                    `;
+                } else if (item.baslik === 'Kan Şekeri') {
+                    const statusText = item.deger || 'Kan Şekeri Yüksek';
+                    const isHigh = statusText === 'Kan Şekeri Yüksek';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] truncate pr-1">${esc(item.baslik)}</label>
+                            <button type="button" onclick="removeEkBaslik(${index})" class="text-[var(--event-terracotta)] hover:opacity-80 text-xs shrink-0 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <button type="button" onclick="toggleKanSekeriStatus(${index})" class="w-full text-left hl border border-[var(--border-color)] rounded-2xl overflow-hidden ${isHigh ? 'bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)]' : 'bg-[var(--cal-soft-green)]/30 text-[var(--text-primary)]'} p-2 text-xs sm:text-sm font-semibold flex items-center justify-between transition-all active:scale-95 shadow-xs">
+                            <div class="flex items-center space-x-1.5">
+                                <i class="fa-solid ${isHigh ? 'fa-cubes-stacked text-[var(--event-terracotta)]' : 'fa-cube text-[var(--nav-sage-dark)]'} text-xs"></i>
+                                <span>${esc(statusText)}</span>
+                            </div>
+                            <i class="fa-solid fa-rotate text-[10px] opacity-50"></i>
+                        </button>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] truncate pr-1">${esc(item.baslik)}</label>
+                            <button type="button" onclick="removeEkBaslik(${index})" class="text-[var(--event-terracotta)] hover:opacity-80 text-xs shrink-0 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <textarea oninput="updateEkBaslikVal(${index}, this.value)" rows="1" placeholder="Detay/Açıklama..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50">${esc(item.deger || '')}</textarea>
+                        </div>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+            updateEkBaslikOptions();
+            setTimeout(autoResizeAllTextareas, 20);
+        }
+
+        function toggleAtesStatus(index) {
+            if (roomsData[activeOdaNo]?.ekBasliklar?.[index]) {
+                const current = roomsData[activeOdaNo].ekBasliklar[index].deger || 'Ateşi yüksek';
+                roomsData[activeOdaNo].ekBasliklar[index].deger = current === 'Ateşi yüksek' ? 'Ateşi düşük' : 'Ateşi yüksek';
+                renderEkBasliklarInputs();
+                renderOzet();
+            }
+        }
+
+        function toggleKanSekeriStatus(index) {
+            if (roomsData[activeOdaNo]?.ekBasliklar?.[index]) {
+                const current = roomsData[activeOdaNo].ekBasliklar[index].deger || 'Kan Şekeri Yüksek';
+                roomsData[activeOdaNo].ekBasliklar[index].deger = current === 'Kan Şekeri Yüksek' ? 'Kan Şekeri Düşük' : 'Kan Şekeri Yüksek';
+                renderEkBasliklarInputs();
+                renderOzet();
+            }
+        }
+
+        function addEkBaslik() {
+            const sel = $('selectEkBaslik');
+            const baslik = sel.value;
+            if (!baslik) {
+                showToast('Lütfen eklemek için bir başlık seçin.', true);
+                return;
+            }
+
+            if (!Array.isArray(roomsData[activeOdaNo].ekBasliklar)) {
+                roomsData[activeOdaNo].ekBasliklar = [];
+            }
+
+            if (roomsData[activeOdaNo].ekBasliklar.some(x => x.baslik === baslik)) {
+                showToast(`"${baslik}" zaten eklenmiş.`, true);
+                return;
+            }
+
+            let initialVal = '';
+            if (baslik === 'Ateş') initialVal = 'Ateşi yüksek';
+            else if (baslik === 'Defekasyon') initialVal = 'Defekasyon var.';
+            else if (baslik === 'Kan Şekeri') initialVal = 'Kan Şekeri Yüksek';
+
+            roomsData[activeOdaNo].ekBasliklar.push({ baslik: baslik, deger: initialVal });
+            sel.value = '';
+            renderEkBasliklarInputs();
+            renderOzet();
+            generateOtomatikTeslimNotu();
+        }
+
+        async function removeEkBaslik(index) {
+            if (!Array.isArray(roomsData[activeOdaNo].ekBasliklar)) return;
+            const onay = await onayIste('Bu ek başlık silinecek.', 'Ek başlık silinsin mi?');
+            if (!onay) return;
+            roomsData[activeOdaNo].ekBasliklar.splice(index, 1);
+            renderEkBasliklarInputs();
+            renderOzet();
+            generateOtomatikTeslimNotu();
+        }
+
+        function updateEkBaslikVal(index, val) {
+            if (roomsData[activeOdaNo]?.ekBasliklar?.[index]) {
+                roomsData[activeOdaNo].ekBasliklar[index].deger = val;
+            }
+        }
+
+        function renderOzetEkBasliklar() {
+            const container = $('ozetEkBasliklarContainer');
+            const listEl = $('ozetEkBasliklarList');
+            const list = roomsData[activeOdaNo]?.ekBasliklar || [];
+
+            if (!list.length) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            listEl.innerHTML = '';
+            list.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'text-xs sm:text-sm col-span-1 border-r border-[var(--border-color)] pr-1 last:border-r-0';
+                
+                let displayVal = item.deger && item.deger.trim() ? item.deger.trim() : 'Mevcut';
+                if (item.baslik === 'Kısıtlama') displayVal = 'Hasta kısıtlı takip ediliyor.';
+                else if (item.baslik === 'Defekasyon') displayVal = 'Defekasyon var.';
+
+                div.innerHTML = `
+                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">${esc(item.baslik)}:</span>
+                    <span class="text-[var(--text-primary)] font-semibold break-words">${esc(displayVal)}</span>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function formatNotDate(ts) {
+            if (!ts) return '';
+            const notDate = new Date(ts);
+            if (isNaN(notDate.getTime())) return '';
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const itemStart = new Date(notDate.getFullYear(), notDate.getMonth(), notDate.getDate());
+            const diffDays = Math.round((todayStart - itemStart) / (1000 * 60 * 60 * 24));
+
+            const daysMap = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+            const dayName = daysMap[notDate.getDay()];
+            const dd = String(notDate.getDate()).padStart(2, '0');
+            const mm = String(notDate.getMonth() + 1).padStart(2, '0');
+            const dateStr = `${dd}.${mm} ${dayName}`;
+
+            if (diffDays === 0) return `Bugün (${dateStr})`;
+            else if (diffDays === 1) return `Dün (${dateStr})`;
+            return dateStr;
+        }
+
+        async function addHizliNot() {
+            const input = $('inputHizliNot');
+            const val = input.value.trim();
+            if (!val) return;
+            
+            if (!Array.isArray(roomsData[activeOdaNo].hizliNotlar)) {
+                roomsData[activeOdaNo].hizliNotlar = [];
+            }
+
+            roomsData[activeOdaNo].hizliNotlar.push({ text: val, timestamp: Date.now() });
+
+            input.value = '';
+            autoResizeTextarea(input);
+            refreshWrapper(input);
+            
+            await saveToFirebase();
+            showToast('Hızlı not eklendi.');
+            renderOzet();
+        }
+
+        async function removeHizliNot(index) {
+            if (!Array.isArray(roomsData[activeOdaNo].hizliNotlar)) return;
+            const onay = await onayIste('Bu hızlı not silinecek.', 'Hızlı not silinsin mi?');
+            if (!onay) return;
+            roomsData[activeOdaNo].hizliNotlar.splice(index, 1);
+            await saveToFirebase();
+            showToast('Hızlı not silindi.');
+            renderOzet();
+        }
+
+        function renderOzetHizliNotlar() {
+            const box = $('ozetHizliNotList');
+            box.innerHTML = '';
+            const list = roomsData[activeOdaNo]?.hizliNotlar || [];
+            
+            if (!list.length) {
+                box.innerHTML = '<div class="text-[var(--text-primary)] font-semibold break-words">--</div>';
+                return;
+            }
+
+            list.forEach((item, idx) => {
+                const textVal = typeof item === 'object' && item !== null ? (item.text || '') : item;
+                const timestamp = typeof item === 'object' && item !== null ? item.timestamp : null;
+                const dateLabel = formatNotDate(timestamp);
+
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-[var(--alert-pale-yellow)]/40 border border-[var(--alert-border)]/60 rounded-2xl py-1.5 px-3 text-[var(--text-primary)] text-xs leading-tight shadow-xs';
+                div.innerHTML = `
+                    <div class="flex-1 pr-2 break-words">
+                        ${dateLabel ? `<span class="inline-block bg-[var(--alert-pale-yellow)] text-[var(--text-primary)] text-[10px] font-semibold px-1.5 py-0.5 rounded-lg mr-1.5 border border-[var(--alert-border)]">${esc(dateLabel)}</span>` : ''}
+                        <span class="font-medium text-[var(--text-primary)] text-xs">${esc(textVal)}</span>
+                    </div>
+                    <button type="button" onclick="removeHizliNot(${idx})" class="w-5 h-5 rounded-xl bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] flex items-center justify-center shrink-0 transition-all ml-1" title="Notu Sil">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                    </button>
+                `;
+                box.appendChild(div);
+            });
+        }
+
+        function fillList(id, items, itemClass, emptyHtml) {
+            const box = $(id);
+            box.innerHTML = '';
+            if (!items.length) { box.innerHTML = emptyHtml; return; }
+            items.forEach(txt => {
+                const d = document.createElement('div');
+                d.className = itemClass;
+                d.innerText = txt;
+                box.appendChild(d);
+            });
+        }
+
+        function renderOzet() {
+            const d = roomsData[activeOdaNo] || emptyRoom();
+            const map = { AdSoyad: 'adSoyad', Yas: 'yas', YatisTanisi: 'yatisTanisi', Hikayesi: 'hikayesi', Bilinc: 'bilinc', Solunum: 'solunum', Sekresyon: 'sekresyon', Beslenme: 'beslenme', Idrar: 'idrar', BasiYarasi: 'basiYarasi' };
+            Object.entries(map).forEach(([id, f]) => $(`ozet${id}Text`).innerText = d[f] || '--');
+
+            const dash = '<div class="text-[var(--text-primary)] font-semibold break-words">--</div>';
+            const item = 'text-[var(--text-primary)] font-semibold text-xs break-words';
+            fillList('ozetInfuzyonlarList', filledRows(d.infuzyonlar, 'ilac', 'hiz').map(i => `${i.ilac || 'İlaç'} - ${i.hiz || '0'}`), item, dash);
+            fillList('ozetIzolasyonList', filledRows(d.izolasyonlar, 'tip', 'detay').map(i => [i.tip, i.detay].filter(Boolean).join(' - ')), item, dash);
+            renderOzetEkBasliklar();
+            renderOzetHizliNotlar();
+        }
+
+        function loadOdaData() {
+            const d = roomsData[activeOdaNo] || emptyRoom();
+            $('topHeaderOdaNo').innerText = activeOdaNo;
+            if ($('notlarOdaNoText')) $('notlarOdaNoText').innerText = activeOdaNo;
+            Object.entries(TEXT_IDS).forEach(([f, id]) => {
+                if ($(id)) $(id).value = d[f] || '';
+            });
+            Object.entries(SEL).forEach(([f, ids]) => splitSel(ids, d[f]));
+            Object.keys(CHIP_GROUPS).forEach(g => loadChips(g, d[g]));
+            $('inputHizliNot').value = '';
+            renderInfuzyonInputs();
+            renderIzolasyonInputs();
+            renderEkBasliklarInputs();
+            renderOzet();
+            generateOtomatikTeslimNotu();
+            document.querySelectorAll('.hl').forEach(refreshWrapper);
+            setTimeout(autoResizeAllTextareas, 50);
+        }
+
+        async function kaydetBilgi() {
+            const oda = activeOdaNo, d = roomsData[oda];
+            Object.entries(TEXT_IDS).forEach(([f, id]) => d[f] = $(id) ? $(id).value : '');
+            Object.entries(SEL).forEach(([f, ids]) => d[f] = joinSel(ids));
+            Object.keys(CHIP_GROUPS).forEach(g => d[g] = [...chipValues(g), $(CHIP_NOTE[g]).value.trim()].filter(Boolean).join(', '));
+            collectInfuzyonValues();
+            collectIzolasyonValues();
+            d.infuzyonlar = filledRows(d.infuzyonlar, 'ilac', 'hiz');
+            d.izolasyonlar = filledRows(d.izolasyonlar, 'tip', 'detay');
+            
+            const inputNot = $('inputHizliNot').value.trim();
+            if (inputNot) {
+                if (!Array.isArray(d.hizliNotlar)) d.hizliNotlar = [];
+                d.hizliNotlar.push({ text: inputNot, timestamp: Date.now() });
+                $('inputHizliNot').value = '';
+            }
+
+            loadOdaData();
+            generateOtomatikTeslimNotu();
+            const success = await saveToFirebase(oda);
+            if (success) {
+                showToast(`Oda ${oda} bilgileri kaydedildi.`);
+            }
+        }
+
+        // ---------- TEK PARAGRAF OTOMATİK TESLİM NOTU OLUŞTURMA ----------
+        function generateOtomatikTeslimNotu() {
+            const d = roomsData[activeOdaNo] || emptyRoom();
+            let sentences = [];
+
+            // 1. Hasta teslim alındı.
+            sentences.push("Hasta teslim alındı.");
+
+            // 2. Bilinç durumu
+            if (d.bilinc && d.bilinc.trim() !== "") {
+                const bilincOeleri = d.bilinc.split(',').map(s => s.trim()).filter(Boolean);
+                if (bilincOeleri.length > 0) {
+                    sentences.push("Hasta " + bilincOeleri.join(', ') + ".");
+                }
+            } else {
+                sentences.push("Hasta [Bilinç Durumu Seçilmedi].");
+            }
+
+            // 3. Solunum durumu
+            let solunumTipi = "";
+            let solunumNot = "";
+            if (d.solunum && d.solunum.trim() !== "") {
+                const i = d.solunum.indexOf(' - ');
+                if (i > -1) {
+                    solunumTipi = d.solunum.slice(0, i).trim();
+                    solunumNot = d.solunum.slice(i + 3).trim();
+                } else {
+                    solunumTipi = d.solunum.trim();
+                }
+            }
+
+            let solunumCumlesi = "";
+            switch (solunumTipi) {
+                case "Oda havası": solunumCumlesi = "Oda havasında takip ediliyor."; break;
+                case "Nazal o2": solunumCumlesi = "Nazal o2 ile takip ediliyor."; break;
+                case "Maske o2": solunumCumlesi = "Maske o2 ile takip ediliyor."; break;
+                case "Entübe": solunumCumlesi = "Entübe mekanik ventilatör ile takip ediliyor."; break;
+                case "Trakeostomize": solunumCumlesi = "Trakeostomize mekanik ventilatör ile takip ediliyor."; break;
+                default:
+                    if (solunumTipi) solunumCumlesi = solunumTipi + " ile takip ediliyor.";
+                    break;
+            }
+
+            if (solunumCumlesi) {
+                if (solunumNot) {
+                    if (solunumCumlesi.endsWith('.')) solunumCumlesi = solunumCumlesi.slice(0, -1);
+                    solunumCumlesi += ` (${solunumNot}).`;
+                }
+                sentences.push(solunumCumlesi);
+            }
+
+            // 4. İnfüzyonlar
+            const doluInfuzyonlar = filledRows(d.infuzyonlar, 'ilac', 'hiz');
+            if (doluInfuzyonlar.length > 0) {
+                const infuzyonMetinleri = doluInfuzyonlar.map(i => `${i.ilac ? i.ilac.trim() : 'İlaç'} (${i.hiz ? i.hiz.trim() : '0'} cc/h)`);
+                sentences.push(infuzyonMetinleri.join(', ') + " infüzyon alıyor.");
+            } else {
+                sentences.push("İnfüzyonu yok.");
+            }
+
+            // 5. Beslenme
+            let beslenmeTipi = "";
+            let beslenmeNot = "";
+            if (d.beslenme && d.beslenme.trim() !== "") {
+                const idx = d.beslenme.indexOf(' - ');
+                if (idx > -1) {
+                    beslenmeTipi = d.beslenme.slice(0, idx).trim();
+                    beslenmeNot = d.beslenme.slice(idx + 3).trim();
+                } else {
+                    beslenmeTipi = d.beslenme.trim();
+                }
+            }
+
+            if (beslenmeTipi) {
+                let beslenmeCumlesi = beslenmeTipi;
+                if (beslenmeNot) beslenmeCumlesi += ` (${beslenmeNot})`;
+                beslenmeCumlesi += " besleniyor.";
+                sentences.push(beslenmeCumlesi);
+            }
+
+            // 6. Fizik muayene
+            sentences.push("Fizik muayene yapıldı.");
+
+            // 7. İdrar
+            let idrarTipi = "";
+            let idrarNot = "";
+            if (d.idrar && d.idrar.trim() !== "") {
+                const idxIdrar = d.idrar.indexOf(' - ');
+                if (idxIdrar > -1) {
+                    idrarTipi = d.idrar.slice(0, idxIdrar).trim();
+                    idrarNot = d.idrar.slice(idxIdrar + 3).trim();
+                } else {
+                    idrarTipi = d.idrar.trim();
+                }
+            }
+
+            if (idrarTipi) {
+                let idrarCumlesi = "Hastanın idrar çıkışları " + idrarTipi.toLowerCase();
+                if (idrarNot) idrarCumlesi += ` (${idrarNot})`;
+                idrarCumlesi += ".";
+                sentences.push(idrarCumlesi);
+            }
+
+            // 8. Sekresyon
+            if (d.sekresyon && d.sekresyon.trim() !== "") {
+                const sekresyonOeleri = d.sekresyon.split(',').map(s => s.trim()).filter(Boolean);
+                if (sekresyonOeleri.length > 0) {
+                    sentences.push("Hastanın sekresyonu " + sekresyonOeleri.join(', ') + ".");
+                }
+            }
+
+            // 9. İzolasyon
+            const doluIzolasyonlar = filledRows(d.izolasyonlar, 'tip', 'detay');
+            if (doluIzolasyonlar.length > 0) {
+                sentences.push("İzolasyonu mevcut.");
+            }
+
+            // 10. Ek Başlıklar
+            if (Array.isArray(d.ekBasliklar)) {
+                d.ekBasliklar.forEach(item => {
+                    if (item.baslik === 'Alerji') {
+                        const alerjiNot = item.deger ? item.deger.trim() : '';
+                        if (alerjiNot) {
+                            sentences.push(`Alerji: ${alerjiNot}.`);
+                        } else {
+                            sentences.push("Alerjisi mevcut.");
+                        }
+                    } else if (item.baslik === 'Kısıtlama') {
+                        sentences.push("Hasta kısıtlı takip ediliyor.");
+                    }
+                });
+            }
+
+            // 11. Son sabit cümle
+            sentences.push("Hastanın takip ve tedavisine başlandı.");
+
+            const tekParagraf = sentences.join(' ');
+
+            const area = $('inputTeslimAlindiNotu');
+            if (area) {
+                area.value = tekParagraf;
+                autoResizeTextarea(area);
+                refreshWrapper(area);
+            }
+        }
+
+        async function copyTeslimNotu() {
+            const area = $('inputTeslimAlindiNotu');
+            if (!area || !area.value.trim()) {
+                showToast('Gönderilecek not bulunamadı.', true);
+                return;
+            }
+            
+            const noteText = area.value.trim();
+            roomsData[activeOdaNo].teslimAlindiNotu = noteText;
+
+            try {
+                const res = await fetch('https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/rooms/Not.json', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(noteText)
+                });
+
+                if (res.ok) {
+                    updateDbStatus(true);
+                    showToast('Teslim notu kaydedildi.');
+                } else {
+                    updateDbStatus(false);
+                    showToast('Kaydederken bir hata oluştu.', true);
+                }
+            } catch (e) {
+                updateDbStatus(false);
+                showToast('Sunucuya ulaşılamadı.', true);
+            }
+        }
+
+        // ---------- ODA BİLGİLERİNİ SİLME ----------
+        function showDeleteConfirmModal() {
+            $('deleteRoomNoText').innerText = activeOdaNo;
+            const modal = $('deleteConfirmModal');
+            if (!modal) return;
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            const panel = modal.querySelector('.bg-\\[var\\(--bg-card\\)\\]');
+            if (panel) panel.classList.remove('scale-95');
+        }
+
+        function closeDeleteConfirmModal() {
+            const modal = $('deleteConfirmModal');
+            if (!modal) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            const panel = modal.querySelector('.bg-\\[var\\(--bg-card\\)\\]');
+            if (panel) panel.classList.add('scale-95');
+        }
+
+        async function confirmTemizleOdaBilgileri() {
+            const oda = activeOdaNo;
+            const eskiVeriler = JSON.parse(JSON.stringify(roomsData[oda] || emptyRoom()));
+
+            roomsData[oda] = emptyRoom();
+
+            const success = await saveToFirebase(oda);
+            if (success) {
+                closeDeleteConfirmModal();
+                loadOdaData();
+                showToast(`Oda ${oda} bilgileri başarıyla silindi.`);
+            } else {
+                roomsData[oda] = eskiVeriler;
+                loadOdaData();
+                showToast('Silme işlemi kaydedilemedi. Firebase bağlantısını kontrol edin.', true);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildChips();
+            initializeEmptyData();
+            renderOdaGrid();
+            loadOdaData();
+            fetchFromFirebase();
+
+            document.addEventListener('input', e => {
+                autoResizeTextarea(e.target);
+                refreshWrapper(e.target);
+            });
+            document.addEventListener('change', e => refreshWrapper(e.target));
+            document.addEventListener('click', e => {
+                if (!e.target.closest('.ilac-autocomplete-container')) {
+                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions').forEach(el => el.classList.add('hidden'));
+                }
+            });
+        });
+    </script>
+</body>
+</html>

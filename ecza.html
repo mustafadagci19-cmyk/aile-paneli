@@ -1,0 +1,942 @@
+<!DOCTYPE html> 
+<html lang="tr"> 
+<head>     
+    <meta charset="UTF-8">     
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">     
+    <title>Ecza Dolabı</title>     
+    <!-- Tailwind CSS CDN -->     
+    <script src="https://cdn.tailwindcss.com"></script>     
+    <!-- Google Fonts: Plus Jakarta Sans -->     
+    <link rel="preconnect" href="https://fonts.googleapis.com">     
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>     
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">     
+    <!-- FontAwesome 6 Icons -->     
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">      
+    <!-- Custom Theme Colors based on Palette -->     
+    <style>         
+        :root {
+            --bg-main: #FAF7F2;           /* Hafif krem arka plan */
+            --bg-card: #FFFDF9;           /* Kırık beyaz kartlar */
+            --shadow-card: 0 4px 12px rgba(61, 50, 44, 0.06); /* Çok hafif gölge */
+
+            --nav-sage: #8FA691;          /* Adaçayı yeşili (Menü & Aksiyonlar) */
+            --nav-sage-dark: #748C76;     /* Koyu adaçayı (Hover/Aktif) */
+            --nav-sage-light: #E8EFE9;    /* Açık adaçayı zemin */
+
+            --cal-beige: #EFECE6;         /* Takvim / Bej yüzeyler */
+            --cal-soft-green: #C5D3C6;    /* Yumuşak yeşil vurgu */
+
+            --event-terracotta: #C86D51;  /* Kiremit tonu (Vurgu & Silme) */
+            --event-terracotta-bg: #F8ECE8; /* Kiremit açık zemin */
+
+            --alert-pale-yellow: #F7E8B5; /* Soluk sarı (Önemli bildirimler) */
+            --alert-border: #E6CF8B;      /* Soluk sarı kenarlık */
+
+            --text-primary: #3D322C;      /* Koyu kahve ana yazı */
+            --text-secondary: #6E615A;    /* Koyu kahve alt yazı */
+            --border-color: #E6E0D6;      /* Sıcak bej kenarlık */
+        }
+
+        body {             
+            background-color: var(--bg-main);             
+            font-family: 'Plus Jakarta Sans', sans-serif;             
+            -webkit-tap-highlight-color: transparent;
+            color: var(--text-primary);         
+        }         
+        ::-webkit-scrollbar {             
+            width: 6px;         
+        }         
+        ::-webkit-scrollbar-track {             
+            background: var(--cal-beige);         
+        }         
+        ::-webkit-scrollbar-thumb {             
+            background: var(--border-color);             
+            border-radius: 9999px;         
+        }         
+        ::-webkit-scrollbar-thumb:hover {             
+            background: var(--nav-sage);         
+        }     
+    </style> 
+</head> 
+<body class="min-h-screen pb-16 antialiased">      
+    <!-- ORTAK ÜST BAŞLIK -->     
+    <header class="bg-[#8A9A86] border-b border-[var(--border-color)] sticky top-0 z-30 shadow-sm">         
+        <div class="max-w-[600px] mx-auto px-2.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">                 
+                <div class="w-10 h-10 rounded-2xl bg-[var(--bg-card)] flex items-center justify-center text-[var(--nav-sage-dark)] border border-[var(--border-color)] shadow-sm shrink-0">                     
+                    <i class="fa-solid fa-pills text-lg"></i>                 
+                </div>                 
+                <div class="min-w-0">
+                    <h1 class="text-[15px] font-extrabold text-[var(--bg-card)] tracking-tight leading-tight truncate">Ecza Dolabı</h1>
+                </div>
+            </div>         
+        </div>     
+    </header>      
+
+    <main class="max-w-[600px] mx-auto px-2.5 pt-3 space-y-3">
+        <!-- ADD MEDICINE FORM (Açılır / Kapanır Form) -->         
+        <section class="bg-[var(--bg-card)] rounded-3xl border border-[var(--border-color)] shadow-[var(--shadow-card)] overflow-hidden">             
+            <button id="toggleFormBtn" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-[var(--cal-beige)]/50 transition-colors text-left focus:outline-none">                 
+                <div class="flex items-center gap-2.5">                     
+                    <div class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center text-xs">                         
+                        <i class="fa-solid fa-plus-circle"></i>                     
+                    </div>                     
+                    <h2 class="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Yeni İlaç Ekle</h2>                 
+                </div>                 
+                <div class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center border border-[var(--border-color)]">                     
+                    <i id="addFormAccordionIcon" class="fa-solid fa-chevron-down transition-transform duration-300 text-xs"></i>                 
+                </div>             
+            </button>              
+            <div id="addFormAccordion" class="hidden px-4 pb-4 pt-2 border-t border-[var(--border-color)] space-y-3">                 
+                <form id="addMedForm" class="space-y-3">                     
+                    <div>                         
+                        <label for="medName" class="block text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">                             
+                            İlaç Adı                         
+                        </label>                         
+                        <div class="relative">                             
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-secondary)]">                                 
+                                <i class="fa-solid fa-prescription-bottle-medical text-xs"></i>                             
+                            </div>                             
+                            <input type="text" id="medName" required placeholder="Örn: Parol, Arveles, Augmentin"                                 class="w-full pl-9 pr-3 py-2.5 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl text-xs font-semibold text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--nav-sage)]/30 focus:border-[var(--nav-sage)] transition-all">                         
+                        </div>                     
+                    </div>                      
+                    <div>                         
+                        <label for="medExpiry" class="block text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1">                             
+                            Son Kullanma Tarihi (SKT)                         
+                        </label>                         
+                        <div class="relative">                             
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-secondary)]">                                 
+                                <i class="fa-regular fa-calendar-days text-xs"></i>                             
+                            </div>                             
+                            <input type="text" id="medExpiry" required placeholder="10.2026" maxlength="7" inputmode="numeric"                                 class="w-full pl-9 pr-3 py-2.5 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl text-xs font-bold tracking-wider text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--nav-sage)]/30 focus:border-[var(--nav-sage)] transition-all">                         
+                        </div>                         
+                        <p class="text-[10px] text-[var(--text-secondary)] mt-1 flex items-center gap-1">                             
+                            <i class="fa-solid fa-circle-info text-[var(--text-secondary)]/60"></i> Ay ve Yıl yazın (Örn: <b>102026</b>), nokta otomatik eklenir (AA.YYYY).                         
+                        </p>                     
+                    </div>                      
+                    <button type="submit" id="submitBtn"                         class="w-full py-3 px-4 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold rounded-2xl shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 active:scale-[0.99] text-xs">                         
+                        <i class="fa-solid fa-plus text-xs"></i>                         
+                        <span>İlacı Kaydet</span>                     
+                    </button>                 
+                </form>             
+            </div>         
+        </section>          
+
+        <!-- COMPACT SUMMARY INFO PANEL -->         
+        <section id="summaryPanel" class="hidden bg-[var(--bg-card)] rounded-2xl border border-[var(--border-color)] p-3 shadow-[var(--shadow-card)] space-y-2">             
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-2 px-1">                 
+                <span class="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">                     
+                    <i class="fa-solid fa-chart-pie text-[var(--nav-sage)]"></i> Özet Bilgiler                 
+                </span>                 
+                <button id="closeSummaryBtn" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs">                     
+                    <i class="fa-solid fa-xmark"></i>                 
+                </button>             
+            </div>              
+            <div class="grid grid-cols-3 gap-2">                 
+                <!-- Total Count -->                 
+                <div class="bg-[var(--cal-beige)] p-2 rounded-xl border border-[var(--border-color)] text-center">                     
+                    <span class="text-xs font-semibold text-[var(--text-secondary)] block">Toplam İlaç</span>                     
+                    <span class="text-base font-extrabold text-[var(--text-primary)]" id="statTotal">0</span>                 
+                </div>                  
+                <!-- Warning (<90 Days) -->                 
+                <div class="bg-[var(--alert-pale-yellow)]/60 p-2 rounded-xl border border-[var(--alert-border)]/60 text-center">                     
+                    <span class="text-xs font-bold text-[var(--text-primary)] block">&lt; 90 Gün</span>                     
+                    <span class="text-base font-extrabold text-[var(--text-primary)]" id="statWarning">0</span>                 
+                </div>                  
+                <!-- Expired -->                 
+                <div class="bg-[var(--event-terracotta-bg)] p-2 rounded-xl border border-[var(--event-terracotta)]/30 text-center">                     
+                    <span class="text-xs font-bold text-[var(--event-terracotta)] block">Süresi Geçen</span>                     
+                    <span class="text-base font-extrabold text-[var(--event-terracotta)]" id="statExpired">0</span>                 
+                </div>             
+            </div>         
+        </section>          
+
+        <!-- SEARCH & FILTERS -->         
+        <section class="space-y-2.5 pt-0.5">             
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">                 
+                <!-- Search Box -->                 
+                <div class="relative flex-1">                     
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--text-secondary)]">                         
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>                     
+                    </div>                     
+                    <input type="text" id="searchInput" placeholder="Listede ilaç ara..."                         class="w-full pl-9 pr-3 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl text-xs font-semibold text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--nav-sage)]/20 focus:border-[var(--nav-sage)] transition-all">                 
+                </div>                  
+                <!-- Filter Tabs -->                 
+                <div class="flex items-center bg-[var(--cal-beige)] p-1 rounded-2xl text-xs font-bold gap-1 self-start sm:self-auto w-full sm:w-auto border border-[var(--border-color)]">                     
+                    <button id="filter-all" class="filter-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl transition-all bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs flex items-center justify-center gap-1.5">                         
+                        <span>Tümü</span>                         
+                        <span id="badge-all" class="px-1.5 py-0.2 bg-[var(--cal-beige)] text-[var(--text-secondary)] rounded-full text-[10px] font-extrabold">0</span>                     
+                    </button>                     
+                    <button id="filter-warning" class="filter-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5">                         
+                        <span>&lt; 90 Gün</span>                         
+                        <span id="badge-warning" class="px-1.5 py-0.2 bg-[var(--alert-pale-yellow)] text-[var(--text-primary)] rounded-full text-[10px] font-extrabold">0</span>                     
+                    </button>                     
+                    <button id="filter-expired" class="filter-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5">                         
+                        <span>Süresi Geçen</span>                         
+                        <span id="badge-expired" class="px-1.5 py-0.2 bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] rounded-full text-[10px] font-extrabold">0</span>                     
+                    </button>                 
+                </div>             
+            </div>         
+        </section>          
+
+        <!-- MEDICINE LIST SECTION -->         
+        <section class="space-y-2.5">             
+            <div class="flex items-center justify-between px-1">                 
+                <h3 class="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider" id="listHeading">İlaç Dolabı Listesi</h3>                 
+                <div class="flex items-center gap-2">
+                    <!-- KONTROL ET BUTTON -->
+                    <button id="openAuditBtn" class="px-2.5 py-1 bg-[var(--cal-beige)] hover:bg-[var(--cal-soft-green)]/40 text-[var(--text-primary)] border border-[var(--border-color)] rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95">
+                        <i class="fa-solid fa-gear text-xs text-[var(--nav-sage-dark)]"></i>
+                        <span>Kontrol Et</span>
+                    </button>
+                    <span id="listCount" class="text-xs font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] px-2 py-0.5 rounded-full border border-[var(--border-color)]">0 ilaç</span>
+                </div>
+            </div>              
+            <!-- Dynamic List Container -->             
+            <div id="medicineList" class="space-y-2.5">                 
+                <div class="bg-[var(--bg-card)] p-5 rounded-3xl border border-[var(--border-color)] shadow-[var(--shadow-card)] flex items-center justify-center gap-3 text-[var(--text-secondary)] py-10">                     
+                    <i class="fa-solid fa-spinner fa-spin text-lg text-[var(--nav-sage)]"></i>                     
+                    <span class="text-xs font-medium">Veriler yükleniyor...</span>                 
+                </div>             
+            </div>         
+        </section>     
+    </main>      
+
+    <!-- AUDIT / KONTROL ET MODAL -->
+    <div id="auditModal" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[var(--bg-card)] rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl border border-[var(--border-color)] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 bg-[var(--cal-beige)] border-b border-[var(--border-color)] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] border border-[var(--border-color)] flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[var(--text-primary)]" id="auditModalTitle">İlaç Kontrol Listesi</h3>
+                        <p class="text-[10px] text-[var(--text-secondary)] font-medium" id="auditModalSub">Stoktaki ilaçları hızlıca onaylayın veya red edin</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="auditBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[var(--cal-soft-green)] text-[var(--text-primary)]">0 kalan</span>
+                    <button id="closeAuditBtn" class="w-8 h-8 rounded-xl hover:bg-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center text-sm transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal List Content -->
+            <div id="auditList" class="p-3 overflow-y-auto space-y-2 flex-1 divide-y divide-[var(--border-color)]/60">
+                <!-- Items injected dynamically -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div id="auditFooter" class="p-3 bg-[var(--cal-beige)] border-t border-[var(--border-color)] flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-medium">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-circle-check text-[var(--nav-sage-dark)]"></i> Sol: Onayla</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[var(--event-terracotta)]"></i> Sağ: Reddet</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="deleteModal" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">         
+        <div class="bg-[var(--bg-card)] rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-[var(--border-color)] space-y-4 text-center">             
+            <div class="w-12 h-12 rounded-2xl bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] flex items-center justify-center mx-auto text-lg border border-[var(--event-terracotta)]/30">                 
+                <i class="fa-solid fa-trash-can"></i>             
+            </div>             
+            <div>                 
+                <h3 class="text-sm font-extrabold text-[var(--text-primary)]">İlaç Silinsin mi?</h3>                 
+                <p id="deleteMedName" class="text-xs font-bold text-[var(--text-primary)] mt-1"></p>                 
+                <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Bu ilacı listenizden kaldırmak istediğinizden emin misiniz?</p>             
+            </div>             
+            <div class="grid grid-cols-2 gap-2 pt-1">                 
+                <button id="cancelDeleteBtn" class="py-2.5 px-3 bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-bold rounded-2xl text-xs transition-all border border-[var(--border-color)]">Vazgeç</button>                 
+                <button id="confirmDeleteBtn" class="py-2.5 px-3 bg-[var(--event-terracotta)] hover:bg-[var(--event-terracotta)]/90 text-[var(--bg-card)] font-bold rounded-2xl text-xs transition-all shadow-xs">Evet, Sil</button>             
+            </div>         
+        </div>     
+    </div>      
+
+    <!-- DUPLICATE CONFIRMATION MODAL -->     
+    <div id="duplicateModal" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">         
+        <div class="bg-[var(--bg-card)] rounded-3xl p-5 max-w-xs w-full shadow-2xl border border-[var(--border-color)] space-y-4 text-center">             
+            <div class="w-12 h-12 rounded-2xl bg-[var(--alert-pale-yellow)] text-[var(--text-primary)] flex items-center justify-center mx-auto text-lg border border-[var(--alert-border)]">                 
+                <i class="fa-solid fa-triangle-exclamation"></i>             
+            </div>             
+            <div>                 
+                <h3 class="text-sm font-extrabold text-[var(--text-primary)]">Bu İlaç Zaten Var!</h3>                 
+                <p id="duplicateMedName" class="text-xs font-bold text-[var(--text-primary)] mt-1"></p>                 
+                <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Aynı isimde bir ilaç zaten listede var. Yine de tekrar eklemek istiyor musunuz?</p>             
+            </div>             
+            <div class="grid grid-cols-2 gap-2 pt-1">                 
+                <button id="cancelDuplicateBtn" class="py-2.5 px-3 bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-bold rounded-2xl text-xs transition-all border border-[var(--border-color)]">Vazgeç</button>                 
+                <button id="confirmDuplicateBtn" class="py-2.5 px-3 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold rounded-2xl text-xs transition-all shadow-xs">Evet, Ekle</button>             
+            </div>         
+        </div>     
+    </div>      
+
+    <!-- TOAST NOTIFICATION -->     
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-md w-[90%]">         
+        <div id="toastContent" class="bg-[var(--text-primary)] text-[var(--bg-card)] text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 border border-[var(--border-color)]">             
+            <div class="flex items-center gap-2.5">                 
+                <i id="toastIcon" class="fa-solid fa-circle-check text-[var(--cal-soft-green)] text-base"></i>                 
+                <span id="toastMsg">İşlem başarıyla gerçekleştirildi.</span>             
+            </div>         
+        </div>     
+    </div>      
+
+    <script>         
+        // Global State & Configuration         
+        const DB_URL = "https://dagci-ailesi-default-rtdb.firebaseio.com/IlacTakip";         
+        let medicines = [];         
+        let currentFilter = 'all';         
+        let searchQuery = '';         
+        let pendingDeleteId = null;         
+        let pendingDeleteName = '';         
+        let pendingDuplicateData = null;          
+        let auditMedicines = []; 
+        let rejectedAuditItems = []; 
+
+        // Cache DOM Elements safely         
+        let elements = {};          
+
+        document.addEventListener('DOMContentLoaded', () => {             
+            elements = {                 
+                addForm: document.getElementById('addMedForm'),                 
+                nameInput: document.getElementById('medName'),                 
+                dateInput: document.getElementById('medExpiry'),                 
+                medicineList: document.getElementById('medicineList'),                 
+                searchInput: document.getElementById('searchInput'),                 
+                listHeading: document.getElementById('listHeading'),                 
+                listCount: document.getElementById('listCount'),                 
+                statTotal: document.getElementById('statTotal'),                 
+                statWarning: document.getElementById('statWarning'),                 
+                statExpired: document.getElementById('statExpired'),                 
+                badgeAll: document.getElementById('badge-all'),                 
+                badgeWarning: document.getElementById('badge-warning'),                 
+                badgeExpired: document.getElementById('badge-expired'),                 
+                deleteModal: document.getElementById('deleteModal'),                 
+                deleteMedName: document.getElementById('deleteMedName'),                 
+                confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),                 
+                cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),                 
+                duplicateModal: document.getElementById('duplicateModal'),                 
+                duplicateMedName: document.getElementById('duplicateMedName'),                 
+                confirmDuplicateBtn: document.getElementById('confirmDuplicateBtn'),                 
+                cancelDuplicateBtn: document.getElementById('cancelDuplicateBtn'),                 
+                summaryPanel: document.getElementById('summaryPanel'),                 
+                closeSummaryBtn: document.getElementById('closeSummaryBtn'),                 
+                toggleFormBtn: document.getElementById('toggleFormBtn'),                 
+                addFormAccordion: document.getElementById('addFormAccordion'),                 
+                addFormAccordionIcon: document.getElementById('addFormAccordionIcon'),                 
+                filterAll: document.getElementById('filter-all'),                 
+                filterWarning: document.getElementById('filter-warning'),                 
+                filterExpired: document.getElementById('filter-expired'),                 
+                toast: document.getElementById('toast'),                 
+                toastMsg: document.getElementById('toastMsg'),
+                openAuditBtn: document.getElementById('openAuditBtn'),
+                auditModal: document.getElementById('auditModal'),
+                closeAuditBtn: document.getElementById('closeAuditBtn'),
+                auditList: document.getElementById('auditList'),
+                auditBadge: document.getElementById('auditBadge'),
+                auditModalTitle: document.getElementById('auditModalTitle'),
+                auditModalSub: document.getElementById('auditModalSub'),
+                auditFooter: document.getElementById('auditFooter')
+            };              
+
+            initEventListeners();             
+            fetchMedicines();             
+            setInterval(fetchMedicines, 10000);         
+        });          
+
+        function initEventListeners() {             
+            if (elements.dateInput) {                 
+                elements.dateInput.addEventListener('input', (e) => {                     
+                    let v = e.target.value.replace(/\D/g, '');                     
+                    if (v.length > 6) v = v.substring(0, 6);                                          
+                    let formatted = '';                     
+                    if (v.length > 0) formatted += v.substring(0, 2);                     
+                    if (v.length >= 3) formatted += '.' + v.substring(2, 6);                                          
+                    e.target.value = formatted;                 
+                });             
+            }              
+
+            if (elements.addForm) {                 
+                elements.addForm.addEventListener('submit', handleFormSubmit);             
+            }              
+
+            if (elements.toggleFormBtn) {                 
+                elements.toggleFormBtn.addEventListener('click', () => {                     
+                    const isHidden = elements.addFormAccordion.classList.contains('hidden');                     
+                    if (isHidden) {                         
+                        elements.addFormAccordion.classList.remove('hidden');                         
+                        elements.addFormAccordionIcon.classList.add('rotate-180');                     
+                    } else {                         
+                        elements.addFormAccordion.classList.add('hidden');                         
+                        elements.addFormAccordionIcon.classList.remove('rotate-180');                     
+                    }                 
+                });             
+            }              
+
+            if (elements.searchInput) {                 
+                elements.searchInput.addEventListener('input', (e) => {                     
+                    searchQuery = e.target.value.toLowerCase().trim();                     
+                    renderList();                 
+                });             
+            }              
+
+            if (elements.filterAll) elements.filterAll.addEventListener('click', () => setFilter('all'));             
+            if (elements.filterWarning) elements.filterWarning.addEventListener('click', () => setFilter('warning'));             
+            if (elements.filterExpired) elements.filterExpired.addEventListener('click', () => setFilter('expired'));              
+
+            if (elements.cancelDeleteBtn) elements.cancelDeleteBtn.addEventListener('click', closeDeleteModal);             
+            if (elements.confirmDeleteBtn) elements.confirmDeleteBtn.addEventListener('click', executeDelete);             
+            if (elements.cancelDuplicateBtn) elements.cancelDuplicateBtn.addEventListener('click', closeDuplicateModal);             
+            if (elements.confirmDuplicateBtn) elements.confirmDuplicateBtn.addEventListener('click', executeDuplicateAdd);         
+
+            if (elements.openAuditBtn) elements.openAuditBtn.addEventListener('click', openAuditModal);
+            if (elements.closeAuditBtn) elements.closeAuditBtn.addEventListener('click', closeAuditModal);
+        }          
+
+        function openAuditModal() {
+            rejectedAuditItems = [];
+            auditMedicines = [...medicines].sort((a, b) => 
+                a.name.localeCompare(b.name, 'tr', { sensitivity: 'base' })
+            );
+
+            if (elements.auditModalTitle) elements.auditModalTitle.textContent = "İlaç Kontrol Listesi";
+            if (elements.auditModalSub) elements.auditModalSub.textContent = "Stoktaki ilaçları hızlıca onaylayın veya red edin";
+            if (elements.auditFooter) {
+                elements.auditFooter.innerHTML = `
+                    <span class="flex items-center gap-1"><i class="fa-solid fa-circle-check text-[var(--nav-sage-dark)]"></i> Sol: Onayla</span>
+                    <span class="flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[var(--event-terracotta)]"></i> Sağ: Reddet</span>
+                `;
+            }
+
+            renderAuditList();
+            elements.auditModal.classList.remove('hidden');
+        }
+
+        function closeAuditModal() {
+            elements.auditModal.classList.add('hidden');
+            rejectedAuditItems = [];
+        }
+
+        function renderAuditList() {
+            if (!elements.auditList) return;
+
+            if (elements.auditBadge) {
+                elements.auditBadge.textContent = `${auditMedicines.length} kalan`;
+            }
+
+            if (auditMedicines.length === 0) {
+                renderAuditSummaryScreen();
+                return;
+            }
+
+            elements.auditList.innerHTML = auditMedicines.map(item => {
+                const calc = calculateDaysLeft(item.skt);
+
+                let auditRowClass = "py-2.5 px-2 flex items-center justify-between gap-2.5 hover:bg-[var(--cal-beige)]/40 rounded-2xl transition-colors";
+                let auditNameClass = "text-[var(--text-primary)]";
+                let auditDateClass = "text-[var(--text-secondary)]";
+
+                if (calc.status === 'expired') {
+                    auditRowClass = "py-2.5 px-2 flex items-center justify-between gap-2.5 bg-[var(--event-terracotta-bg)] border border-[var(--event-terracotta)]/30 rounded-2xl transition-colors";
+                    auditNameClass = "text-[var(--event-terracotta)] font-bold";
+                    auditDateClass = "text-[var(--event-terracotta)]/80";
+                } else if (calc.status === 'warning') {
+                    auditRowClass = "py-2.5 px-2 flex items-center justify-between gap-2.5 bg-[var(--alert-pale-yellow)]/40 border border-[var(--alert-border)]/60 rounded-2xl transition-colors";
+                    auditNameClass = "text-[var(--text-primary)] font-bold";
+                    auditDateClass = "text-[var(--text-secondary)]";
+                }
+
+                return `
+                    <div class="${auditRowClass}">
+                        <button onclick="approveAuditItem('${item.id}')" 
+                                class="w-8 h-8 rounded-xl bg-[var(--cal-soft-green)]/60 hover:bg-[var(--nav-sage)] text-[var(--text-primary)] hover:text-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center transition-all shrink-0 active:scale-90"
+                                title="Onayla">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-xs font-bold ${auditNameClass} truncate">${item.name}</h4>
+                            <p class="text-[10px] font-semibold ${auditDateClass} tracking-wider">SKT: ${item.skt || '-'}</p>
+                        </div>
+                        <button onclick="rejectAuditItem('${item.id}')" 
+                                class="w-8 h-8 rounded-xl bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)] text-[var(--event-terracotta)] hover:text-[var(--bg-card)] border border-[var(--event-terracotta)]/30 flex items-center justify-center transition-all shrink-0 active:scale-90"
+                                title="Reddet">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function approveAuditItem(id) {
+            auditMedicines = auditMedicines.filter(m => m.id !== id);
+            renderAuditList();
+        }
+
+        function rejectAuditItem(id) {
+            const item = auditMedicines.find(m => m.id === id);
+            if (item) {
+                rejectedAuditItems.push(item);
+            }
+            auditMedicines = auditMedicines.filter(m => m.id !== id);
+            renderAuditList();
+        }
+
+        function renderAuditSummaryScreen() {
+            if (elements.auditBadge) {
+                elements.auditBadge.textContent = `${rejectedAuditItems.length} silinecek`;
+                elements.auditBadge.className = rejectedAuditItems.length > 0 ? 
+                    "text-xs font-extrabold px-2 py-0.5 rounded-full bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30" : 
+                    "text-xs font-extrabold px-2 py-0.5 rounded-full bg-[var(--cal-soft-green)] text-[var(--text-primary)]";
+            }
+
+            if (elements.auditModalTitle) elements.auditModalTitle.textContent = "Kontrol Tamamlandı";
+            if (elements.auditModalSub) elements.auditModalSub.textContent = "Aşağıdaki ilaçlar silinmek üzere işaretlendi";
+
+            if (elements.auditFooter) {
+                elements.auditFooter.innerHTML = '';
+            }
+
+            if (rejectedAuditItems.length === 0) {
+                elements.auditList.innerHTML = `
+                    <div class="p-8 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-[var(--cal-soft-green)]/40 text-[var(--nav-sage-dark)] flex items-center justify-center mx-auto text-xl border border-[var(--border-color)]">
+                            <i class="fa-solid fa-sparkles"></i>
+                        </div>
+                        <h4 class="text-xs font-bold text-[var(--text-primary)]">Tüm ilaçlar onaylandı! 🎉</h4>
+                        <p class="text-[11px] text-[var(--text-secondary)]">Silinmek üzere seçilen hiçbir ilaç bulunmuyor.</p>
+                        <button onclick="closeAuditModal()" class="mt-2 px-4 py-2 bg-[var(--nav-sage)] text-[var(--bg-card)] font-bold rounded-2xl text-xs transition-all">Tamam</button>
+                    </div>
+                `;
+                return;
+            }
+
+            elements.auditList.innerHTML = `
+                <div class="space-y-3 p-1">
+                    <div class="p-3 bg-[var(--event-terracotta-bg)] border border-[var(--event-terracotta)]/30 rounded-2xl flex items-center gap-2.5 text-[var(--event-terracotta)]">
+                        <i class="fa-solid fa-triangle-exclamation text-base shrink-0"></i>
+                        <p class="text-xs font-bold">Aşağıda listelenen ${rejectedAuditItems.length} adet ilaç silinecektir.</p>
+                    </div>
+                    <div class="max-h-52 overflow-y-auto space-y-2 pr-1">
+                        ${rejectedAuditItems.map(item => `
+                            <div class="p-2.5 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0 flex-1">
+                                    <span class="font-bold text-[var(--text-primary)] truncate block">${item.name}</span>
+                                    <span class="text-[10px] text-[var(--text-secondary)] font-semibold block">SKT: ${item.skt || '-'}</span>
+                                </div>
+                                <button onclick="restoreAuditItem('${item.id}')" 
+                                        class="px-2.5 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--cal-soft-green)]/30 text-[var(--text-primary)] border border-[var(--border-color)] rounded-xl font-bold text-[11px] flex items-center gap-1.5 transition-all shrink-0 active:scale-95 shadow-2xs">
+                                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                                    <span>Geri Al</span>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="pt-3 border-t border-[var(--border-color)] text-center space-y-3">
+                        <p class="text-xs font-extrabold text-[var(--text-primary)]">Tümü silinecek, onaylıyor musunuz?</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="openAuditModal()" class="py-2.5 px-3 bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-bold rounded-2xl text-xs transition-all border border-[var(--border-color)]">
+                                Yeniden Başlat
+                            </button>
+                            <button onclick="confirmBatchAuditDelete()" class="py-2.5 px-3 bg-[var(--event-terracotta)] hover:bg-[var(--event-terracotta)]/90 text-[var(--bg-card)] font-bold rounded-2xl text-xs transition-all shadow-xs">
+                                Evet, Hepsini Sil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function restoreAuditItem(id) {
+            const restoredItem = rejectedAuditItems.find(m => m.id === id);
+            rejectedAuditItems = rejectedAuditItems.filter(m => m.id !== id);
+            if (restoredItem) {
+                showToast(`"${restoredItem.name}" silinecekler listesinden çıkarıldı.`);
+            }
+            renderAuditSummaryScreen();
+        }
+
+        async function confirmBatchAuditDelete() {
+            if (rejectedAuditItems.length === 0) {
+                closeAuditModal();
+                return;
+            }
+
+            const deleteIds = rejectedAuditItems.map(item => item.id);
+            const count = deleteIds.length;
+
+            medicines = medicines.filter(m => !deleteIds.includes(m.id));
+            updateStats();
+            renderList();
+            closeAuditModal();
+
+            try {
+                await Promise.all(deleteIds.map(id => fetch(`${DB_URL}/${id}.json`, { method: 'DELETE' })));
+                showToast(`${count} adet ilaç başarıyla silindi.`);
+            } catch (err) {
+                console.error("Toplu silme hatası:", err);
+                showToast("Silinirken bir sorun oluştu, yeniden yükleniyor...", "red");
+                fetchMedicines();
+            }
+        }
+
+        function setFilter(filter) {             
+            currentFilter = filter;                          
+            const tabs = [                 
+                { name: 'all', btn: elements.filterAll },                 
+                { name: 'warning', btn: elements.filterWarning },                 
+                { name: 'expired', btn: elements.filterExpired }             
+            ];              
+
+            tabs.forEach(t => {                 
+                if (!t.btn) return;                 
+                if (t.name === filter) {                     
+                    t.btn.className = "filter-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl transition-all bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs font-bold flex items-center justify-center gap-1.5 border border-[var(--border-color)]";                 
+                } else {                     
+                    t.btn.className = "filter-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold flex items-center justify-center gap-1.5";                 
+                }             
+            });              
+
+            renderList();         
+        }          
+
+        async function fetchMedicines() {             
+            try {                 
+                const response = await fetch(`${DB_URL}.json`);                 
+                if (!response.ok) throw new Error("Ağ yanıtı başarısız");                                  
+                const data = await response.json();                 
+                medicines = parseFirebaseData(data);                                  
+                updateStats();                 
+                renderList();             
+            } catch (err) {                 
+                console.error("Veri çekme hatası:", err);                 
+                if (medicines.length === 0) {                     
+                    elements.medicineList.innerHTML = `                         
+                        <div class="bg-[var(--bg-card)] p-6 rounded-3xl border border-[var(--border-color)] shadow-[var(--shadow-card)] text-center space-y-2">                             
+                            <i class="fa-solid fa-triangle-exclamation text-[var(--event-terracotta)] text-2xl"></i>                             
+                            <p class="text-xs font-bold text-[var(--text-primary)]">Veriler Yüklenemedi</p>                             
+                            <p class="text-[11px] text-[var(--text-secondary)]">İnternet bağlantınızı veya veritabanı erişimini kontrol edin.</p>                             
+                            <button onclick="fetchMedicines()" class="px-3 py-1.5 bg-[var(--nav-sage)] text-[var(--bg-card)] text-xs font-bold rounded-xl mt-2">Tekrar Deneyin</button>                         
+                        </div>                     
+                    `;                 
+                }             
+            }         
+        }          
+
+        function parseFirebaseData(data) {             
+            if (!data) return [];             
+            const parsed = [];              
+
+            function extractItem(item, key) {                 
+                if (!item || typeof item !== 'object') return;                  
+                let name = item.ad || item['ilaç ismi'] || item['ilac ismi'] || item.name || item.ilacAd || item.title;                 
+                let dateStr = item.SKT || item.skt || item.tarih || item.date || item.expiry;                  
+
+                if (name || dateStr) {                     
+                    parsed.push({                         
+                        id: key,                         
+                        name: String(name || "İsimsiz İlaç").trim(),                         
+                        skt: String(dateStr || "").trim()                     
+                    });                 
+                } else {                     
+                    Object.keys(item).forEach(subKey => {                         
+                        if (typeof item[subKey] === 'object' && item[subKey] !== null) {                             
+                            extractItem(item[subKey], `${key}/${subKey}`);                         
+                        }                     
+                    });                 
+                }             
+            }              
+
+            if (Array.isArray(data)) {                 
+                data.forEach((item, index) => {                     
+                    if (item) extractItem(item, index.toString());                 
+                });             
+            } else if (typeof data === 'object') {                 
+                Object.keys(data).forEach(key => {                     
+                    extractItem(data[key], key);                 
+                });             
+            }              
+
+            return parsed;         
+        }          
+
+        function handleFormSubmit(e) {             
+            e.preventDefault();                          
+            const name = elements.nameInput.value.trim();             
+            const skt = elements.dateInput.value.trim();              
+
+            if (!name || !skt) {                 
+                showToast("Lütfen tüm alanları doldurun!", "red");                 
+                return;             
+            }              
+
+            const dateParts = skt.split('.');             
+            if (dateParts.length !== 2 || dateParts[0].length !== 2 || dateParts[1].length !== 4) {                 
+                showToast("Geçerli bir ay ve yıl girin (AA.YYYY)", "red");                 
+                return;             
+            }              
+
+            const isDuplicate = medicines.some(m => m.name.toLowerCase() === name.toLowerCase());              
+
+            if (isDuplicate) {                 
+                pendingDuplicateData = { name, skt };                 
+                openDuplicateModal(name);             
+            } else {                 
+                saveMedicine(name, skt);             
+            }         
+        }          
+
+        function openDuplicateModal(name) {             
+            elements.duplicateMedName.textContent = `"${name}"`;             
+            elements.duplicateModal.classList.remove('hidden');         
+        }          
+
+        function closeDuplicateModal() {             
+            elements.duplicateModal.classList.add('hidden');             
+            pendingDuplicateData = null;         
+        }          
+
+        function executeDuplicateAdd() {             
+            if (pendingDuplicateData) {                 
+                const { name, skt } = pendingDuplicateData;                 
+                closeDuplicateModal();                 
+                saveMedicine(name, skt);             
+            }         
+        }          
+
+        async function saveMedicine(name, skt) {             
+            try {                 
+                const payload = {                     
+                    ad: name,                     
+                    SKT: skt,                     
+                    eklenmeTarihi: new Date().toISOString()                 
+                };                  
+
+                const res = await fetch(`${DB_URL}.json`, {                     
+                    method: 'POST',                     
+                    headers: { 'Content-Type': 'application/json' },                     
+                    body: JSON.stringify(payload)                 
+                });                  
+
+                if (!res.ok) throw new Error("Ekleme başarısız");                  
+
+                showToast(`"${name}" başarıyla eklendi.`);                                  
+
+                elements.nameInput.value = '';                 
+                elements.dateInput.value = '';                 
+                elements.addFormAccordion.classList.add('hidden');                 
+                elements.addFormAccordionIcon.classList.remove('rotate-180');                  
+
+                await fetchMedicines();             
+            } catch (err) {                 
+                console.error("Ekleme hatası:", err);                 
+                showToast("İlaç eklenirken bir hata oluştu", "red");             
+            }         
+        }          
+
+        function calculateDaysLeft(sktStr) {             
+            if (!sktStr) return { days: 9999, status: 'normal' };              
+
+            const parts = sktStr.split('.');             
+            let month = 0;             
+            let year = 2026;             
+            let day = 1;             
+            let expiryDate;
+
+            if (parts.length === 2) {                 
+                month = parseInt(parts[0], 10) - 1;                 
+                year = parseInt(parts[1], 10);                 
+                const lastDay = new Date(year, month + 1, 0).getDate();                 
+                expiryDate = new Date(year, month, lastDay, 23, 59, 59);             
+            } else if (parts.length === 3) {                 
+                day = parseInt(parts[0], 10);                 
+                month = parseInt(parts[1], 10) - 1;                 
+                year = parseInt(parts[2], 10);                 
+                expiryDate = new Date(year, month, day, 23, 59, 59);             
+            } else {                 
+                return { days: 9999, status: 'normal' };             
+            }              
+
+            const today = new Date();             
+            today.setHours(0, 0, 0, 0);              
+
+            const diffTime = expiryDate.getTime() - today.getTime();             
+            const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));              
+
+            let status = 'normal';             
+            if (daysLeft < 0) {                 
+                status = 'expired';             
+            } else if (daysLeft <= 90) {                 
+                status = 'warning';             
+            }              
+
+            return { days: daysLeft, status };         
+        }          
+
+        function updateStats() {             
+            let total = medicines.length;             
+            let warning = 0;             
+            let expired = 0;              
+
+            medicines.forEach(m => {                 
+                const calc = calculateDaysLeft(m.skt);                 
+                if (calc.status === 'expired') expired++;                 
+                else if (calc.status === 'warning') warning++;             
+            });              
+
+            if (elements.statTotal) elements.statTotal.textContent = total;             
+            if (elements.statWarning) elements.statWarning.textContent = warning;             
+            if (elements.statExpired) elements.statExpired.textContent = expired;              
+
+            if (elements.badgeAll) elements.badgeAll.textContent = total;             
+            if (elements.badgeWarning) elements.badgeWarning.textContent = warning;             
+            if (elements.badgeExpired) elements.badgeExpired.textContent = expired;         
+        }          
+
+        function renderList() {             
+            let filtered = medicines.filter(m => {                 
+                const matchesSearch = m.name.toLowerCase().includes(searchQuery);                 
+                const calc = calculateDaysLeft(m.skt);                  
+
+                if (!matchesSearch) return false;                  
+
+                if (currentFilter === 'warning') return calc.status === 'warning';                 
+                if (currentFilter === 'expired') return calc.status === 'expired';                 
+                return true;             
+            });              
+
+            filtered.sort((a, b) => {                 
+                const calcA = calculateDaysLeft(a.skt);                 
+                const calcB = calculateDaysLeft(b.skt);                  
+
+                if (currentFilter === 'all') {                     
+                    return a.name.localeCompare(b.name, 'tr', { sensitivity: 'base' });                 
+                } else if (currentFilter === 'warning') {                     
+                    return calcA.days - calcB.days;                 
+                } else if (currentFilter === 'expired') {                     
+                    return calcA.days - calcB.days;                 
+                }                 
+                return 0;             
+            });              
+
+            if (elements.listCount) elements.listCount.textContent = `${filtered.length} ilaç`;              
+
+            if (filtered.length === 0) {                 
+                elements.medicineList.innerHTML = `                     
+                    <div class="bg-[var(--bg-card)] p-8 rounded-3xl border border-[var(--border-color)] shadow-[var(--shadow-card)] text-center space-y-2 text-[var(--text-secondary)]">                         
+                        <i class="fa-solid fa-box-open text-3xl"></i>                         
+                        <p class="text-xs font-semibold text-[var(--text-primary)]">İlaç Bulunamadı</p>                         
+                        <p class="text-[11px] text-[var(--text-secondary)]">Aradığınız kriterlere uygun herhangi bir kayıt görünmüyor.</p>                     
+                    </div>                 
+                `;                 
+                return;             
+            }              
+
+            elements.medicineList.innerHTML = filtered.map(item => {                 
+                const calc = calculateDaysLeft(item.skt);                                  
+                let cardBg = "bg-[var(--bg-card)] border-[var(--border-color)] hover:border-[var(--nav-sage)]";                 
+                let badgeBg = "bg-[var(--cal-soft-green)]/40 text-[var(--text-primary)] border-[var(--border-color)]";                 
+                let badgeText = `${calc.days} gün kaldı`;                 
+                let iconClass = "fa-pills text-[var(--nav-sage-dark)]";                 
+                let showBadge = false;                  
+
+                if (calc.status === 'expired') {                     
+                    cardBg = "bg-[var(--event-terracotta-bg)] border-[var(--event-terracotta)]/40 hover:border-[var(--event-terracotta)]";                     
+                    badgeBg = "bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] border-[var(--event-terracotta)]/30";                     
+                    badgeText = `${Math.abs(calc.days)} gün geçti`;                     
+                    iconClass = "fa-triangle-exclamation text-[var(--event-terracotta)]";                     
+                    showBadge = true;                 
+                } else if (calc.status === 'warning') {                     
+                    cardBg = "bg-[var(--alert-pale-yellow)]/40 border-[var(--alert-border)] hover:border-[var(--alert-border)]";                     
+                    badgeBg = "bg-[var(--alert-pale-yellow)] text-[var(--text-primary)] border-[var(--alert-border)]";                     
+                    badgeText = `${calc.days} gün kaldı`;                     
+                    iconClass = "fa-clock text-[var(--text-primary)]";                     
+                    showBadge = true;                 
+                }                  
+
+                const safeName = item.name.replace(/"/g, '&quot;').replace(/'/g, "\\'");                  
+
+                return `                     
+                    <div class="med-card ${cardBg} border rounded-3xl p-4 sm:p-5 transition-all flex items-center justify-between gap-3 shadow-[var(--shadow-card)]">                         
+                        <div class="flex items-center gap-3.5 min-w-0">                             
+                            <div class="w-11 h-11 rounded-2xl bg-[var(--bg-card)] shadow-xs flex items-center justify-center shrink-0 border border-[var(--border-color)]">                                 
+                                <i class="fa-solid ${iconClass} text-base"></i>                             
+                            </div>                             
+                            <div class="min-w-0">                                 
+                                <h3 class="font-bold text-[var(--text-primary)] text-sm leading-tight truncate">${item.name}</h3>                                 
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">                                     
+                                    <span class="text-[11px] text-[var(--text-secondary)] font-semibold tracking-wider">${item.skt || '-'}</span>                                     
+                                    ${showBadge ? `                                         
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeBg}">                                             
+                                            ${badgeText}                                         
+                                        </span>                                     
+                                    ` : ''}                                 
+                                </div>                             
+                            </div>                         
+                        </div>                                                  
+                        <button onclick="promptDelete('${item.id}', '${safeName}')"                                  
+                                class="w-9 h-9 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--event-terracotta-bg)] text-[var(--text-secondary)] hover:text-[var(--event-terracotta)] border border-[var(--border-color)] flex items-center justify-center transition-all shrink-0 active:scale-95"                                 
+                                title="İlacı Sil">                             
+                            <i class="fa-regular fa-trash-can text-xs"></i>                         
+                        </button>                     
+                    </div>                 
+                `;             
+            }).join('');         
+        }          
+
+        function promptDelete(id, name) {             
+            pendingDeleteId = id;             
+            pendingDeleteName = name;             
+            elements.deleteMedName.textContent = `"${name}"`;             
+            elements.deleteModal.classList.remove('hidden');         
+        }          
+
+        function closeDeleteModal() {             
+            elements.deleteModal.classList.add('hidden');             
+            pendingDeleteId = null;             
+            pendingDeleteName = '';         
+        }          
+
+        async function executeDelete() {             
+            if (!pendingDeleteId) return;              
+            const id = pendingDeleteId;             
+            const name = pendingDeleteName;                          
+            closeDeleteModal();              
+
+            medicines = medicines.filter(m => m.id !== id);             
+            updateStats();             
+            renderList();              
+
+            try {                 
+                const res = await fetch(`${DB_URL}/${id}.json`, {                     
+                    method: 'DELETE'                 
+                });                  
+                if (!res.ok) throw new Error("Silme başarısız");                  
+                showToast(`"${name}" başarıyla silindi.`);             
+            } catch (err) {                 
+                console.error("Silme hatası:", err);                 
+                showToast("Silinirken bir sorun oluştu, yeniden yükleniyor...", "red");                 
+                fetchMedicines();             
+            }         
+        }          
+
+        function showToast(message, type = 'green') {             
+            if (!elements.toastMsg || !elements.toast) return;             
+            elements.toastMsg.textContent = message;                          
+
+            if (type === 'red') {                 
+                elements.toast.firstElementChild.className = "bg-[var(--event-terracotta)] text-[var(--bg-card)] text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-[var(--border-color)]";             
+            } else {                 
+                elements.toast.firstElementChild.className = "bg-[var(--text-primary)] text-[var(--bg-card)] text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-[var(--border-color)]";             
+            }              
+
+            elements.toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-0 opacity-100 transition-all duration-300 max-w-md w-[90%]";              
+
+            setTimeout(() => {                 
+                elements.toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-md w-[90%]";             
+            }, 3000);         
+        }     
+    </script> 
+</body> 
+</html>

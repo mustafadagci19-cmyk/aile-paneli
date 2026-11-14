@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Alışveriş Listem</title>
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #FAF7F2;          /* Hafif krem arka plan */
+      --card-bg: #FFFDF9;           /* Kırık beyaz kartlar */
+      --text-main: #3D322C;         /* Koyu kahve ana metin */
+      --text-muted: #6E615A;        /* Koyu kahve ikincil metin */
+      
+      --nav-sage: #8FA691;          /* Adaçayı yeşili (Menü / Ana vurgu) */
+      --nav-sage-dark: #6E8770;     /* Koyu adaçayı (Metin ve aktif hover) */
+      --nav-sage-light: #E8EFE9;    /* Açık adaçayı zemin */
+      
+      --cal-beige: #EFECE6;         /* Bej yüzeyler */
+      --cal-soft-green: #C5D3C6;    /* Yumuşak yeşil vurgu */
+      
+      --terracotta: #C86D51;        /* Kiremit tonu (Özel vurgu & silme) */
+      --terracotta-bg: #F8ECE8;     /* Kiremit açık zemin */
+      
+      --alert-yellow: #F7E8B5;      /* Soluk sarı (Önemli bildirimler) */
+      --alert-border: #E6CF8B;      /* Soluk sarı kenarlık */
+      
+      --border-color: #E6E0D6;      /* Sıcak bej/krem kenarlık */
+      --shadow-sm: 0 4px 12px rgba(61, 50, 44, 0.05);
+      --shadow-md: 0 10px 25px rgba(61, 50, 44, 0.09);
+    }
+
+    *, *::before, *::after { 
+      box-sizing: border-box !important; 
+      margin: 0; 
+      padding: 0; 
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: var(--bg-color) !important;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body { 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    .app { 
+      width: 100% !important; 
+      max-width: 600px;
+      margin: 0 auto !important;
+      min-height: calc(100vh - 61px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-color); 
+      padding: 10px 10px 24px 10px !important;
+      border: none !important;
+      box-shadow: none !important;
+      gap: 10px;
+    }
+    
+    /* Ortak Üst Başlık */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: #8A9A86;
+      border-bottom: 1px solid rgba(61, 50, 44, 0.12);
+      box-shadow: 0 2px 10px rgba(61, 50, 44, 0.06);
+    }
+
+    .app-header-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 1rem;
+      background: var(--card-bg);
+      border: 1px solid rgba(61, 50, 44, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(61, 50, 44, 0.08);
+    }
+
+    .app-header-text { min-width: 0; }
+
+    .app-header-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--card-bg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sub-Header Menu Actions */
+    .sub-header-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .action-btn { 
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card-bg); 
+      border: 1px solid var(--border-color); 
+      padding: 10px 8px; 
+      border-radius: 1.5rem;
+      font-size: 13px; 
+      font-weight: 700; 
+      color: var(--text-main); 
+      cursor: pointer; 
+      text-align: center;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn svg {
+      flex-shrink: 0;
+    }
+
+    .action-btn.active { 
+      background: var(--nav-sage); 
+      color: #FFFDF9; 
+      border-color: var(--nav-sage-dark); 
+    }
+
+    /* Controls Panel Card (Başlangıçta Kapalı) */
+    .controls-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--card-bg);
+      padding: 14px;
+      border-radius: 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .controls-panel.open {
+      display: flex;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    input[type="text"], input[type="number"], select {
+      font-size: 15px !important;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .add-section { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    
+    .input-row { display: flex; gap: 8px; width: 100%; position: relative; }
+    
+    .input-container {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-row input[type="text"] { 
+      width: 100%; 
+      padding: 10px 36px 10px 14px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 1.25rem; 
+      outline: none; 
+      background: var(--cal-beige); 
+      color: var(--text-main);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .input-row input[type="text"]::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .input-row input[type="text"]:focus { 
+      background: var(--card-bg);
+      border-color: var(--nav-sage); 
+      box-shadow: 0 0 0 3px rgba(143, 166, 145, 0.22); 
+    }
+
+    .clear-input-btn {
+      display: none;
+      position: absolute;
+      right: 12px;
+      width: 22px;
+      height: 22px;
+      background: var(--nav-sage-light);
+      border: none;
+      border-radius: 50%;
+      color: var(--nav-sage-dark);
+      font-size: 11px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-input-btn.active { display: flex; }
+
+    .add-btn { 
+      background: var(--nav-sage); 
+      color: #FFFDF9; 
+      border: none; 
+      padding: 0 18px; 
+      border-radius: 1.25rem; 
+      font-weight: 700; 
+      cursor: pointer; 
+      font-size: 14px; 
+      flex-shrink: 0; 
+      transition: background 0.2s;
+      box-shadow: 0 4px 10px rgba(143, 166, 145, 0.35);
+    }
+    .add-btn:active { background: var(--nav-sage-dark); }
+
+    .unit-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+    
+    .qty-input { 
+      width: 54px; 
+      padding: 0 4px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 1rem; 
+      text-align: center; 
+      font-weight: 700; 
+      outline: none; 
+      background: var(--cal-beige); 
+      color: var(--text-main);
+      flex-shrink: 0; 
+      height: 38px;
+    }
+    
+    .unit-selector { display: flex; gap: 4px; flex-shrink: 0; height: 38px; }
+    
+    .unit-btn { 
+      padding: 0 10px; 
+      border: 1px solid var(--border-color); 
+      background: var(--cal-beige); 
+      border-radius: 1rem; 
+      font-size: 12px; 
+      font-weight: 700; 
+      color: var(--text-muted); 
+      cursor: pointer; 
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .unit-btn.active { 
+      background: var(--cal-soft-green); 
+      color: var(--text-main); 
+      border-color: var(--nav-sage); 
+    }
+
+    .category-select { 
+      flex: 1; 
+      min-width: 0; 
+      padding: 0 8px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 1rem; 
+      font-weight: 600; 
+      color: var(--text-main); 
+      background: var(--cal-beige); 
+      outline: none; 
+      height: 38px;
+    }
+
+    /* Tek Seferlik Buton ve Rozet (Kiremit Tonları) */
+    .onetime-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: var(--cal-beige);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 1rem;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .onetime-toggle-btn.active {
+      background: var(--terracotta-bg);
+      color: var(--terracotta);
+      border-color: var(--terracotta);
+    }
+
+    .onetime-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      background: var(--terracotta-bg);
+      color: var(--terracotta);
+      border: 1px solid rgba(200, 109, 81, 0.25);
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Önemli Bildirimler (Soluk Sarı) */
+    .cross-notice {
+      display: none;
+      background: var(--alert-yellow);
+      border: 1px solid var(--alert-border);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 1rem;
+      font-weight: 600;
+    }
+    .cross-notice.active { display: block; }
+
+    /* Filter Tabs (Bej ve Yumuşak Yeşil) */
+    .tabs { 
+      display: flex; 
+      gap: 6px; 
+      background: var(--cal-beige); 
+      padding: 6px; 
+      border-radius: 1.5rem;
+      flex-shrink: 0; 
+      border: 1px solid var(--border-color); 
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn { 
+      flex: 1; 
+      padding: 10px 6px; 
+      border: none; 
+      background: transparent; 
+      font-weight: 700; 
+      font-size: 13px; 
+      color: var(--text-muted); 
+      border-radius: 1.25rem; 
+      cursor: pointer; 
+      text-align: center; 
+      transition: all 0.2s;
+    }
+    .tab-btn.active { 
+      background: var(--cal-soft-green); 
+      color: var(--text-main); 
+      box-shadow: 0 2px 6px rgba(61, 50, 44, 0.06);
+    }
+
+    /* Shopping List Display */
+    #listContainer { 
+      width: 100%; 
+      padding-bottom: 20px; 
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul { 
+      list-style: none; 
+      width: 100% !important; 
+      margin: 0 !important; 
+      padding: 0 !important; 
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    
+    .category-title { 
+      font-size: 11px; 
+      font-weight: 800; 
+      color: var(--text-main); 
+      background: var(--cal-beige); 
+      padding: 8px 12px; 
+      border-radius: 1rem; 
+      margin-top: 6px; 
+      text-transform: uppercase; 
+      letter-spacing: 0.8px; 
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+      border: 1px solid var(--border-color); 
+      width: 100% !important;
+    }
+
+    /* Ürün Kartları (Kırık Beyaz & Çok Hafif Gölgeli) */
+    li { 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      padding: 12px 14px; 
+      background: var(--card-bg); 
+      border: 1px solid var(--border-color); 
+      border-radius: 1.25rem;
+      gap: 10px; 
+      box-shadow: var(--shadow-sm); 
+      transition: transform 0.15s, box-shadow 0.15s;
+      width: 100% !important;
+      margin: 0 !important;
+    }
+
+    li:active {
+      transform: scale(0.99);
+    }
+    
+    .item-left { 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      flex: 1; 
+      min-width: 0; 
+      cursor: pointer; 
+      gap: 8px; 
+    }
+
+    .item-text { 
+      font-size: 14px; 
+      color: var(--text-main); 
+      font-weight: 600; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      white-space: nowrap; 
+      flex: 1; 
+    }
+    
+    .item-right-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .item-qty { 
+      background: var(--cal-beige); 
+      color: var(--text-main); 
+      font-size: 12px; 
+      font-weight: 700; 
+      padding: 4px 10px; 
+      border-radius: 1rem; 
+      border: 1px solid var(--border-color); 
+    }
+
+    .pending .item-text { text-decoration: line-through; color: var(--text-muted); opacity: 0.6; }
+    .pending .item-qty { opacity: 0.5; }
+    .pending .onetime-badge { opacity: 0.5; }
+
+    /* Silme Butonu (Kiremit Tonu) */
+    .delete-btn { 
+      display: none; 
+      background: var(--terracotta); 
+      color: #FFFDF9; 
+      border: none; 
+      border-radius: 1rem; 
+      padding: 8px 12px; 
+      font-size: 12px; 
+      font-weight: 700; 
+      cursor: pointer; 
+      flex-shrink: 0; 
+    }
+    .edit-mode .delete-btn { display: block; }
+
+    .empty-msg { 
+      text-align: center; 
+      color: var(--text-muted); 
+      font-size: 14px; 
+      margin: 12px 0; 
+      font-weight: 600; 
+      background: var(--card-bg); 
+      padding: 20px; 
+      border-radius: 1.5rem;
+      border: 1px dashed var(--border-color); 
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modal Styling */
+    .modal-overlay { 
+      display: none; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(61, 50, 44, 0.38); 
+      backdrop-filter: blur(4px);
+      justify-content: center; 
+      align-items: center; 
+      padding: 16px; 
+      z-index: 100; 
+    }
+    .modal-overlay.active { display: flex; }
+    .modal { 
+      background: var(--card-bg); 
+      padding: 24px; 
+      border-radius: 1.5rem;
+      width: 100%; 
+      max-width: 320px; 
+      text-align: center; 
+      border: 1px solid var(--border-color); 
+      box-shadow: var(--shadow-md); 
+    }
+    .modal p { font-size: 14px; color: var(--text-main); margin-bottom: 20px; font-weight: 600; }
+    .modal-buttons { display: flex; gap: 10px; }
+    .modal-btn { flex: 1; padding: 10px; border-radius: 1rem; font-weight: 700; cursor: pointer; font-size: 13px; border: none; }
+    .btn-confirm { background: var(--terracotta); color: #FFFDF9; }
+    .btn-cancel { background: var(--cal-beige); color: var(--text-main); border: 1px solid var(--border-color); }
+
+    /* Toast Notification (Soluk Sarı Önemli Bildirim Stili) */
+    .toast { 
+      display: none; 
+      position: fixed; 
+      bottom: 20px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      background: var(--alert-yellow); 
+      color: var(--text-main); 
+      border: 1px solid var(--alert-border);
+      padding: 12px 20px; 
+      border-radius: 1.5rem;
+      font-size: 13px; 
+      font-weight: 600;
+      justify-content: space-between; 
+      align-items: center; 
+      gap: 16px; 
+      width: 90%; 
+      max-width: 380px; 
+      box-shadow: var(--shadow-md); 
+      z-index: 99; 
+    }
+    .toast.active { display: flex; }
+    .toast-btn { 
+      background: var(--card-bg); 
+      border: 1px solid var(--alert-border); 
+      color: var(--terracotta); 
+      padding: 4px 10px;
+      border-radius: 0.75rem;
+      font-weight: 800; 
+      cursor: pointer; 
+      font-size: 12px; 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ortak Üst Başlık -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="app-header-left">
+        <div class="app-header-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--nav-sage-dark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="19" r="1.5"/>
+            <circle cx="18" cy="19" r="1.5"/>
+            <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6"/>
+          </svg>
+        </div>
+        <div class="app-header-text">
+          <h1 class="app-header-title">Alışveriş Listem</h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app" id="appContainer">
+
+    <!-- Action Bar -->
+    <div class="sub-header-actions">
+      <!-- Kategori / A-Z Butonu -->
+      <button class="action-btn" id="viewModeBtn">
+        <span id="viewModeIcon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0L4 13.3V4h9.3L20 10.7a2 2 0 0 1 0 2.8Z"/>
+            <circle cx="8.5" cy="8.5" r="1.2"/>
+          </svg>
+        </span>
+        <span id="viewModeText">Kategori</span>
+      </button>
+
+      <!-- Ekle / Kapat Butonu -->
+      <button class="action-btn" id="toggleAddPanelBtn">
+        <svg id="toggleAddSvg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span id="toggleAddText">Ekle</span>
+      </button>
+
+      <!-- Düzenle / Bitti Butonu -->
+      <button class="action-btn" id="editBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#675044" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17l-1 3Z"/>
+          <path d="m14 7 3 3"/>
+        </svg>
+        <span id="editBtnText">Düzenle</span>
+      </button>
+    </div>
+
+    <!-- Main Add/Search Panel (Başlangıçta kapalı) -->
+    <div class="controls-panel" id="controlsPanel">
+      <div class="add-section">
+        <div class="input-row">
+          <div class="input-container">
+            <input type="text" id="itemInput" placeholder="Ürün ara veya yeni ekle...">
+            <button class="clear-input-btn" id="btnClearInput" title="Temizle">✕</button>
+          </div>
+          <button class="add-btn" id="btnAdd">Ekle</button>
+        </div>
+        <div class="unit-row">
+          <input type="number" id="itemQty" class="qty-input" value="1" min="0.1" step="any">
+          <div class="unit-selector">
+            <button class="unit-btn active" id="btnAdet">Adet</button>
+            <button class="unit-btn" id="btnKilo">Kilo</button>
+          </div>
+          <select id="itemCategory" class="category-select">
+            <option value="Alparslan">Alparslan</option>
+            <option value="İçecek">İçecek</option>
+            <option value="Kişisel Bakım">Kişisel Bakım</option>
+            <option value="Manav">Manav</option>
+            <option value="Şarküteri & Et">Şarküteri & Et</option>
+            <option value="Temel Gıda">Temel Gıda</option>
+            <option value="Temizlik & Ev Bakımı">Temizlik & Ev Bakımı</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+          <button class="onetime-toggle-btn" id="btnOneTimeToggle" title="Tek Seferlik">1</button>
+        </div>
+        <div class="cross-notice" id="crossNotice"></div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="btnNeeded">Alınacaklar (<span id="neededCount">0</span>)</button>
+      <button class="tab-btn" id="btnBought">Evde Var (<span id="boughtCount">0</span>)</button>
+    </div>
+
+    <!-- List Container -->
+    <div id="listContainer"></div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <p><span id="deleteItemName" style="font-weight: 700;"></span> ürününü silmek istiyor musunuz?</p>
+      <div class="modal-buttons">
+        <button class="modal-btn btn-cancel" id="btnCancelDelete">Hayır</button>
+        <button class="modal-btn btn-confirm" id="btnConfirmDelete">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span id="toastMsg">Ürün aktarıldı.</span>
+    <button class="toast-btn" id="btnUndo">Geri Al</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGYMkO4wmbUJNkb730G35f6l50C4r-jtg",
+      authDomain: "dagci-ailesi.firebaseapp.com",
+      databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com",
+      projectId: "dagci-ailesi",
+      storageBucket: "dagci-ailesi.firebasestorage.app",
+      messagingSenderId: "657229481071",
+      appId: "1:657229481071:web:7a0284208d7f995706399a"
+    };
+
+    let db;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    } catch (e) {
+      console.error("Firebase Initialization Error:", e);
+    }
+
+    const itemsRef = db ? ref(db, 'AlisverisListesi') : null;
+
+    let currentTab = 'needed';
+    let isEditMode = false;
+    let isAddPanelOpen = false;
+    let viewMode = localStorage.getItem('shoppingList_viewMode') || 'category';
+    let selectedUnit = 'Adet';
+    let isOneTimeActive = false;
+    let itemToDeleteId = null;
+    let pendingTimers = {};
+    let lastMovedItem = null;
+    let toastTimer = null;
+    let items = [];
+
+    const categoryOrder = [
+      'Alparslan', 'İçecek', 'Kişisel Bakım', 'Manav', 
+      'Şarküteri & Et', 'Temel Gıda', 'Temizlik & Ev Bakımı', 'Diğer'
+    ];
+
+    const categorySvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A9B80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0L4 13.3V4h9.3L20 10.7a2 2 0 0 1 0 2.8Z"/>
+        <circle cx="8.5" cy="8.5" r="1.2"/>
+      </svg>`;
+
+    const alphabeticalSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="28" height="18" style="border-radius: 4px;">
+        <defs>
+          <filter id="soft-shadow" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#3E322C" flood-opacity="0.08" />
+          </filter>
+        </defs>
+        <rect width="400" height="260" rx="24" fill="#FAF7F2" />
+        <circle cx="95" cy="95" r="52" fill="#EAE2D3" />
+        <circle cx="305" cy="145" r="44" fill="#D5DFD4" />
+        <rect x="115" y="42" width="170" height="126" rx="24" fill="#9BB09E" />
+        <rect x="129" y="54" width="142" height="102" rx="18" fill="#FDFCFA" filter="url(#soft-shadow)" />
+        <rect x="212" y="82" width="38" height="8" rx="4" fill="#E3DAC9" />
+        <rect x="212" y="98" width="28" height="8" rx="4" fill="#C4D3C3" />
+        <rect x="212" y="114" width="34" height="8" rx="4" fill="#E3DAC9" />
+        <path d="M152 126 L176 76 L200 126" fill="none" stroke="#C86D51" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="160" y1="110" x2="192" y2="110" stroke="#C86D51" stroke-width="9" stroke-linecap="round" />
+        <circle cx="255" cy="68" r="11" fill="#F4E3A3" stroke="#FDFCFA" stroke-width="3" />
+        <text x="200" y="205" text-anchor="middle" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="1.5" fill="#3E322C">
+          alfabetik
+        </text>
+        <rect x="172" y="218" width="36" height="4" rx="2" fill="#C86D51" />
+        <rect x="214" y="218" width="14" height="4" rx="2" fill="#9BB09E" />
+      </svg>`;
+
+    const getEl = id => document.getElementById(id);
+    const itemInput = getEl('itemInput');
+    const clearInputBtn = getEl('btnClearInput');
+
+    function toggleAddPanel() {
+      isAddPanelOpen = !isAddPanelOpen;
+      const panel = getEl('controlsPanel');
+      const btn = getEl('toggleAddPanelBtn');
+      const textSpan = getEl('toggleAddText');
+      const svgEl = getEl('toggleAddSvg');
+
+      if (panel) panel.classList.toggle('open', isAddPanelOpen);
+      if (btn) btn.classList.toggle('active', isAddPanelOpen);
+      
+      if (textSpan) textSpan.innerText = isAddPanelOpen ? 'Kapat' : 'Ekle';
+
+      if (svgEl) {
+        if (isAddPanelOpen) {
+          svgEl.innerHTML = `<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>`;
+          svgEl.setAttribute('stroke', '#FFFDF9');
+        } else {
+          svgEl.innerHTML = `<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`;
+          svgEl.setAttribute('stroke', '#8A9B80');
+        }
+      }
+
+      if (isAddPanelOpen && itemInput) {
+        setTimeout(() => itemInput.focus(), 50);
+      } else if (!isAddPanelOpen && itemInput && itemInput.value.length > 0) {
+        itemInput.value = '';
+        clearInputBtn?.classList.remove('active');
+        renderList();
+      }
+    }
+
+    function closeModal() {
+      itemToDeleteId = null;
+      getEl('deleteModal')?.classList.remove('active');
+    }
+
+    function selectUnit(unit) {
+      selectedUnit = unit;
+      getEl('btnAdet')?.classList.toggle('active', unit === 'Adet');
+      getEl('btnKilo')?.classList.toggle('active', unit === 'Kilo');
+    }
+
+    function toggleOneTime() {
+      isOneTimeActive = !isOneTimeActive;
+      getEl('btnOneTimeToggle')?.classList.toggle('active', isOneTimeActive);
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      getEl('appContainer')?.classList.toggle('edit-mode', isEditMode);
+      const btn = getEl('editBtn');
+      const textSpan = getEl('editBtnText');
+      if (btn) btn.classList.toggle('active', isEditMode);
+      if (textSpan) textSpan.innerText = isEditMode ? 'Bitti' : 'Düzenle';
+    }
+
+    function toggleViewMode() {
+      viewMode = viewMode === 'category' ? 'alphabetical' : 'category';
+      localStorage.setItem('shoppingList_viewMode', viewMode);
+      updateViewModeButton();
+      renderList();
+    }
+
+    function updateViewModeButton() {
+      const textSpan = getEl('viewModeText');
+      const iconSpan = getEl('viewModeIcon');
+      if (textSpan) textSpan.innerText = viewMode === 'category' ? 'Kategori' : 'A-Z';
+      if (iconSpan) iconSpan.innerHTML = viewMode === 'category' ? categorySvg : alphabeticalSvg;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      getEl('btnNeeded')?.classList.toggle('active', tab === 'needed');
+      getEl('btnBought')?.classList.toggle('active', tab === 'bought');
+      renderList();
+    }
+
+    function renderList() {
+      const container = getEl('listContainer');
+      if (!container) return;
+      
+      const rawQuery = itemInput ? itemInput.value.trim() : '';
+      const crossNotice = getEl('crossNotice');
+      
+      container.innerHTML = '';
+      if (crossNotice) {
+        crossNotice.classList.remove('active');
+        crossNotice.innerText = '';
+      }
+
+      const neededItems = items.filter(i => i.status === 'needed');
+      const boughtItems = items.filter(i => i.status === 'bought');
+      if (getEl('neededCount')) getEl('neededCount').innerText = neededItems.length;
+      if (getEl('boughtCount')) getEl('boughtCount').innerText = boughtItems.length;
+
+      let activeList = items.filter(item => item.status === currentTab);
+      
+      if (rawQuery.length >= 3) {
+        const searchQuery = rawQuery.toLocaleLowerCase('tr');
+        
+        const otherTab = currentTab === 'needed' ? 'bought' : 'needed';
+        const otherTabName = currentTab === 'needed' ? 'Evde Var' : 'Alınacaklar';
+        const matchedInOther = items.filter(i => i.status === otherTab && i.name && i.name.toLocaleLowerCase('tr').includes(searchQuery));
+
+        if (matchedInOther.length > 0 && crossNotice) {
+          const names = matchedInOther.map(i => `"${i.name}"`).join(', ');
+          crossNotice.innerText = `💡 Bu ürün (${names}) zaten "${otherTabName}" sekmesinde kayıtlı.`;
+          crossNotice.classList.add('active');
+        }
+
+        activeList = activeList.filter(item => item.name && item.name.toLocaleLowerCase('tr').includes(searchQuery));
+      }
+
+      if (activeList.length === 0) {
+        let emptyText = '';
+        if (rawQuery.length >= 3) {
+          emptyText = '🔍 Aradığın kriterde bir şey bulamadık.';
+        } else {
+          emptyText = currentTab === 'needed' 
+            ? '🛒 Alışveriş sepeti tertemiz, alınacak bir şey kalmamış!' 
+            : '📦 Depo şu an sessiz sakin, evde her şey tıkırında.';
+        }
+        container.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
+        return;
+      }
+
+      if (viewMode === 'alphabetical') {
+        const sorted = [...activeList].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+        const ul = document.createElement('ul');
+        sorted.forEach(item => ul.appendChild(createItemNode(item)));
+        container.appendChild(ul);
+      } else {
+        categoryOrder.forEach(cat => {
+          const catItems = activeList
+            .filter(i => i.category === cat)
+            .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+
+          if (catItems.length > 0) {
+            const title = document.createElement('div');
+            title.className = 'category-title';
+            title.innerText = cat;
+            container.appendChild(title);
+
+            const ul = document.createElement('ul');
+            catItems.forEach(item => ul.appendChild(createItemNode(item)));
+            container.appendChild(ul);
+          }
+        });
+      }
+    }
+
+    function createItemNode(item) {
+      const li = document.createElement('li');
+      if (pendingTimers[item.id]) li.classList.add('pending');
+
+      const itemLeft = document.createElement('div');
+      itemLeft.className = 'item-left';
+      
+      const oneTimeBadgeHtml = item.isOneTime ? `<span class="onetime-badge" title="Tek Seferlik">1</span>` : '';
+      
+      itemLeft.innerHTML = `
+        <span class="item-text">${item.name}</span>
+        <div class="item-right-group">
+          ${oneTimeBadgeHtml}
+          <span class="item-qty">${item.qty} ${item.unit}</span>
+        </div>
+      `;
+      itemLeft.addEventListener('click', () => handleItemClick(item.id));
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-btn';
+      delBtn.innerHTML = 'Sil';
+      delBtn.addEventListener('click', () => openDeleteModal(item.id, item.name));
+
+      li.appendChild(itemLeft);
+      li.appendChild(delBtn);
+      return li;
+    }
+
+    function handleItemClick(id) {
+      if (isEditMode) return;
+
+      if (pendingTimers[id]) {
+        clearTimeout(pendingTimers[id]);
+        delete pendingTimers[id];
+        renderList();
+        return;
+      }
+
+      pendingTimers[id] = setTimeout(() => {
+        executeMove(id);
+      }, 1500);
+
+      renderList();
+    }
+
+    async function executeMove(id) {
+      delete pendingTimers[id];
+      const item = items.find(i => i.id === id);
+      if (!item || !db) return;
+
+      if (item.tekSeferlik || item.isOneTime) {
+        const onay = await onayIste(
+          `"${item.name}" tek seferlik ürün. Alındı olarak işaretlenince listeden silinecek.`,
+          'Ürün silinsin mi?'
+        );
+        if (!onay) { renderList(); return; }
+        remove(ref(db, 'AlisverisListesi/' + id));
+        showToast(`"${item.name}" silindi.`);
+        return;
+      }
+
+      const oldStatus = item.durum || item.status || 'needed';
+      const newStatus = oldStatus === 'needed' ? 'bought' : 'needed';
+      
+      lastMovedItem = { id: id, fromStatus: oldStatus, toStatus: newStatus, name: item.name };
+
+      update(ref(db, 'AlisverisListesi/' + id), { durum: newStatus, status: newStatus });
+      showToast(`"${item.name}" aktarıldı.`);
+    }
+
+    function showToast(msg) {
+      const toast = getEl('toast');
+      if (!toast) return;
+      getEl('toastMsg').innerText = msg;
+      toast.classList.add('active');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('active');
+      }, 4000);
+    }
+
+    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+    function onayIste(mesaj, baslik) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+          return window.parent.onayIste(mesaj, baslik);
+        }
+      } catch (err) {
+        // farklı kaynak (cross-origin) ise sessizce devam et
+      }
+      return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
+    }
+
+    function undoAction() {
+      if (!lastMovedItem || !db) return;
+
+      update(ref(db, 'AlisverisListesi/' + lastMovedItem.id), { durum: lastMovedItem.fromStatus, status: lastMovedItem.fromStatus });
+      getEl('toast')?.classList.remove('active');
+      lastMovedItem = null;
+    }
+
+    function addItem() {
+      const qtyInput = getEl('itemQty');
+      const catSelect = getEl('itemCategory');
+      
+      const name = itemInput ? itemInput.value.trim() : '';
+      const qty = qtyInput ? parseFloat(qtyInput.value) || 1 : 1;
+      const category = catSelect ? catSelect.value : 'Diğer';
+      const isOneTime = isOneTimeActive;
+
+      if (!name || !db) return;
+
+      const existingItem = items.find(i => i.name && i.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'));
+
+      if (existingItem) {
+        update(ref(db, 'AlisverisListesi/' + existingItem.id), {
+          urunAdi: name,
+          name: name,
+          adet: (existingItem.qty || existingItem.adet || 1) + qty,
+          qty: (existingItem.qty || existingItem.adet || 1) + qty,
+          olcu: selectedUnit,
+          unit: selectedUnit,
+          kategori: category,
+          category: category,
+          durum: existingItem.durum || existingItem.status || 'needed',
+          status: existingItem.durum || existingItem.status || 'needed',
+          tekSeferlik: isOneTime,
+          isOneTime: isOneTime
+        });
+      } else {
+        const newId = Date.now().toString() + Math.floor(Math.random() * 1000);
+        set(ref(db, 'AlisverisListesi/' + newId), {
+          urunAdi: name,
+          name: name,
+          adet: qty,
+          qty: qty,
+          olcu: selectedUnit,
+          unit: selectedUnit,
+          kategori: category,
+          category: category,
+          durum: 'needed',
+          status: 'needed',
+          tekSeferlik: isOneTime,
+          isOneTime: isOneTime
+        });
+      }
+
+      if (itemInput) itemInput.value = '';
+      getEl('btnClearInput')?.classList.remove('active');
+      if (qtyInput) qtyInput.value = 1;
+      
+      isOneTimeActive = false;
+      getEl('btnOneTimeToggle')?.classList.remove('active');
+
+      switchTab('needed');
+      renderList();
+    }
+
+    function confirmDelete() {
+      if (itemToDeleteId && db) {
+        remove(ref(db, 'AlisverisListesi/' + itemToDeleteId));
+      }
+      closeModal();
+    }
+
+    function openDeleteModal(id, name) {
+      itemToDeleteId = id;
+      const deleteNameEl = getEl('deleteItemName');
+      if (deleteNameEl) deleteNameEl.innerText = `"${name}"`;
+      getEl('deleteModal')?.classList.add('active');
+    }
+
+    if (itemsRef) {
+      onValue(itemsRef, (snapshot) => {
+        const data = snapshot.val();
+        items = data ? Object.keys(data).map(key => {
+          const item = data[key];
+          return {
+            id: key,
+            ...item,
+            name: item.urunAdi || item.name || '',
+            qty: item.adet !== undefined ? item.adet : (item.qty || 1),
+            unit: item.olcu || item.unit || 'Adet',
+            category: item.kategori || item.category || 'Diğer',
+            status: item.durum || item.status || 'needed',
+            isOneTime: item.tekSeferlik !== undefined ? item.tekSeferlik : !!item.isOneTime
+          };
+        }) : [];
+        updateViewModeButton();
+        renderList();
+      }, (error) => {
+        console.error("Firebase read error:", error);
+      });
+    }
+
+    // Register Event Listeners
+    getEl('toggleAddPanelBtn')?.addEventListener('click', toggleAddPanel);
+    getEl('btnAdd')?.addEventListener('click', addItem);
+    getEl('btnAdet')?.addEventListener('click', () => selectUnit('Adet'));
+    getEl('btnKilo')?.addEventListener('click', () => selectUnit('Kilo'));
+    getEl('btnOneTimeToggle')?.addEventListener('click', toggleOneTime);
+    getEl('editBtn')?.addEventListener('click', toggleEditMode);
+    getEl('viewModeBtn')?.addEventListener('click', toggleViewMode);
+    getEl('btnNeeded')?.addEventListener('click', () => switchTab('needed'));
+    getEl('btnBought')?.addEventListener('click', () => switchTab('bought'));
+    getEl('btnCancelDelete')?.addEventListener('click', closeModal);
+    getEl('btnConfirmDelete')?.addEventListener('click', confirmDelete);
+    getEl('btnUndo')?.addEventListener('click', undoAction);
+
+    itemInput?.addEventListener('input', () => {
+      if (itemInput.value.length > 0) {
+        clearInputBtn?.classList.add('active');
+      } else {
+        clearInputBtn?.classList.remove('active');
+      }
+      renderList();
+    });
+
+    clearInputBtn?.addEventListener('click', () => {
+      if (itemInput) {
+        itemInput.value = '';
+        clearInputBtn.classList.remove('active');
+        itemInput.focus();
+        renderList();
+      }
+    });
+
+    itemInput?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addItem();
+      }
+    });
+  </script>
+
+</body>
+</html>

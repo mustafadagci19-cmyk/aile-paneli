@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Etkinlikler</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tema: {
+              arkaPlan: '#F7F4EF',
+              kart: '#FCFBFA',
+              kenar: '#EAE5DE',
+              menu: '#8A9A86',
+              menuKoyu: '#73836F',
+              takvimBej: '#EFECE6',
+              takvimYesil: '#D8E2DC',
+              kiremit: '#C86D51',
+              bildirim: '#FDF6E2',
+              yazi: '#4A3B32',
+              yaziAcik: '#8C7A6B'
+            }
+          },
+          boxShadow: {
+            'kart': '0 2px 8px rgba(74, 59, 50, 0.04)',
+            'panel': '0 4px 20px rgba(74, 59, 50, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F7F4EF;
+      color: #4A3B32;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-6">
+
+  <!-- Ortak Üst Başlık -->
+  <header class="bg-tema-menu border-b border-tema-kenar sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[600px] mx-auto px-2.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-tema-kart text-tema-menuKoyu flex items-center justify-center border border-tema-kenar shadow-sm shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <circle cx="16" cy="16" r="1" />
+            <circle cx="12" cy="16" r="1" />
+            <circle cx="8" cy="16" r="1" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[15px] font-extrabold text-tema-kart tracking-tight leading-tight truncate">Etkinlikler</h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[600px] mx-auto px-2.5 pt-3 space-y-3">
+
+    <!-- Ekleme Kartı (açılır/kapanır) -->
+    <section class="bg-tema-kart rounded-2xl shadow-kart border border-tema-kenar overflow-hidden">
+      <button type="button" id="ekleme-ac-btn" aria-expanded="false" aria-controls="ekleme-govde"
+              class="w-full flex items-center justify-between gap-2 px-4 py-3 text-left">
+        <span class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-tema-menu/15 text-tema-menuKoyu border border-tema-menu/25 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </span>
+          <span class="text-[13px] font-bold text-tema-yazi">Yeni Etkinlik Ekle</span>
+        </span>
+        <svg id="ekleme-ok" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-tema-yaziAcik transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="ekleme-govde" class="hidden px-4 pb-4">
+        <form id="etkinlik-form" class="space-y-2.5 pt-1">
+        <div class="flex items-center gap-2">
+          <input id="e-baslik" type="text" required maxlength="80" placeholder="Etkinlik adı (Örn: Doktor kontrolü)"
+                 class="w-full min-w-0 text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input id="e-tarih" type="date" required
+                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+          <input id="e-saat" type="time"
+                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="e-kisi"
+                  class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+            <option value="Aile">Aile</option>
+            <option value="Mustafa">Mustafa</option>
+            <option value="Simay">Simay</option>
+            <option value="Alparslan">Alparslan</option>
+          </select>
+          <select id="e-tur"
+                  class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+            <option value="Genel">Genel</option>
+            <option value="Sağlık">Sağlık</option>
+            <option value="Ziyaret">Ziyaret</option>
+            <option value="Ödeme">Ödeme</option>
+            <option value="Doğum Günü">Doğum Günü</option>
+            <option value="Tatil">Tatil</option>
+          </select>
+        </div>
+
+        <input id="e-not" type="text" maxlength="140" placeholder="Not (opsiyonel)"
+               class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
+
+        <label class="flex items-start gap-2 px-0.5 cursor-pointer select-none">
+          <input id="e-tekrar" type="checkbox" class="mt-0.5 rounded border-tema-kenar text-tema-menu focus:ring-0 h-4 w-4 shrink-0">
+          <span class="text-[11px] leading-snug">
+            <span class="font-semibold text-tema-yazi">Her yıl tekrar eder</span>
+            <span class="text-tema-yaziAcik"> — doğum günü, evlilik yıldönümü gibi. Tarihe ilk yılını yaz (örn. doğum tarihi).</span>
+          </span>
+        </label>
+
+        <button type="submit" class="w-full bg-tema-menu hover:bg-tema-menuKoyu text-tema-kart text-[13px] font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5 active:scale-[0.99]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Etkinlik Ekle</span>
+        </button>
+      </form>
+      </div>
+    </section>
+
+    <!-- Etkinlik listesi -->
+    <section>
+      <div class="flex items-center justify-between px-1 mb-2">
+        <h2 class="text-[13px] font-bold text-tema-yazi">Etkinlikler</h2>
+        <span class="text-[10px] font-medium text-tema-yaziAcik">tarihe göre</span>
+      </div>
+      <ul id="yaklasan-liste" class="space-y-2">
+        <li class="bg-tema-kart border border-tema-kenar rounded-2xl p-5 text-center text-[11px] text-tema-yaziAcik">Yükleniyor...</li>
+      </ul>
+    </section>
+
+    <!-- Geçmiş -->
+    <section>
+      <div class="flex items-center justify-between px-1 mb-2 mt-4">
+        <h2 class="text-[13px] font-bold text-tema-yaziAcik">Geçmiş</h2>
+        <span id="gecmis-sayac" class="text-[10px] font-medium text-tema-yaziAcik">0</span>
+      </div>
+      <ul id="gecmis-liste" class="space-y-2"></ul>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-tema-yazi text-tema-kart text-[11px] px-3.5 py-2 rounded-full shadow-panel opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    const DB_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com/Etkinlikler';
+
+    const aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const gunler = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+    const turRenkleri = {
+      'Genel': 'bg-tema-menu/15 text-tema-menuKoyu border-tema-menu/30',
+      'Sağlık': 'bg-teal-600/15 text-teal-700 border-teal-600/30',
+      'Ziyaret': 'bg-indigo-500/15 text-indigo-700 border-indigo-500/30',
+      'Ödeme': 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+      'Doğum Günü': 'bg-rose-500/15 text-rose-600 border-rose-500/30',
+      'Tatil': 'bg-tema-kiremit/15 text-tema-kiremit border-tema-kiremit/30'
+    };
+
+    const form = document.getElementById('etkinlik-form');
+    const baslikEl = document.getElementById('e-baslik');
+    const tarihEl = document.getElementById('e-tarih');
+    const saatEl = document.getElementById('e-saat');
+    const kisiEl = document.getElementById('e-kisi');
+    const turEl = document.getElementById('e-tur');
+    const notEl = document.getElementById('e-not');
+    const tekrarEl = document.getElementById('e-tekrar');
+    const yaklasanListe = document.getElementById('yaklasan-liste');
+    const gecmisListe = document.getElementById('gecmis-liste');
+    const gecmisSayacEl = document.getElementById('gecmis-sayac');
+    const toastEl = document.getElementById('toast');
+    const ekleBtn = document.getElementById('ekleme-ac-btn');
+    const ekleGovde = document.getElementById('ekleme-govde');
+    const ekleOk = document.getElementById('ekleme-ok');
+
+    // Ekleme alanını aç/kapa
+    function eklemeGoster(acik) {
+      ekleGovde.classList.toggle('hidden', !acik);
+      ekleBtn.setAttribute('aria-expanded', acik ? 'true' : 'false');
+      ekleOk.classList.toggle('rotate-180', acik);
+      if (acik) baslikEl.focus();
+    }
+
+    ekleBtn.addEventListener('click', () => eklemeGoster(ekleGovde.classList.contains('hidden')));
+
+    let etkinlikler = [];
+    let toastTimer = null;
+    const geciciKayitlar = new Map();
+
+    function toast(mesaj) {
+      if (!toastEl) return;
+      toastEl.textContent = mesaj;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+    function onayIste(mesaj, baslik) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+          return window.parent.onayIste(mesaj, baslik);
+        }
+      } catch (err) {
+        // farklı kaynak (cross-origin) ise sessizce devam et
+      }
+      return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
+    }
+
+    // Bugünün tarihi (yyyy-mm-dd)
+    function bugunAnahtari() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function bugunBaslangic() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    // 29 Şubat artık olmayan yılda 1 Mart'a düşer
+    function guvenliTarih(yil, ay, gun) {
+      if (ay === 2 && gun === 29) {
+        const d = new Date(yil, 1, 29);
+        return d.getMonth() === 1 ? d : new Date(yil, 2, 1);
+      }
+      return new Date(yil, ay - 1, gun);
+    }
+
+    // Etkinliğin bir sonraki gerçekleşme tarihi
+    function sonrakiTarih(etk) {
+      if (!etk.tarih) return null;
+      const [y, m, g] = etk.tarih.split('-').map(Number);
+      if (!y || !m || !g) return null;
+
+      // Tek seferlik: yazılan tarih neyse o
+      if (!etk.yilTekrar) return guvenliTarih(y, m, g);
+
+      // Her yıl tekrar: bu yılın aynı günü geçtiyse gelecek yıl
+      const bugun = bugunBaslangic();
+      let d = guvenliTarih(bugun.getFullYear(), m, g);
+      if (d < bugun) d = guvenliTarih(bugun.getFullYear() + 1, m, g);
+      return d;
+    }
+
+    function gecmisMi(etk) {
+      const d = sonrakiTarih(etk);
+      if (!d) return false;
+      return !etk.yilTekrar && d < bugunBaslangic();
+    }
+
+    function tarihEtiketi(etk) {
+      const d = sonrakiTarih(etk);
+      if (!d) return '-';
+      const fark = Math.round((d - bugunBaslangic()) / 86400000);
+
+      if (fark === 0) return 'Bugün';
+      if (fark === 1) return 'Yarın';
+      if (fark === -1) return 'Dün';
+      return `${d.getDate()} ${aylar[d.getMonth()]}, ${gunler[d.getDay()]}`;
+    }
+
+    // Tekrarlayanlarda "8. yaş" / "3. yıl" etiketi
+    function tekrarEtiketi(etk) {
+      if (!etk.yilTekrar) return '';
+      const d = sonrakiTarih(etk);
+      const ilkYil = Number((etk.tarih || '').slice(0, 4));
+      if (!d || !ilkYil) return '';
+      // Doğum tarihi 2019 ise 2026'daki doğum gününde 7 yaşında olur
+      const kacinci = d.getFullYear() - ilkYil;
+      if (kacinci < 1) return '';
+      return etk.tur === 'Doğum Günü' ? `${kacinci}. yaş` : `${kacinci}. yıl`;
+    }
+
+    function kartiOlustur(etk) {
+      const gecmis = gecmisMi(etk);
+      const gerceklesme = sonrakiTarih(etk);
+      const kisi = etk.kisi || 'Aile';
+      const tur = etk.tur || 'Genel';
+      const turSinifi = turRenkleri[tur] || turRenkleri['Genel'];
+      const kisiNokta = kisi === 'Simay' ? 'bg-tema-kiremit' : kisi === 'Mustafa' ? 'bg-tema-menu' : kisi === 'Alparslan' ? 'bg-amber-500' : 'bg-tema-yaziAcik';
+
+      const li = document.createElement('li');
+      li.className = `flex items-start gap-3 rounded-2xl border p-3 transition-colors ${gecmis ? 'bg-tema-arkaPlan/60 border-tema-kenar' : 'bg-tema-kart border-tema-kenar shadow-kart'}`;
+
+      // Sol tarih kutusu
+      const tarihKutu = document.createElement('div');
+      tarihKutu.className = `w-12 shrink-0 rounded-xl border px-1 py-2 text-center ${gecmis ? 'bg-tema-kart/70 border-tema-kenar' : 'bg-tema-takvimYesil/40 border-tema-takvimYesil'}`;
+      const parcalar = gerceklesme
+        ? [String(gerceklesme.getFullYear()), String(gerceklesme.getMonth() + 1), String(gerceklesme.getDate())]
+        : [];
+      const gunNo = parcalar[2] ? String(Number(parcalar[2])) : '–';
+      const ayNo = parcalar[1] ? aylar[Number(parcalar[1]) - 1].slice(0, 3) : '';
+      tarihKutu.innerHTML = `
+        <div class="text-base font-extrabold leading-none ${gecmis ? 'text-tema-yaziAcik' : 'text-tema-yazi'}">${gunNo}</div>
+        <div class="text-[10px] font-semibold uppercase leading-none mt-1 ${gecmis ? 'text-tema-yaziAcik' : 'text-tema-menuKoyu'}">${ayNo}</div>
+      `;
+
+      // Orta içerik
+      const orta = document.createElement('div');
+      orta.className = 'flex-1 min-w-0';
+
+      const ustSatir = document.createElement('div');
+      ustSatir.className = 'flex items-center gap-1.5 flex-wrap';
+
+      const baslik = document.createElement('p');
+      baslik.className = `text-[13px] font-semibold leading-tight break-words ${gecmis ? 'text-tema-yaziAcik line-through' : 'text-tema-yazi'}`;
+      baslik.textContent = etk.baslik || 'Etkinlik';
+      ustSatir.appendChild(baslik);
+
+      const turEtiket = document.createElement('span');
+      turEtiket.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-md border ${turSinifi} ${gecmis ? 'opacity-60' : ''}`;
+      turEtiket.textContent = tur;
+      ustSatir.appendChild(turEtiket);
+
+      // "Her yıl" / "3. yaş" etiketi
+      const tekrarMetni = tekrarEtiketi(etk);
+      if (etk.yilTekrar) {
+        const tekrarEtiket = document.createElement('span');
+        tekrarEtiket.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-md border bg-tema-takvimBej text-tema-yaziAcik border-tema-kenar ${gecmis ? 'opacity-60' : ''}`;
+        tekrarEtiket.textContent = tekrarMetni ? `Her yıl · ${tekrarMetni}` : 'Her yıl';
+        ustSatir.appendChild(tekrarEtiket);
+      }
+
+      orta.appendChild(ustSatir);
+
+      const altSatir = document.createElement('div');
+      altSatir.className = 'flex items-center gap-1.5 mt-1 flex-wrap text-[10px] font-medium text-tema-yaziAcik';
+
+      const zaman = document.createElement('span');
+      zaman.className = 'inline-flex items-center gap-1';
+      zaman.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${kisiNokta}"></span>${tarihEtiketi(etk)}${etk.saat ? ' · ' + etk.saat : ''} · ${kisi}`;
+      altSatir.appendChild(zaman);
+
+      orta.appendChild(altSatir);
+
+      if (etk.not) {
+        const not = document.createElement('p');
+        not.className = 'text-[11px] text-tema-yaziAcik mt-1 leading-snug break-words';
+        not.textContent = etk.not;
+        orta.appendChild(not);
+      }
+
+      // Sil butonu
+      const silBtn = document.createElement('button');
+      silBtn.type = 'button';
+      silBtn.className = 'text-tema-yaziAcik hover:text-tema-kiremit hover:bg-tema-arkaPlan p-1.5 rounded-lg transition-colors shrink-0';
+      silBtn.setAttribute('aria-label', 'Etkinliği sil');
+      silBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>';
+      silBtn.addEventListener('click', () => etkinlikSil(etk.firebaseKey));
+
+      li.appendChild(tarihKutu);
+      li.appendChild(orta);
+      li.appendChild(silBtn);
+      return li;
+    }
+
+    function listele() {
+      const zamanDamgasi = (etk) => {
+        const d = sonrakiTarih(etk);
+        const saat = etk.saat || '99:99';
+        return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${saat}` : '9999';
+      };
+
+      const yaklasan = etkinlikler
+        .filter(e => !gecmisMi(e))
+        .sort((a, b) => zamanDamgasi(a).localeCompare(zamanDamgasi(b)));
+
+      const gecmis = etkinlikler
+        .filter(e => gecmisMi(e))
+        .sort((a, b) => zamanDamgasi(b).localeCompare(zamanDamgasi(a)));
+
+      yaklasanListe.innerHTML = '';
+      gecmisListe.innerHTML = '';
+
+      if (yaklasan.length === 0) {
+        yaklasanListe.innerHTML = `<li class="bg-tema-kart border border-tema-kenar rounded-2xl p-5 text-center text-[11px] text-tema-yaziAcik">Henüz etkinlik yok. Yukarıdan ekleyebilirsin.</li>`;
+      } else {
+        yaklasan.forEach(e => yaklasanListe.appendChild(kartiOlustur(e)));
+      }
+
+      if (gecmis.length === 0) {
+        gecmisListe.innerHTML = `<li class="text-[10px] text-tema-yaziAcik text-center py-2">Geçmiş etkinlik yok.</li>`;
+      } else {
+        gecmis.forEach(e => gecmisListe.appendChild(kartiOlustur(e)));
+      }
+
+      if (gecmisSayacEl) gecmisSayacEl.textContent = `${gecmis.length}`;
+    }
+
+    async function yukle() {
+      try {
+        const res = await fetch(`${DB_URL}.json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        etkinlikler = data
+          ? Object.keys(data).map(k => ({ firebaseKey: k, ...data[k] }))
+          : [];
+        listele();
+      } catch (err) {
+        console.error('Etkinlikler yüklenemedi:', err);
+        yaklasanListe.innerHTML = `<li class="bg-tema-kart border border-tema-kiremit/30 rounded-2xl p-5 text-center text-[11px] text-tema-kiremit">Etkinlikler yüklenemedi. İnternet bağlantısını kontrol et.</li>`;
+      }
+    }
+
+    async function ekle(veri) {
+      const geciciKey = 'temp_' + Date.now();
+      etkinlikler.push({ firebaseKey: geciciKey, ...veri });
+      listele();
+
+      // POST isteğini promise olarak sakla: kayıt eklenir eklenmez silinirse
+      // gerçek anahtar hazır olana kadar bekleyip doğru kaydı silelim.
+      const kayitPromise = (async () => {
+        try {
+          const res = await fetch(`${DB_URL}.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(veri)
+          });
+          const data = await res.json();
+          const gercekKey = data && data.name ? data.name : null;
+          if (gercekKey) {
+            const idx = etkinlikler.findIndex(e => e.firebaseKey === geciciKey);
+            if (idx !== -1) etkinlikler[idx].firebaseKey = gercekKey;
+          }
+          toast('Etkinlik eklendi');
+          return gercekKey;
+        } catch (err) {
+          console.error('Etkinlik eklenemedi:', err);
+          toast('Kaydedilemedi, tekrar dene');
+          return null;
+        }
+      })();
+
+      geciciKayitlar.set(geciciKey, kayitPromise);
+    }
+
+    async function etkinlikSil(key) {
+      const etk = etkinlikler.find(e => e.firebaseKey === key);
+      const onay = await onayIste(
+        etk ? `"${etk.baslik}" etkinliği silinecek. Bu işlem geri alınamaz.` : 'Bu etkinlik silinecek. Bu işlem geri alınamaz.',
+        'Etkinlik silinsin mi?'
+      );
+      if (!onay) return;
+
+      etkinlikler = etkinlikler.filter(e => e.firebaseKey !== key);
+      listele();
+      toast('Etkinlik silindi');
+
+      let silinecekKey = key;
+
+      // Henüz sunucuya yazılmamış (temp_) kayıt: gerçek anahtarı bekle
+      if (!key || key.startsWith('temp_')) {
+        const bekleyen = geciciKayitlar.get(key);
+        silinecekKey = bekleyen ? await bekleyen : null;
+        geciciKayitlar.delete(key);
+      }
+
+      if (!silinecekKey) return;
+      try {
+        await fetch(`${DB_URL}/${silinecekKey}.json`, { method: 'DELETE' });
+      } catch (err) {
+        console.error('Etkinlik silinemedi:', err);
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const baslik = baslikEl.value.trim();
+      const tarih = tarihEl.value;
+      if (!baslik || !tarih) {
+        toast('Başlık ve tarih gerekli');
+        return;
+      }
+
+      ekle({
+        baslik,
+        tarih,
+        saat: saatEl.value || '',
+        kisi: kisiEl.value,
+        tur: turEl.value,
+        not: notEl.value.trim(),
+        yilTekrar: tekrarEl.checked,
+        olusturmaTarihi: Date.now()
+      });
+
+      baslikEl.value = '';
+      notEl.value = '';
+      saatEl.value = '';
+      tekrarEl.checked = false;
+      eklemeGoster(false);
+    });
+
+    // Başlangıç değerleri
+    tarihEl.value = bugunAnahtari();
+    yukle();
+  </script>
+</body>
+</html>
