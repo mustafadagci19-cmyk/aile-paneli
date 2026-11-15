@@ -5,8 +5,18 @@
 ```
 C:\Users\musta\aile-paneli\
 ├─ index.html          <- ANA SAYFA + router (header / footer sabit)
+├─ manifest.json       <- ana ekran uygulaması tanımı (bildirim için gerekli)
+├─ sw.js               <- service worker: gelen push'u telefonda gösterir
 ├─ sunucu.js           <- yerel sunucu (fetch/iframe sorunsuz çalışsın diye)
 ├─ baslat.bat          <- çift tıkla: sunucuyu açar + tarayıcıyı açar
+├─ assets\             <- uygulama ikonları (favicon / apple-touch-icon)
+│  ├─ ikon.png         <- 512x512 şeffaf, kaynak ikon
+│  ├─ ikon-192.png
+│  ├─ apple-touch-icon.png
+│  └─ favicon-64.png
+├─ bildirim\           <- telefon bildirim servisi (Cloudflare Worker)
+│  ├─ worker.js        <- 15 dk'da bir çalışır, push gönderir (gizli anahtar YOK)
+│  └─ KURULUM.md       <- adım adım kurulum
 └─ pages\              <- uygulama sayfaları (ayrı ayrı)
    ├─ ecza.html
    ├─ alisveris.html
@@ -17,6 +27,13 @@ C:\Users\musta\aile-paneli\
    ├─ etkinlikler.html
    └─ nobettakip.html
 ```
+
+## İkon
+
+- Kaynak: Gemini ile üretilen görsel. Beyaz boşlukları kırpıldı, sadece karakterler kaldı (`202,374 - 822,966`), kare yapıldı, kenarlarda ~%4,5 pay var.
+- Arka plan **şeffaf** (kenarlardan flood fill ile temizlendi), yüzlerin içi delinmedi.
+- `index.html` içinde `<link rel="icon">` ve `<link rel="apple-touch-icon">` ile bağlı. Sadece sekme + "Ana Ekrana Ekle" simgesi olarak kullanılıyor.
+- Yeniden üretmek için gereken araçlar geçici klasördeydi; ikonu değiştirmek istersen `assets/` içindeki PNG'leri aynı isimlerle değiştirmen yeterli.
 
 ## Çalıştırma
 
@@ -78,6 +95,24 @@ Yeni sayfa eklemek için:
 - Silme `onayIste()` ile onay ister.
 - Tahminler **Open-Meteo**'dan alınır: ücretsiz, **API anahtarı gerekmez**, CORS açık. 10 dakikada bir ve sekmeye dönünce yenilenir.
 - Kayıtlar Firebase `/HavaYerleri/{id}` altında `{ ad, enlem, boylam, bolge, ulke, favori }` olarak tutulur.
+
+## Telefon Bildirimleri (push)
+
+Site kapalıyken de telefona bildirim gider. Üç parça:
+
+1. **`sw.js` + `manifest.json`** (bu projede): tarayıcı bildirimi gösterir. iOS'ta push sadece **ana ekrana eklenmiş** uygulamada çalışır ve izin **dokunmayla** istenir.
+2. **`index.html` → bildirim paneli**: en altta "Telefona bildirim gönder" düğmesi. İzin verilince abonelik Firebase `/PushAbonelikleri/{cihazId}` altına `{ endpoint, keys{p256dh,auth}, cihaz }` olarak yazılır. Kapatmak istersen düğmeye tekrar dokun (onay ister).
+3. **`bildirim/worker.js` → Cloudflare Worker**: `*/15 * * * *` cron ile çalışır, `/IlacTakip`'i okur, push gönderir. Kurulum: `bildirim/KURULUM.md`.
+
+Kurallar:
+
+- **İlaç SKT:** 30 gün kala, 7, 3, 1, günü ve süresi geçince **birer kez**.
+- **Sessiz saat:** 00:00–08:59 arası gönderim yok; birikenler 09:00'daki ilk turda **tek özet** olarak gider.
+- 1 bildirim varsa tek tek, birden fazlaysa tek özet gider.
+- Aynı eşik tekrar gönderilmez: `/BildirimGecmisi/ilac/{ilaçId}__{SKT}__{eşik}` altına not düşülür.
+- Ölmüş abonelik (404/410) otomatik silinir.
+- `VAPID_JWK` gizli anahtarı **proje dışında**: `C:\Users\musta\aile-paneli-ozel\vapid-anahtar.txt` → Cloudflare'de secret olarak durur, repoya girmez.
+- Yeni kural (etkinlik, nöbet vb.) eklemek `worker.js` içinde tek fonksiyon + tek satır.
 
 ## Tema renkleri
 
