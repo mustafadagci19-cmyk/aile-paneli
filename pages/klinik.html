@@ -760,6 +760,15 @@ steradin 32mg`;
             $('wakeLockText').innerText = w.t;
         }
 
+        // Mobil tarayıcının "Kişiyi doldur / Doldur" önerilerini azaltmak için
+        function autofillKapat(el) {
+            if (!el) return;
+            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('autocapitalize', 'off');
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('spellcheck', 'false');
+        }
+
         function autoResizeTextarea(el) {
             if (!el || el.tagName !== 'TEXTAREA' || !el.classList.contains('auto-wrap-textarea')) return;
             el.style.height = 'auto';
@@ -881,7 +890,16 @@ steradin 32mg`;
         const beslenmeNotEslesmeleri = query => grupEslesmeleri(beslenmeNotOnerileri, query);
         const basiYarasiEslesmeleri = query => grupEslesmeleri(basiYarasiOnerileri, query);
 
-        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ilacEslesmeleri(sonSatir(input)), el => { refreshWrapper(el); });
+        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ilacEslesmeleri(sonSatir(input)), el => {
+            refreshWrapper(el);
+            // İlaç seçilince imleci sağındaki "Hız / Doz" alanına taşı (mobil klavye açık kalsın)
+            const satir = el.parentElement && el.parentElement.parentElement;
+            const hiz = satir && satir.querySelectorAll('input')[1];
+            if (hiz) {
+                hiz.focus();
+                hiz.setSelectionRange(hiz.value.length, hiz.value.length);
+            }
+        });
         const onBeslenmeNoteInput = input => showSuggestions(input, '.beslenme-suggestions', beslenmeNotEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
         const onBasiYarasiInput = input => showSuggestions(input, '.basiyarasi-suggestions', basiYarasiEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
         const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
@@ -1013,6 +1031,7 @@ steradin 32mg`;
                     <div class="w-28"><input type="text" placeholder="Hız / Doz" value="${esc(it.hiz)}" class="${INPUT}"></div>
                     ${rowBtn(i === 0, i, 'addInfuzyonRow', 'removeInfuzyonRow')}
                 </div>`).join('');
+            $('infuzyonContainer').querySelectorAll('input').forEach(autofillKapat);
         }
 
         function collectInfuzyonValues() {
@@ -1047,6 +1066,7 @@ steradin 32mg`;
                     <div class="flex-1"><input type="text" placeholder="Açıklama" value="${esc(it.detay)}" class="${INPUT}"></div>
                     ${rowBtn(i === 0, i, 'addIzolasyonRow', 'removeIzolasyonRow')}
                 </div>`).join('');
+            $('izolasyonContainer').querySelectorAll('input').forEach(autofillKapat);
         }
 
         function collectIzolasyonValues() {
@@ -1160,6 +1180,7 @@ steradin 32mg`;
                 }
                 grid.appendChild(card);
             });
+            grid.querySelectorAll('textarea, input').forEach(autofillKapat);
             updateEkBaslikOptions();
             setTimeout(autoResizeAllTextareas, 20);
         }
@@ -1632,6 +1653,7 @@ steradin 32mg`;
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('input, textarea').forEach(autofillKapat);
             loadAyarlar();
             fetchAyarlariFirebase();
             buildChips();
