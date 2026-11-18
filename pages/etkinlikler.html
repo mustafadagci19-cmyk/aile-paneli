@@ -20,6 +20,9 @@
               takvimBej: '#EFECE6',
               takvimYesil: '#D8E2DC',
               kiremit: '#C86D51',
+              gul: '#AE5567',
+              hardal: '#8A6C31',
+              diger: '#7D6A5C',
               bildirim: '#FDF6E2',
               yazi: '#4A3B32',
               yaziAcik: '#8C7A6B'
@@ -67,6 +70,9 @@
     </div>
   </header>
 
+  <!-- Tailwind: kategori renk sınıflarını baştan üret (JIT, yoksa ilk çizimde renk kaçabiliyor) -->
+  <span class="hidden bg-tema-menu/15 text-tema-menuKoyu border-tema-menu/30 bg-tema-kiremit/15 text-tema-kiremit border-tema-kiremit/30 bg-tema-gul/15 text-tema-gul border-tema-gul/30 bg-tema-hardal/15 text-tema-hardal border-tema-hardal/30 bg-tema-diger/15 text-tema-diger border-tema-diger/30"></span>
+
   <main class="max-w-[600px] mx-auto px-2.5 pt-3 space-y-3">
 
     <!-- Ekleme Kartı (açılır/kapanır) -->
@@ -88,47 +94,107 @@
 
       <div id="ekleme-govde" class="hidden px-4 pb-4">
         <form id="etkinlik-form" class="space-y-2.5 pt-1">
-        <div class="flex items-center gap-2">
-          <input id="e-baslik" type="text" required maxlength="80" placeholder="Etkinlik adı (Örn: Doktor kontrolü)"
-                 class="w-full min-w-0 text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
+        <div>
+          <label for="e-baslik" class="block text-[10px] font-bold uppercase tracking-wide text-tema-yaziAcik mb-1 px-0.5">Etkinlik adı</label>
+          <input id="e-baslik" type="text" required maxlength="80" placeholder="Örn: Evlilik yıl dönümü"
+                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <input id="e-tarih" type="date" required
-                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
-          <input id="e-saat" type="time"
-                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+        <div>
+          <label for="e-not" class="block text-[10px] font-bold uppercase tracking-wide text-tema-yaziAcik mb-1 px-0.5">Not</label>
+          <input id="e-not" type="text" maxlength="140" placeholder="Örn: Pasta ve çiçek al"
+                 class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <select id="e-kisi"
-                  class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
-            <option value="Aile">Aile</option>
-            <option value="Mustafa">Mustafa</option>
-            <option value="Simay">Simay</option>
-            <option value="Alparslan">Alparslan</option>
-          </select>
+        <div>
+          <label for="e-tur" class="block text-[10px] font-bold uppercase tracking-wide text-tema-yaziAcik mb-1 px-0.5">Kategori</label>
           <select id="e-tur"
                   class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
             <option value="Genel">Genel</option>
-            <option value="Sağlık">Sağlık</option>
-            <option value="Ziyaret">Ziyaret</option>
-            <option value="Ödeme">Ödeme</option>
+            <option value="Yıl Dönümü">Yıl Dönümü</option>
             <option value="Doğum Günü">Doğum Günü</option>
-            <option value="Tatil">Tatil</option>
+            <option value="Ödeme">Ödeme</option>
+            <option value="Diğer">Diğer</option>
           </select>
         </div>
 
-        <input id="e-not" type="text" maxlength="140" placeholder="Not (opsiyonel)"
-               class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi placeholder:text-tema-yaziAcik/70 focus:outline-none focus:border-tema-menu">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="e-tarih" class="block text-[10px] font-bold uppercase tracking-wide text-tema-yaziAcik mb-1 px-0.5">Tarih</label>
+            <input id="e-tarih" type="date" required
+                   class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+          </div>
+          <div>
+            <label for="e-saat" class="block text-[10px] font-bold uppercase tracking-wide text-tema-yaziAcik mb-1 px-0.5">Saat</label>
+            <input id="e-saat" type="time" value="09:00"
+                   class="w-full text-[13px] bg-tema-arkaPlan border border-tema-kenar rounded-xl px-3 py-2.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+          </div>
+        </div>
 
-        <label class="flex items-start gap-2 px-0.5 cursor-pointer select-none">
-          <input id="e-tekrar" type="checkbox" class="mt-0.5 rounded border-tema-kenar text-tema-menu focus:ring-0 h-4 w-4 shrink-0">
-          <span class="text-[11px] leading-snug">
-            <span class="font-semibold text-tema-yazi">Her yıl tekrar eder</span>
-            <span class="text-tema-yaziAcik"> — doğum günü, evlilik yıldönümü gibi. Tarihe ilk yılını yaz (örn. doğum tarihi).</span>
-          </span>
-        </label>
+        <!-- Yinele: tek sefer / her gün-hafta-ay-yıl / özel (6 ay, 15 yıl...) + geçerlilik -->
+        <div class="rounded-xl border border-tema-kenar bg-tema-arkaPlan/60 px-2.5 py-2 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-tema-yazi shrink-0">Yinele</span>
+            <select id="e-tekrar-tur"
+                    class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+              <option value="yok">Tek sefer</option>
+              <option value="gun">Her gün</option>
+              <option value="hafta">Her hafta</option>
+              <option value="ay">Her ay</option>
+              <option value="yil">Her yıl</option>
+              <option value="ozel">Özel aralık…</option>
+            </select>
+          </div>
+
+          <div id="e-ozel" class="hidden items-center gap-1.5">
+            <span class="text-[11px] text-tema-yaziAcik shrink-0">Her</span>
+            <input id="e-tekrar-deger" type="number" min="1" max="120" step="1" value="6" inputmode="numeric"
+                   class="w-14 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi text-center focus:outline-none focus:border-tema-menu">
+            <select id="e-tekrar-birim"
+                    class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+              <option value="gun">gün</option>
+              <option value="hafta">hafta</option>
+              <option value="ay" selected>ay</option>
+              <option value="yil">yıl</option>
+            </select>
+            <span class="text-[11px] text-tema-yaziAcik shrink-0">bir</span>
+          </div>
+
+          <p id="e-tekrar-ipucu" class="text-[10px] leading-snug text-tema-yaziAcik"></p>
+
+          <!-- Geçerlilik: süresiz / 6 ay boyunca / belirli tarihe kadar -->
+          <div id="e-bitis" class="hidden pt-2 border-t border-tema-kenar/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-tema-yazi shrink-0">Geçerlilik</span>
+              <select id="e-bitis-tur"
+                      class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+                <option value="yok">Süresiz</option>
+                <option value="sure">Süreli</option>
+                <option value="tarih">Belirli tarihe kadar</option>
+              </select>
+            </div>
+
+            <div id="e-bitis-sure" class="hidden items-center gap-1.5">
+              <input id="e-bitis-deger" type="number" min="1" max="120" step="1" value="6" inputmode="numeric"
+                     class="w-14 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi text-center focus:outline-none focus:border-tema-menu">
+              <select id="e-bitis-birim"
+                      class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+                <option value="gun">gün</option>
+                <option value="hafta">hafta</option>
+                <option value="ay" selected>ay</option>
+                <option value="yil">yıl</option>
+              </select>
+              <span class="text-[11px] text-tema-yaziAcik shrink-0">boyunca geçerli</span>
+            </div>
+
+            <div id="e-bitis-tarih-alan" class="hidden items-center gap-1.5">
+              <input id="e-bitis-tarih" type="date"
+                     class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
+            </div>
+
+            <p id="e-bitis-ipucu" class="text-[10px] leading-snug text-tema-yaziAcik"></p>
+          </div>
+        </div>
 
         <button type="submit" class="w-full bg-tema-menu hover:bg-tema-menuKoyu text-tema-kart text-[13px] font-semibold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5 active:scale-[0.99]">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -173,21 +239,31 @@
 
     const turRenkleri = {
       'Genel': 'bg-tema-menu/15 text-tema-menuKoyu border-tema-menu/30',
-      'Sağlık': 'bg-teal-600/15 text-teal-700 border-teal-600/30',
-      'Ziyaret': 'bg-indigo-500/15 text-indigo-700 border-indigo-500/30',
-      'Ödeme': 'bg-amber-500/15 text-amber-700 border-amber-500/30',
-      'Doğum Günü': 'bg-rose-500/15 text-rose-600 border-rose-500/30',
-      'Tatil': 'bg-tema-kiremit/15 text-tema-kiremit border-tema-kiremit/30'
+      'Yıl Dönümü': 'bg-tema-kiremit/15 text-tema-kiremit border-tema-kiremit/30',
+      'Doğum Günü': 'bg-tema-gul/15 text-tema-gul border-tema-gul/30',
+      'Ödeme': 'bg-tema-hardal/15 text-tema-hardal border-tema-hardal/30',
+      'Diğer': 'bg-tema-diger/15 text-tema-diger border-tema-diger/30'
     };
 
     const form = document.getElementById('etkinlik-form');
     const baslikEl = document.getElementById('e-baslik');
     const tarihEl = document.getElementById('e-tarih');
     const saatEl = document.getElementById('e-saat');
-    const kisiEl = document.getElementById('e-kisi');
     const turEl = document.getElementById('e-tur');
     const notEl = document.getElementById('e-not');
-    const tekrarEl = document.getElementById('e-tekrar');
+    const tekrarTurEl = document.getElementById('e-tekrar-tur');
+    const ozelAlanEl = document.getElementById('e-ozel');
+    const tekrarDegerEl = document.getElementById('e-tekrar-deger');
+    const tekrarBirimEl = document.getElementById('e-tekrar-birim');
+    const tekrarIpucuEl = document.getElementById('e-tekrar-ipucu');
+    const bitisAlanEl = document.getElementById('e-bitis');
+    const bitisTurEl = document.getElementById('e-bitis-tur');
+    const bitisSureEl = document.getElementById('e-bitis-sure');
+    const bitisDegerEl = document.getElementById('e-bitis-deger');
+    const bitisBirimEl = document.getElementById('e-bitis-birim');
+    const bitisTarihAlanEl = document.getElementById('e-bitis-tarih-alan');
+    const bitisTarihEl = document.getElementById('e-bitis-tarih');
+    const bitisIpucuEl = document.getElementById('e-bitis-ipucu');
     const yaklasanListe = document.getElementById('yaklasan-liste');
     const gecmisListe = document.getElementById('gecmis-liste');
     const gecmisSayacEl = document.getElementById('gecmis-sayac');
@@ -255,26 +331,176 @@
       return new Date(yil, ay - 1, gun);
     }
 
-    // Etkinliğin bir sonraki gerçekleşme tarihi
-    function sonrakiTarih(etk) {
-      if (!etk.tarih) return null;
-      const [y, m, g] = etk.tarih.split('-').map(Number);
+    // ---- Tekrar: tek seferlik / her N gün-hafta-ay-yıl ----
+    const BIRIM_ETIKET = { gun: 'gün', hafta: 'hafta', ay: 'ay', yil: 'yıl' };
+    const HAZIR_TEKRAR = {
+      gun: { birim: 'gun', deger: 1 },
+      hafta: { birim: 'hafta', deger: 1 },
+      ay: { birim: 'ay', deger: 1 },
+      yil: { birim: 'yil', deger: 1 }
+    };
+
+    function tekrarMetni(tek) {
+      if (!tek) return '';
+      const birim = BIRIM_ETIKET[tek.birim] || tek.birim;
+      return tek.deger === 1 ? `Her ${birim}` : `Her ${tek.deger} ${birim}`;
+    }
+
+    // Kayıttaki tekrar bilgisi (eski kayıtlarda sadece yilTekrar var)
+    function tekrarBilgisi(etk) {
+      if (!etk) return null;
+      if (etk.tekrar && etk.tekrar.birim) {
+        const birim = String(etk.tekrar.birim);
+        const deger = Math.max(1, Math.min(120, Number(etk.tekrar.deger) || 1));
+        if (BIRIM_ETIKET[birim]) return { birim, deger };
+      }
+      if (etk.yilTekrar) return { birim: 'yil', deger: 1 };
+      return null;
+    }
+
+    function tekrarVarMi(etk) {
+      return !!tekrarBilgisi(etk);
+    }
+
+    // Mutlak ay indeksinden tarih üret. Gün o ayda yoksa ayın son günü
+    // (31 Ocak + 1 ay = 28 Şubat). Tek istisna: 29 Şubat → 1 Mart.
+    function ayTarih(mutlakAy, gun) {
+      const y = Math.floor(mutlakAy / 12);
+      const m = mutlakAy - y * 12;
+      const ayGun = new Date(y, m + 1, 0).getDate();
+      if (gun <= ayGun) return new Date(y, m, gun);
+      if (gun === 29 && m === 1) return new Date(y, m, ayGun + 1);
+      return new Date(y, m, ayGun);
+    }
+
+    // n. tekrarın tarihi (0 = yazılan gün)
+    function seriAdimi(etk, n) {
+      const tek = tekrarBilgisi(etk);
+      if (!tek || !etk || !etk.tarih) return null;
+      const [y, m, g] = String(etk.tarih).split('-').map(Number);
       if (!y || !m || !g) return null;
 
-      // Tek seferlik: yazılan tarih neyse o
-      if (!etk.yilTekrar) return guvenliTarih(y, m, g);
+      if (tek.birim === 'gun' || tek.birim === 'hafta') {
+        const adimGun = tek.birim === 'gun' ? tek.deger : tek.deger * 7;
+        const d = guvenliTarih(y, m, g);
+        d.setDate(d.getDate() + n * adimGun);
+        return d;
+      }
+      const ilkAy = y * 12 + (m - 1);
+      const adimAy = tek.birim === 'ay' ? tek.deger : tek.deger * 12;
+      return ayTarih(ilkAy + n * adimAy, g);
+    }
 
-      // Her yıl tekrar: bu yılın aynı günü geçtiyse gelecek yıl
-      const bugun = bugunBaslangic();
-      let d = guvenliTarih(bugun.getFullYear(), m, g);
-      if (d < bugun) d = guvenliTarih(bugun.getFullYear() + 1, m, g);
+    // Bitişe en yakın (<= sinir) tekrar tarihi → seri bittiğinde son gerçekleşme
+    function sonAdim(etk, sinir) {
+      const tek = tekrarBilgisi(etk);
+      if (!tek || !etk || !etk.tarih || !sinir) return null;
+      const [y, m, g] = String(etk.tarih).split('-').map(Number);
+      if (!y || !m || !g) return null;
+
+      const taban = guvenliTarih(y, m, g);
+      let n = 0;
+      if (tek.birim === 'gun' || tek.birim === 'hafta') {
+        const adimGun = tek.birim === 'gun' ? tek.deger : tek.deger * 7;
+        n = Math.floor(Math.floor((sinir - taban) / 86400000) / adimGun);
+      } else {
+        const adimAy = tek.birim === 'ay' ? tek.deger : tek.deger * 12;
+        const ilkAy = y * 12 + (m - 1);
+        const hedefAy = sinir.getFullYear() * 12 + sinir.getMonth();
+        n = Math.floor((hedefAy - ilkAy) / adimAy);
+      }
+      if (!(n > 0)) n = 0;
+
+      let d = seriAdimi(etk, n);
+      let guvenlik = 0;
+      while (d && d > sinir && n > 0 && guvenlik < 40) { n--; d = seriAdimi(etk, n); guvenlik++; }
+      guvenlik = 0;
+      while (guvenlik < 40) {
+        const sonraki = seriAdimi(etk, n + 1);
+        if (!sonraki || sonraki > sinir) break;
+        n++;
+        d = sonraki;
+        guvenlik++;
+      }
       return d;
     }
 
+    // Bitiş tarihi (kayıttan) — yoksa null
+    function bitisTarihi(etk) {
+      if (!etk || !etk.bitisTarihi) return null;
+      const [y, m, g] = String(etk.bitisTarihi).split('-').map(Number);
+      if (!y || !m || !g) return null;
+      return guvenliTarih(y, m, g);
+    }
+
+    // Bitişe bakmadan sıradaki tekrar
+    function hamSonrakiTarih(etk) {
+      if (!etk || !etk.tarih) return null;
+      const [y, m, g] = String(etk.tarih).split('-').map(Number);
+      if (!y || !m || !g) return null;
+
+      const taban = guvenliTarih(y, m, g);
+      const tek = tekrarBilgisi(etk);
+      if (!tek) return taban; // tek seferlik: yazılan tarih neyse o
+
+      const bugun = bugunBaslangic();
+      const d = new Date(taban);
+      if (d >= bugun) return d;
+
+      // Gün / hafta: sabit gün adımı
+      if (tek.birim === 'gun' || tek.birim === 'hafta') {
+        const adimGun = tek.birim === 'gun' ? tek.deger : tek.deger * 7;
+        const fark = Math.floor((bugun - d) / 86400000);
+        const atla = Math.floor((fark - 1) / adimGun);
+        if (atla > 0) d.setDate(d.getDate() + atla * adimGun);
+        let guvenlik = 0;
+        while (d < bugun && guvenlik < 5000) {
+          d.setDate(d.getDate() + adimGun);
+          guvenlik++;
+        }
+        return d;
+      }
+
+      // Ay / yıl: başlangıç ayına sabitlenmiş adımlar (kayma yapmaz)
+      const ilkAy = y * 12 + (m - 1);
+      const adimAy = tek.birim === 'ay' ? tek.deger : tek.deger * 12;
+      const kabacaAy = (bugun.getFullYear() - y) * 12 + (bugun.getMonth() - (m - 1));
+      let n = kabacaAy > adimAy ? Math.max(0, Math.floor(kabacaAy / adimAy) - 1) : 0;
+
+      let sonuc = ayTarih(ilkAy + n * adimAy, g);
+      let guvenlik = 0;
+      while (sonuc < bugun && guvenlik < 2000) {
+        n++;
+        sonuc = ayTarih(ilkAy + n * adimAy, g);
+        guvenlik++;
+      }
+      return sonuc;
+    }
+
+    // Seri bitti mi? (bitiş geçti ya da sıradaki tekrar bitişi aşıyor)
+    function etkinlikBittiMi(etk) {
+      const b = bitisTarihi(etk);
+      if (!b || !tekrarVarMi(etk)) return false;
+      const sonraki = hamSonrakiTarih(etk);
+      return !sonraki || sonraki > b;
+    }
+
+    // Gösterilecek tarih: sıradaki tekrar; seri bittiyse son gerçekleşme
+    function sonrakiTarih(etk) {
+      const b = bitisTarihi(etk);
+      if (b && tekrarVarMi(etk)) {
+        const sonraki = hamSonrakiTarih(etk);
+        if (!sonraki || sonraki > b) return sonAdim(etk, b);
+        return sonraki;
+      }
+      return hamSonrakiTarih(etk);
+    }
+
     function gecmisMi(etk) {
+      if (etkinlikBittiMi(etk)) return true;
       const d = sonrakiTarih(etk);
       if (!d) return false;
-      return !etk.yilTekrar && d < bugunBaslangic();
+      return !tekrarVarMi(etk) && d < bugunBaslangic();
     }
 
     function tarihEtiketi(etk) {
@@ -288,9 +514,10 @@
       return `${d.getDate()} ${aylar[d.getMonth()]}, ${gunler[d.getDay()]}`;
     }
 
-    // Tekrarlayanlarda "8. yaş" / "3. yıl" etiketi
+    // Yıllık tekrarda "8. yaş" / "3. yıl" etiketi (sadece her yıl için)
     function tekrarEtiketi(etk) {
-      if (!etk.yilTekrar) return '';
+      const tek = tekrarBilgisi(etk);
+      if (!tek || tek.birim !== 'yil' || tek.deger !== 1) return '';
       const d = sonrakiTarih(etk);
       const ilkYil = Number((etk.tarih || '').slice(0, 4));
       if (!d || !ilkYil) return '';
@@ -300,13 +527,140 @@
       return etk.tur === 'Doğum Günü' ? `${kacinci}. yaş` : `${kacinci}. yıl`;
     }
 
+    // Karttaki tekrar etiketi: "Her 6 ay" / "Her yıl · 7. yaş"
+    function tekrarRozetMetni(etk) {
+      const tek = tekrarBilgisi(etk);
+      if (!tek) return '';
+      const temel = tekrarMetni(tek);
+      const ek = tekrarEtiketi(etk);
+      return ek ? `${temel} · ${ek}` : temel;
+    }
+
+    // Formdaki tekrar alanını oku: null | { birim, deger }
+    function tekrarSecimOku() {
+      const secim = tekrarTurEl ? tekrarTurEl.value : 'yok';
+      if (secim === 'yok') return null;
+      if (secim === 'ozel') {
+        const deger = Math.max(1, Math.min(120, parseInt(tekrarDegerEl && tekrarDegerEl.value, 10) || 1));
+        const birim = (tekrarBirimEl && tekrarBirimEl.value) || 'ay';
+        return BIRIM_ETIKET[birim] ? { birim, deger } : { birim: 'ay', deger };
+      }
+      return HAZIR_TEKRAR[secim] || null;
+    }
+
+    function tekrarAlaniniGuncelle() {
+      const secim = tekrarTurEl ? tekrarTurEl.value : 'yok';
+      if (ozelAlanEl) {
+        ozelAlanEl.classList.toggle('hidden', secim !== 'ozel');
+        ozelAlanEl.classList.toggle('flex', secim === 'ozel');
+      }
+      bitisAlaniniGuncelle();
+      if (!tekrarIpucuEl) return;
+
+      const tek = tekrarSecimOku();
+      let metin;
+      if (!tek) {
+        metin = 'Tek sefer. Tarihi geçince "Geçmiş"e düşer.';
+      } else {
+        metin = `${tekrarMetni(tek)} yinelenir. Tarihe başlangıç gününü yaz`;
+        if (turEl && turEl.value === 'Doğum Günü' && tek.birim === 'yil' && tek.deger === 1) {
+          metin += ' (doğum tarihini yaz, yaş otomatik hesaplanır)';
+        } else if (turEl && turEl.value === 'Yıl Dönümü' && tek.birim === 'yil' && tek.deger === 1) {
+          metin += ' (evlilik/tanışma tarihini yaz, kaçıncı yıl otomatik hesaplanır)';
+        }
+        metin += '.';
+      }
+      tekrarIpucuEl.textContent = metin;
+    }
+
+    if (tekrarTurEl) tekrarTurEl.addEventListener('change', tekrarAlaniniGuncelle);
+    if (tekrarDegerEl) tekrarDegerEl.addEventListener('input', tekrarAlaniniGuncelle);
+    if (tekrarBirimEl) tekrarBirimEl.addEventListener('change', tekrarAlaniniGuncelle);
+    if (turEl) turEl.addEventListener('change', tekrarAlaniniGuncelle);
+
+    // ---- Bitiş (tekrar ne zaman son bulacak) ----
+    function isoTarih(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Başlangıç tarihine süre ekle (ay/yıl için gün sabit kalır)
+    function sureEkle(tarihStr, deger, birim) {
+      const [y, m, g] = String(tarihStr || '').split('-').map(Number);
+      if (!y || !m || !g) return '';
+      const sayi = Math.max(1, Math.min(1200, Number(deger) || 1));
+      if (birim === 'gun' || birim === 'hafta') {
+        const d = guvenliTarih(y, m, g);
+        d.setDate(d.getDate() + (birim === 'gun' ? sayi : sayi * 7));
+        return isoTarih(d);
+      }
+      const ekAy = birim === 'ay' ? sayi : sayi * 12;
+      return isoTarih(ayTarih((y * 12) + (m - 1) + ekAy, g));
+    }
+
+    function bitisSecimOku() {
+      const tur = bitisTurEl ? bitisTurEl.value : 'yok';
+      if (tur === 'yok') return { tur: 'yok' };
+      if (tur === 'tarih') return { tur: 'tarih', tarih: (bitisTarihEl && bitisTarihEl.value) || '' };
+      const deger = Math.max(1, Math.min(1200, parseInt(bitisDegerEl && bitisDegerEl.value, 10) || 1));
+      const birim = (bitisBirimEl && bitisBirimEl.value) || 'ay';
+      return { tur: 'sure', deger, birim: BIRIM_ETIKET[birim] ? birim : 'ay' };
+    }
+
+    // Kaydedilecek bitiş tarihi (yyyy-mm-dd) veya ''
+    function bitisTarihiHesapla() {
+      if (!tekrarSecimOku()) return '';
+      const secim = bitisSecimOku();
+      if (secim.tur === 'yok') return '';
+      if (secim.tur === 'tarih') return secim.tarih || '';
+      return sureEkle(tarihEl ? tarihEl.value : '', secim.deger, secim.birim);
+    }
+
+    function bitisAlaniniGuncelle() {
+      const tekrarVar = !!tekrarSecimOku();
+      if (bitisAlanEl) bitisAlanEl.classList.toggle('hidden', !tekrarVar);
+
+      const secim = bitisSecimOku();
+      if (bitisSureEl) {
+        bitisSureEl.classList.toggle('hidden', secim.tur !== 'sure');
+        bitisSureEl.classList.toggle('flex', secim.tur === 'sure');
+      }
+      if (bitisTarihAlanEl) {
+        bitisTarihAlanEl.classList.toggle('hidden', secim.tur !== 'tarih');
+        bitisTarihAlanEl.classList.toggle('flex', secim.tur === 'tarih');
+      }
+      if (!bitisIpucuEl) return;
+
+      if (!tekrarVar) { bitisIpucuEl.textContent = ''; return; }
+      if (secim.tur === 'yok') {
+        bitisIpucuEl.textContent = 'Süresiz yinelenir, "Geçmiş"e düşmez.';
+        return;
+      }
+
+      const bitis = bitisTarihiHesapla();
+      if (!bitis) { bitisIpucuEl.textContent = 'Geçerlilik tarihini seç.'; return; }
+
+      const [by, bm, bg] = bitis.split('-').map(Number);
+      const sinir = guvenliTarih(by, bm, bg);
+      const son = sonAdim({ tarih: tarihEl ? tarihEl.value : '', tekrar: tekrarSecimOku() }, sinir);
+      const bitisMetni = `${bg} ${aylar[bm - 1]} ${by}`;
+      const sonMetni = son ? ` Son tekrar: ${son.getDate()} ${aylar[son.getMonth()]} ${son.getFullYear()}.` : '';
+      bitisIpucuEl.textContent = `${bitisMetni} tarihine kadar geçerli.${sonMetni} Sonrasında "Tamamlandı" olarak Geçmiş'e taşınır.`;
+    }
+
+    if (bitisTurEl) bitisTurEl.addEventListener('change', bitisAlaniniGuncelle);
+    if (bitisDegerEl) bitisDegerEl.addEventListener('input', bitisAlaniniGuncelle);
+    if (bitisBirimEl) bitisBirimEl.addEventListener('change', bitisAlaniniGuncelle);
+    if (bitisTarihEl) bitisTarihEl.addEventListener('change', bitisAlaniniGuncelle);
+    if (tarihEl) tarihEl.addEventListener('change', bitisAlaniniGuncelle);
+
+    tekrarAlaniniGuncelle();
+    bitisAlaniniGuncelle();
+
     function kartiOlustur(etk) {
       const gecmis = gecmisMi(etk);
       const gerceklesme = sonrakiTarih(etk);
-      const kisi = etk.kisi || 'Aile';
       const tur = etk.tur || 'Genel';
       const turSinifi = turRenkleri[tur] || turRenkleri['Genel'];
-      const kisiNokta = kisi === 'Simay' ? 'bg-tema-kiremit' : kisi === 'Mustafa' ? 'bg-tema-menu' : kisi === 'Alparslan' ? 'bg-amber-500' : 'bg-tema-yaziAcik';
 
       const li = document.createElement('li');
       li.className = `flex items-start gap-3 rounded-2xl border p-3 transition-colors ${gecmis ? 'bg-tema-arkaPlan/60 border-tema-kenar' : 'bg-tema-kart border-tema-kenar shadow-kart'}`;
@@ -341,33 +695,51 @@
       turEtiket.textContent = tur;
       ustSatir.appendChild(turEtiket);
 
-      // "Her yıl" / "3. yaş" etiketi
-      const tekrarMetni = tekrarEtiketi(etk);
-      if (etk.yilTekrar) {
-        const tekrarEtiket = document.createElement('span');
-        tekrarEtiket.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-md border bg-tema-takvimBej text-tema-yaziAcik border-tema-kenar ${gecmis ? 'opacity-60' : ''}`;
-        tekrarEtiket.textContent = tekrarMetni ? `Her yıl · ${tekrarMetni}` : 'Her yıl';
-        ustSatir.appendChild(tekrarEtiket);
+      // "Her 6 ay" / "Her yıl · 3. yaş" etiketi; seri bittiyse "Tamamlandı"
+      const bitti = etkinlikBittiMi(etk);
+      if (bitti) {
+        const bittiEtiket = document.createElement('span');
+        bittiEtiket.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-md border bg-tema-menu/15 text-tema-menuKoyu border-tema-menu/30';
+        bittiEtiket.textContent = 'Tamamlandı';
+        ustSatir.appendChild(bittiEtiket);
+      } else {
+        const rozetMetni = tekrarRozetMetni(etk);
+        if (rozetMetni) {
+          const tekrarEtiket = document.createElement('span');
+          tekrarEtiket.className = `text-[9px] font-bold px-1.5 py-0.5 rounded-md border bg-tema-takvimBej text-tema-yaziAcik border-tema-kenar ${gecmis ? 'opacity-60' : ''}`;
+          tekrarEtiket.textContent = rozetMetni;
+          ustSatir.appendChild(tekrarEtiket);
+        }
       }
 
       orta.appendChild(ustSatir);
 
-      const altSatir = document.createElement('div');
-      altSatir.className = 'flex items-center gap-1.5 mt-1 flex-wrap text-[10px] font-medium text-tema-yaziAcik';
-
-      const zaman = document.createElement('span');
-      zaman.className = 'inline-flex items-center gap-1';
-      zaman.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${kisiNokta}"></span>${tarihEtiketi(etk)}${etk.saat ? ' · ' + etk.saat : ''} · ${kisi}`;
-      altSatir.appendChild(zaman);
-
-      orta.appendChild(altSatir);
-
+      // Not: başlığın hemen altında
       if (etk.not) {
         const not = document.createElement('p');
         not.className = 'text-[11px] text-tema-yaziAcik mt-1 leading-snug break-words';
         not.textContent = etk.not;
         orta.appendChild(not);
       }
+
+      const altSatir = document.createElement('div');
+      altSatir.className = 'flex items-center gap-1.5 mt-1 flex-wrap text-[10px] font-medium text-tema-yaziAcik';
+
+      const zaman = document.createElement('span');
+      zaman.className = 'inline-flex items-center gap-1';
+      zaman.textContent = `${tarihEtiketi(etk)}${etk.saat ? ' · ' + etk.saat : ''}`;
+      altSatir.appendChild(zaman);
+
+      // Aktif serilerde geçerlilik: "· geçerlilik 15 Mayıs 2027"
+      const bitis = bitisTarihi(etk);
+      if (bitis && !bitti) {
+        const bitisSpan = document.createElement('span');
+        bitisSpan.className = 'inline-flex items-center gap-1';
+        bitisSpan.textContent = `· geçerlilik ${bitis.getDate()} ${aylar[bitis.getMonth()]} ${bitis.getFullYear()}`;
+        altSatir.appendChild(bitisSpan);
+      }
+
+      orta.appendChild(altSatir);
 
       // Sil butonu
       const silBtn = document.createElement('button');
@@ -501,26 +873,40 @@
         return;
       }
 
+      const tekrar = tekrarSecimOku();
+      const bitisDegeri = tekrar ? bitisTarihiHesapla() : '';
+
+      if (tekrar && bitisDegeri && bitisDegeri < tarih) {
+        toast('Geçerlilik tarihi başlangıçtan önce olamaz');
+        return;
+      }
+
       ekle({
         baslik,
-        tarih,
-        saat: saatEl.value || '',
-        kisi: kisiEl.value,
-        tur: turEl.value,
         not: notEl.value.trim(),
-        yilTekrar: tekrarEl.checked,
+        tarih,
+        saat: saatEl.value || '09:00',
+        tur: turEl.value,
+        tekrar,
+        bitisTarihi: bitisDegeri,
+        // eski sürümler/başka sayfalar yilTekrar'a bakıyorsa diye uyumluluk alanı
+        yilTekrar: !!tekrar && tekrar.birim === 'yil' && tekrar.deger === 1,
         olusturmaTarihi: Date.now()
       });
 
       baslikEl.value = '';
       notEl.value = '';
-      saatEl.value = '';
-      tekrarEl.checked = false;
+      saatEl.value = '09:00';
+      if (tekrarTurEl) tekrarTurEl.value = 'yok';
+      if (bitisTurEl) bitisTurEl.value = 'yok';
+      if (bitisTarihEl) bitisTarihEl.value = '';
+      tekrarAlaniniGuncelle();
       eklemeGoster(false);
     });
 
     // Başlangıç değerleri
     tarihEl.value = bugunAnahtari();
+    saatEl.value = '09:00';
     yukle();
   </script>
 </body>

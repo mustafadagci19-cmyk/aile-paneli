@@ -60,20 +60,19 @@
         input, textarea, select { -webkit-user-select: text; user-select: text; }
         .auto-wrap-textarea { word-break: break-word; overflow-wrap: break-word; resize: none; overflow-y: hidden; line-height: 1.5rem; min-height: 2.75rem; }
 
-        /* Alt gezinti: mobilde klavye açılınca daha az yer kaplasın */
-        #altGezinti { padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); transition: padding .15s ease; }
-        #altGezinti .nav-btn { padding-top: .4rem; padding-bottom: .4rem; }
-        #altGezinti .nav-icon { font-size: 1rem; margin-bottom: .125rem; }
-        #altGezinti .nav-label { font-size: 10px; }
-        #altGezinti.keyboard-open .nav-btn { padding-top: .2rem; padding-bottom: .2rem; }
-        #altGezinti.keyboard-open .nav-icon { font-size: .95rem; margin-bottom: 0; }
-        #altGezinti.keyboard-open .nav-label { display: none; }
+        /* Veri girişi: etiketler biraz daha okunur */
+        #pageBilgiGirisi label, #pageNotlar label { font-size: 12px; font-weight: 600; letter-spacing: .01em; }
 
-        /* Ayarlar bölüm başlıkları açılır-kapanır */
-        #ayarlarPanel details > summary { list-style: none; }
-        #ayarlarPanel details > summary::-webkit-details-marker { display: none; }
-        #ayarlarPanel details > summary .acilis-ok { transition: transform .2s ease; display: inline-block; }
-        #ayarlarPanel details[open] > summary .acilis-ok { transform: rotate(180deg); }
+        /* Özet: etiket ve değerlerin bir bakışta ayrışması */
+        .ozet-etiket { display: block; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 1px; }
+        .ozet-deger { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--text-primary); word-break: break-word; }
+        .ozet-deger.bos { color: var(--text-secondary); opacity: .55; font-weight: 500; font-style: italic; }
+        .ozet-deger.uyari { color: var(--event-terracotta); }
+        .ozet-deger.bilgi { color: var(--nav-sage-dark); }
+        .uyari-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; line-height: 1.2; padding: 4px 8px; border-radius: 10px; border: 1px solid transparent; }
+        .uyari-chip i { font-size: 10px; }
+        .uyari-chip.uyari { background: var(--event-terracotta-bg); color: var(--event-terracotta); border-color: rgba(200, 109, 81, .3); }
+        .uyari-chip.bilgi, .uyari-chip.iyi { background: var(--nav-sage-light); color: var(--nav-sage-dark); border-color: rgba(143, 166, 145, .35); }
     </style>
 </head>
 <body class="min-h-full flex flex-col select-none">
@@ -101,10 +100,6 @@
         </div>
 
         <div class="flex items-center space-x-2">
-            <button onclick="openAyarlar()" title="Ayarlar" id="btnAyarlar" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold p-1.5 rounded-xl border border-[var(--border-color)] transition-all flex items-center justify-center active:scale-95 shadow-xs">
-                <i class="fa-solid fa-gear text-[var(--text-secondary)] text-xs"></i>
-            </button>
-
             <button onclick="testFirebaseConnection()" title="Firebase Bağlantısını Kontrol Et" id="dbStatusBtn" class="bg-[var(--cal-soft-green)]/40 text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-semibold px-2.5 py-1 rounded-xl transition-all flex items-center space-x-1.5 active:scale-95 shadow-xs">
                 <span class="w-2 h-2 rounded-full bg-[var(--nav-sage-dark)] animate-pulse" id="dbStatusDot"></span>
                 <span id="dbStatusText" class="hidden sm:inline">Firebase Bağlı</span>
@@ -117,48 +112,113 @@
         </div>
     </header>
 
-    <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-24">
-    <form id="hastaForm" autocomplete="off" onsubmit="return false;">
+    <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-32">
 
         <!-- BİLGİ GİRİŞİ -->
         <section id="pageBilgiGirisi" class="bg-[var(--bg-card)] rounded-3xl p-4 sm:p-6 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
             <div class="space-y-3.5 max-w-xl mx-auto">
 
+                <!-- HASTA KİMLİĞİ -->
+                <div class="flex items-center space-x-2">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-id-card text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Hasta Kimliği</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+
                 <div class="grid grid-cols-3 gap-2">
                     <div class="col-span-2">
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Ad-Soyad</label>
                         <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <input type="text" id="inputAdSoyad" placeholder="Ad Soyad" autocomplete="new-password" data-lpignore="true" data-form-type="other" enterkeyhint="next" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <input type="text" id="inputAdSoyad" placeholder="Ad Soyad" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
                             <button type="button" onclick="clearInput('inputAdSoyad')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Yaş</label>
                         <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <input type="text" id="inputYas" placeholder="Yaş" inputmode="numeric" maxlength="3" oninput="sadeceSayi(this)" onblur="yasiSinirla(this)" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <input type="number" id="inputYas" placeholder="Yaş" min="0" max="120" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
                             <button type="button" onclick="clearInput('inputYas')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">İnfüzyonlar</label>
-                    <div id="infuzyonContainer" class="space-y-2"></div>
+                <!-- BİLİNÇ & SOLUNUM -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-brain text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Bilinç & Solunum</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Bilinç</label>
+                    <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                        <div class="grid grid-cols-2 gap-1.5" id="bilincChips"></div>
+                        <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                            <textarea id="inputBilincNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                            <button type="button" onclick="clearInput('inputBilincNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
+                                <option value="">Seçiniz</option>
+                                <option value="Oda havası">Oda havası</option>
+                                <option value="Nazal o2">Nazal o2</option>
+                                <option value="Maske o2">Maske o2</option>
+                                <option value="Entübe">Entübe</option>
+                                <option value="Trakeostomize">Trakeostomize</option>
+                            </select>
+                            <div class="relative flex items-start ilac-autocomplete-container">
+                                <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                                <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Sekresyon</label>
+                        <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                            <div class="grid grid-cols-2 gap-1.5" id="sekresyonChips"></div>
+                            <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                                <textarea id="inputSekresyonNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <button type="button" onclick="clearInput('inputSekresyonNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İNFÜZYONLAR -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-syringe text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İnfüzyonlar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="infuzyonContainer" class="space-y-2"></div>
+
+                <!-- BESLENME & İDRAR -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-utensils text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Beslenme & İdrar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Beslenme</label>
-                        <div class="hl border border-[var(--border-color)] rounded-2xl focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
                             <select id="selectBeslenmeTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
                                 <option value="">Seçiniz</option>
                                 <option value="Oral">Oral</option>
                                 <option value="Enteral">Enteral</option>
                                 <option value="Parenteral">Parenteral</option>
                             </select>
-                            <div class="relative flex items-start ilac-autocomplete-container">
-                                <textarea id="inputBeslenmeNot" oninput="onBeslenmeNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                <div class="beslenme-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                            <div class="flex items-center">
+                                <textarea id="inputBeslenmeNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
                                 <button type="button" onclick="clearInput('inputBeslenmeNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 self-start mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>
                         </div>
@@ -180,16 +240,25 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">İzolasyon</label>
-                    <div id="izolasyonContainer" class="space-y-2"></div>
+                <!-- İZOLASYON -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-virus text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İzolasyon</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="izolasyonContainer" class="space-y-2"></div>
+
+                <!-- KLİNİK BİLGİLER -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-notes-medical text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Klinik Bilgiler</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Bası Yarası-Yaralar</label>
-                    <div class="hl relative flex items-start border border-[var(--border-color)] rounded-2xl focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                        <textarea id="inputBasiYarasi" oninput="onBasiYarasiInput(this)" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                        <div class="basiyarasi-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                    <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                        <textarea id="inputBasiYarasi" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
                         <button type="button" onclick="clearInput('inputBasiYarasi')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-3"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
                 </div>
@@ -210,52 +279,13 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Bilinç</label>
-                        <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
-                            <div class="flex flex-col space-y-1.5" id="bilincChips"></div>
-                            <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
-                                <textarea id="inputBilincNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                <button type="button" onclick="clearInput('inputBilincNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div>
-                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
-                            <div class="hl border border-[var(--border-color)] rounded-2xl focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                                <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
-                                    <option value="">Seçiniz</option>
-                                    <option value="Oda havası">Oda havası</option>
-                                    <option value="Nazal o2">Nazal o2</option>
-                                    <option value="Maske o2">Maske o2</option>
-                                    <option value="Entübe">Entübe</option>
-                                    <option value="Trakeostomize">Trakeostomize</option>
-                                </select>
-                                <div class="relative flex items-start ilac-autocomplete-container">
-                                    <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                    <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
-                                    <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Sekresyon</label>
-                            <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
-                                <div class="flex flex-col space-y-1.5" id="sekresyonChips"></div>
-                                <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
-                                    <textarea id="inputSekresyonNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                    <button type="button" onclick="clearInput('inputSekresyonNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <!-- EK BİLGİLER -->
+                <div class="flex items-center space-x-2 pt-1">
+                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-layer-group text-[10px]"></i></span>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Ek Bilgiler</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
                 </div>
 
-                <!-- EK BAŞLIK SEÇİM ALANI (COMBOBOX) -->
                 <div>
                     <div class="flex items-center space-x-2">
                         <select id="selectEkBaslik" class="flex-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-xs sm:text-sm outline-none font-medium cursor-pointer focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)]">
@@ -274,14 +304,15 @@
                 </div>
 
                 <!-- EK BAŞLIKLAR KARTLARI (2'Lİ GRID LAYOUT) -->
-                <div id="ekBasliklarGrid" class="grid grid-cols-2 gap-2"></div>
+                <div id="ekBasliklarGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
 
                 <!-- HIZLI NOT ALANI -->
                 <div>
-                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1 flex items-center justify-between">
-                        <span>Hızlı Notlar</span>
-                        <i class="fa-solid fa-bolt text-[var(--nav-sage-dark)] text-xs"></i>
-                    </label>
+                    <div class="flex items-center space-x-2 mb-1">
+                        <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt text-[10px]"></i></span>
+                        <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Hızlı Notlar</span>
+                        <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                    </div>
                     <div class="flex items-start space-x-2">
                         <div class="hl flex-1 relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
                             <textarea id="inputHizliNot" rows="1" placeholder="Hızlı not yazın..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
@@ -294,10 +325,10 @@
                 </div>
 
                 <div class="flex items-center space-x-2 pt-2">
-                    <button type="button" onclick="kaydetBilgi()" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-sm shadow-md transition-all flex items-center justify-center space-x-2">
+                    <button id="btnKaydetBilgi" onclick="kaydetBilgi()" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-sm shadow-md transition-all flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-floppy-disk"></i><span>Bilgileri Kaydet</span>
                     </button>
-                    <button type="button" onclick="showDeleteConfirmModal()" title="Tüm bilgileri temizle" class="bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 active:scale-[0.98] font-semibold rounded-2xl p-3 text-sm shadow-sm transition-all flex items-center justify-center shrink-0">
+                    <button onclick="showDeleteConfirmModal()" title="Tüm bilgileri temizle" class="bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 active:scale-[0.98] font-semibold rounded-2xl p-3 text-sm shadow-sm transition-all flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-trash-can text-base"></i>
                     </button>
                 </div>
@@ -305,71 +336,143 @@
         </section>
 
         <!-- ÖZET -->
-        <section id="pageOzet" class="hidden bg-[var(--bg-card)] rounded-3xl p-4 sm:p-5 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
-            <div class="space-y-3 text-xs sm:text-sm">
-                <div class="grid grid-cols-3 gap-2 border-b border-[var(--border-color)] pb-2">
-                    <div class="col-span-2">
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Ad-Soyad:</span>
-                        <div id="ozetAdSoyadText" class="text-[var(--text-primary)] font-bold break-words">--</div>
-                    </div>
-                    <div class="col-span-1 border-l border-[var(--border-color)] pl-2">
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Yaş:</span>
-                        <div id="ozetYasText" class="text-[var(--text-primary)] font-bold break-words">--</div>
-                    </div>
-                </div>
-                <div class="border-b border-[var(--border-color)] pb-2">
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Yatış Tanısı:</span>
-                    <div id="ozetYatisTanisiText" class="text-[var(--text-primary)] font-semibold break-words leading-normal">--</div>
-                </div>
-                <div class="border-b border-[var(--border-color)] pb-2">
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Hikayesi (kronik hastalık ameliyat vb):</span>
-                    <div id="ozetHikayesiText" class="text-[var(--text-primary)] font-medium leading-normal mt-0.5 break-words">--</div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 border-b border-[var(--border-color)] pb-2">
-                    <div>
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Bilinç:</span>
-                        <div id="ozetBilincText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
-                    </div>
-                    <div class="border-l border-[var(--border-color)] pl-1.5">
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Solunum:</span>
-                        <div id="ozetSolunumText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
-                    </div>
-                    <div class="border-l border-[var(--border-color)] pl-1.5">
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Sekresyon:</span>
-                        <div id="ozetSekresyonText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
-                    </div>
-                </div>
-                <div class="border-b border-[var(--border-color)] pb-2">
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İnfüzyonlar:</span>
-                    <div id="ozetInfuzyonlarList" class="space-y-0.5"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-2 border-b border-[var(--border-color)] pb-2">
-                    <div>
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Beslenme:</span>
-                        <div id="ozetBeslenmeText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
-                    </div>
-                    <div class="border-l border-[var(--border-color)] pl-2">
-                        <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">İdrar:</span>
-                        <div id="ozetIdrarText" class="text-[var(--text-primary)] font-semibold break-words">--</div>
-                    </div>
-                </div>
-                <div class="border-b border-[var(--border-color)] pb-2">
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">Bası Yarası-Yaralar:</span>
-                    <div id="ozetBasiYarasiText" class="text-[var(--text-primary)] font-medium break-words leading-normal mt-0.5">--</div>
-                </div>
-                <div class="border-b border-[var(--border-color)] pb-2">
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İzolasyon:</span>
-                    <div id="ozetIzolasyonList" class="space-y-0.5"></div>
-                </div>
+        <section id="pageOzet" class="hidden space-y-2.5 transition-all duration-200">
 
-                <!-- DİNAMİK EK BAŞLIKLAR ÖZET ALANI -->
-                <div id="ozetEkBasliklarContainer" class="hidden border-b border-[var(--border-color)] pb-2">
-                    <div id="ozetEkBasliklarList" class="grid grid-cols-2 gap-2"></div>
+            <!-- HASTA KARTI -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-4 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <span class="ozet-etiket">Hasta</span>
+                        <div id="ozetAdSoyadText" class="text-[19px] leading-tight font-extrabold text-[var(--text-primary)] break-words">--</div>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                <i class="fa-solid fa-cake-candles text-[10px]"></i><span>Yaş:</span> <span id="ozetYasText" class="text-[var(--text-primary)]">--</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                <i class="fa-solid fa-door-open text-[10px]"></i><span>Oda</span> <span id="ozetOdaNoText" class="text-[var(--text-primary)]">1</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                <i class="fa-regular fa-clock text-[10px]"></i><span id="ozetGuncellemeText">Son kayıt: —</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/20 text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bed-pulse text-lg"></i>
+                    </div>
                 </div>
+            </div>
 
+            <!-- ÖNE ÇIKANLAR -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="ozet-etiket !mb-0">Öne Çıkanlar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                    <i class="fa-solid fa-wand-magic-sparkles text-[var(--nav-sage)] text-[10px]"></i>
+                </div>
+                <div id="ozetUyarilar" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- BİLİNÇ & SOLUNUM -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-lungs text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Bilinç & Solunum</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="min-w-0">
+                        <span class="ozet-etiket">Bilinç</span>
+                        <div id="ozetBilincText" class="ozet-deger">--</div>
+                    </div>
+                    <div class="min-w-0 border-l border-[var(--border-color)] pl-2">
+                        <span class="ozet-etiket">Solunum</span>
+                        <div id="ozetSolunumText" class="ozet-deger">--</div>
+                    </div>
+                    <div class="min-w-0 border-l border-[var(--border-color)] pl-2">
+                        <span class="ozet-etiket">Sekresyon</span>
+                        <div id="ozetSekresyonText" class="ozet-deger">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İNFÜZYONLAR -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-syringe text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İnfüzyonlar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="ozetInfuzyonlarList" class="space-y-1.5"></div>
+            </div>
+
+            <!-- BESLENME & İDRAR -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-utensils text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Beslenme & İdrar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="min-w-0">
+                        <span class="ozet-etiket">Beslenme</span>
+                        <div id="ozetBeslenmeText" class="ozet-deger">--</div>
+                    </div>
+                    <div class="min-w-0 border-l border-[var(--border-color)] pl-2">
+                        <span class="ozet-etiket">İdrar</span>
+                        <div id="ozetIdrarText" class="ozet-deger">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İZOLASYON -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-shield-virus text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İzolasyon</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="ozetIzolasyonList" class="space-y-1.5"></div>
+            </div>
+
+            <!-- KLİNİK BİLGİLER -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] space-y-2.5">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-notes-medical text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Klinik Bilgiler</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
                 <div>
-                    <div id="ozetHizliNotList" class="space-y-1"></div>
+                    <span class="ozet-etiket">Yatış Tanısı</span>
+                    <div id="ozetYatisTanisiText" class="ozet-deger">--</div>
                 </div>
+                <div class="border-t border-[var(--border-color)] pt-2">
+                    <span class="ozet-etiket">Hikayesi</span>
+                    <div id="ozetHikayesiText" class="ozet-deger !font-medium">--</div>
+                </div>
+                <div class="border-t border-[var(--border-color)] pt-2">
+                    <span class="ozet-etiket">Bası Yarası - Yaralar</span>
+                    <div id="ozetBasiYarasiText" class="ozet-deger !font-medium">--</div>
+                </div>
+            </div>
+
+            <!-- EK BİLGİLER -->
+            <div id="ozetEkBasliklarContainer" class="hidden bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-layer-group text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Ek Bilgiler</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="ozetEkBasliklarList" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- HIZLI NOTLAR -->
+            <div class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center space-x-2 mb-2">
+                    <i class="fa-solid fa-bolt text-[var(--nav-sage)] text-xs"></i>
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Hızlı Notlar</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                </div>
+                <div id="ozetHizliNotList" class="space-y-1.5"></div>
             </div>
         </section>
 
@@ -396,7 +499,6 @@
                 </div>
             </div>
         </section>
-    </form>
     </main>
 
     <!-- ODA MODALI -->
@@ -425,189 +527,47 @@
         </div>
     </div>
 
-    <!-- AYARLAR MODALI -->
-    <div id="ayarlarModal" onclick="if(event.target === this) closeAyarlar()" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-all duration-200">
-        <div id="ayarlarPanel" class="bg-[var(--bg-card)] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3 transform translate-y-full sm:translate-y-0 scale-95 transition-all duration-300 border border-[var(--border-color)]">
-            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-                <h3 class="font-bold text-[var(--text-primary)] text-lg flex items-center"><i class="fa-solid fa-gear text-[var(--nav-sage)] mr-2"></i>Ayarlar</h3>
-                <button onclick="closeAyarlar()" class="w-8 h-8 rounded-full bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center text-sm"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <details open>
-                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İnfüzyon</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
-                </summary>
-                <textarea id="inputAyarInfuzyonList" rows="10" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
-            </details>
-
-            <details open>
-                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Beslenme</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
-                </summary>
-                <textarea id="inputAyarBeslenmeNot" rows="5" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
-            </details>
-
-            <details open>
-                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Bası Yarası</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
-                </summary>
-                <textarea id="inputAyarBasiYarasi" rows="4" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
-            </details>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-                <button onclick="closeAyarlar()" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-semibold rounded-2xl py-2.5 text-xs transition-all border border-[var(--border-color)]">Vazgeç</button>
-                <button onclick="saveAyarlar()" class="bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold rounded-2xl py-2.5 text-xs shadow-md transition-all flex items-center justify-center space-x-1.5 active:scale-95">
-                    <i class="fa-solid fa-floppy-disk text-xs"></i><span>Kaydet</span>
-                </button>
-            </div>
+    <!-- KAYDET ÇUBUĞU (değişiklik varken görünür) -->
+    <div id="kaydetCubugu" class="fixed left-0 right-0 bottom-[84px] z-40 px-3 invisible opacity-0 translate-y-3 transition-all duration-200">
+        <div class="max-w-[600px] mx-auto bg-[var(--text-primary)] text-[var(--bg-card)] rounded-2xl shadow-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold flex items-center space-x-1.5 min-w-0">
+                <i class="fa-solid fa-circle-exclamation text-[var(--alert-pale-yellow)] text-xs shrink-0"></i>
+                <span class="truncate">Kaydedilmemiş değişiklik</span>
+            </span>
+            <button type="button" onclick="kaydetBilgi()" class="bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] text-xs font-bold rounded-xl px-3 py-1.5 flex items-center space-x-1.5 active:scale-95 transition-all shrink-0">
+                <i class="fa-solid fa-floppy-disk text-[11px]"></i><span>Kaydet</span>
+            </button>
         </div>
     </div>
 
     <!-- ALT GEZİNTİ BARI -->
-    <footer id="altGezinti" class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/95 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-1 sm:px-4">
+    <footer class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-2 sm:px-4">
         <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 sm:gap-2">
-            <button onclick="toggleOdaModal(true)" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="nav-icon fa-solid fa-hospital text-base mb-0.5"></i><span class="nav-label text-[10px] font-bold">Oda Seçimi</span>
+            <button onclick="toggleOdaModal(true)" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-hospital text-lg mb-1"></i><span class="text-[11px] font-bold">Oda Seçimi</span>
             </button>
-            <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
-                <i class="nav-icon fa-solid fa-user-pen text-base mb-0.5"></i><span class="nav-label text-[10px] font-bold">Bilgi Girişi</span>
+            <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
+                <i class="fa-solid fa-user-pen text-lg mb-1"></i><span class="text-[11px] font-bold">Bilgi Girişi</span>
             </button>
-            <button id="btnNavOzet" onclick="switchPage('pageOzet')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="nav-icon fa-solid fa-file-invoice text-base mb-0.5"></i><span class="nav-label text-[10px] font-bold">Özet</span>
+            <button id="btnNavOzet" onclick="switchPage('pageOzet')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-file-invoice text-lg mb-1"></i><span class="text-[11px] font-bold">Özet</span>
             </button>
-            <button id="btnNavNotlar" onclick="switchPage('pageNotlar')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="nav-icon fa-solid fa-note-sticky text-base mb-0.5"></i><span class="nav-label text-[10px] font-bold">Notlar</span>
+            <button id="btnNavNotlar" onclick="switchPage('pageNotlar')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-note-sticky text-lg mb-1"></i><span class="text-[11px] font-bold">Notlar</span>
             </button>
         </div>
     </footer>
 
     <script>
         const odaListesi = ['1', '2', '3', '4', '5', '6A', '6B', '7', '8', '9', '10', 'İ1', 'İ2'];
-        const AYARLAR_KEY = 'klinikAyarlari_v1';
-        const AYARLAR_FB = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/ayarlar.json';
-        const DEFAULT_INFUZYON_LIST = `izotonik
-izolen
-%5 dextroze
-%10 dextroze
-%20 dextroze
-%5dextroze %0.2 Nacl
-%5dextroze %0.9 Nacl
-%5dextroze %0.45 Nacl
-laktatlı ringer
-%3 hipertonik
-tpn/kabiven/oliclinomel/perievilo/
-Lasix/furosemid
-Humulin-R/kristalize insülin
-morfin
-talinat/fentanil
-precedex/desktomid/precedex/semotidin
-dormicum/sedever/zolamid
-propofol
-dobutamin
-dopamin/dopadren
-steradin 8mg
-steradin 16mg
-steradin 32mg`;
-
-        const parseSatirlar = txt => String(txt || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        const ONERI_MIN_HARF = 3;
-        let ilacListesi = parseSatirlar(DEFAULT_INFUZYON_LIST);
-        let beslenmeNotOnerileri = [];
-        let basiYarasiOnerileri = [];
-
-        function loadAyarlar() {
-            try {
-                const raw = localStorage.getItem(AYARLAR_KEY);
-                if (!raw) return;
-                const a = JSON.parse(raw);
-                if (typeof a.infuzyonList === 'string' && parseSatirlar(a.infuzyonList).length) {
-                    ilacListesi = parseSatirlar(a.infuzyonList);
-                }
-                if (typeof a.beslenmeNot === 'string') {
-                    beslenmeNotOnerileri = parseSatirlar(a.beslenmeNot);
-                }
-                if (typeof a.basiYarasi === 'string') {
-                    basiYarasiOnerileri = parseSatirlar(a.basiYarasi);
-                }
-            } catch (e) {}
-        }
-
-        function openAyarlar() {
-            $('inputAyarInfuzyonList').value = ilacListesi.join('\n');
-            $('inputAyarBeslenmeNot').value = beslenmeNotOnerileri.join('\n');
-            $('inputAyarBasiYarasi').value = basiYarasiOnerileri.join('\n');
-            $('ayarlarModal').classList.remove('opacity-0', 'pointer-events-none');
-            $('ayarlarPanel').classList.remove('scale-95', 'translate-y-full');
-        }
-
-        function closeAyarlar() {
-            $('ayarlarModal').classList.add('opacity-0', 'pointer-events-none');
-            $('ayarlarPanel').classList.add('scale-95', 'translate-y-full');
-        }
-
-        async function fetchAyarlariFirebase() {
-            try {
-                const res = await fetch(AYARLAR_FB, { cache: 'no-store' });
-                if (!res.ok) return;
-                const a = await res.json();
-                if (!a || typeof a !== 'object') return;
-                const modal = $('ayarlarModal');
-                if (modal && !modal.classList.contains('opacity-0')) return; // açık editörü ezme
-
-                if (typeof a.infuzyonList === 'string' && parseSatirlar(a.infuzyonList).length) {
-                    ilacListesi = parseSatirlar(a.infuzyonList);
-                }
-                if (typeof a.beslenmeNot === 'string') {
-                    beslenmeNotOnerileri = parseSatirlar(a.beslenmeNot);
-                }
-                if (typeof a.basiYarasi === 'string') {
-                    basiYarasiOnerileri = parseSatirlar(a.basiYarasi);
-                }
-                try { localStorage.setItem(AYARLAR_KEY, JSON.stringify(a)); } catch (e) {}
-            } catch (e) {
-                // Firebase'e ulaşılamazsa lokal kayıtla devam et
-            }
-        }
-
-        async function saveAyarlar() {
-            const inf = parseSatirlar($('inputAyarInfuzyonList').value);
-            const bes = parseSatirlar($('inputAyarBeslenmeNot').value);
-            const by = parseSatirlar($('inputAyarBasiYarasi').value);
-            ilacListesi = inf.length ? inf : parseSatirlar(DEFAULT_INFUZYON_LIST);
-            beslenmeNotOnerileri = bes;
-            basiYarasiOnerileri = by;
-            const ayarlar = {
-                infuzyonList: ilacListesi.join('\n'),
-                beslenmeNot: beslenmeNotOnerileri.join('\n'),
-                basiYarasi: basiYarasiOnerileri.join('\n')
-            };
-            try { localStorage.setItem(AYARLAR_KEY, JSON.stringify(ayarlar)); } catch (e) {}
-            closeAyarlar();
-
-            try {
-                const res = await fetch(AYARLAR_FB, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(ayarlar)
-                });
-                if (res.ok) {
-                    updateDbStatus(true);
-                    showToast('Ayarlar kaydedildi.');
-                } else {
-                    updateDbStatus(false);
-                    showToast('Ayarlar yerel olarak kaydedildi, Firebase yazılamadı.', true);
-                }
-            } catch (e) {
-                updateDbStatus(false);
-                showToast('Ayarlar yerel olarak kaydedildi, Firebase yazılamadı.', true);
-            }
-        }
+        const ILAC_LISTESI = [
+            'Noradrenalin', 'Adrenalin', 'Dopamin', 'Dobutamin', 'Propofol',
+            'Fentanil', 'Midazolam', 'Klonidin', 'Remifentanil', 'Rokuronyum',
+            'Atracurium', 'Cisatracurium', 'Vekuronyum', 'Morfin', 'Nitrogliserin',
+            'Perlinganit', 'Nipruss', 'Esmolol', 'Amiodaron', 'Diltiazem',
+            'Furosemid', 'Heparin', 'Clexane', 'Insulin', 'Kalsiyum',
+            'Magnezyum', 'Potasyum', 'Bikarbonat', 'Sodyum Klorür %3', 'Somatostatin'
+        ];
         const SOLUNUM_ONERILERI = ['Spontan', 'SIMV', 'BiPAP', 'CPAP', 'Pressure Control', 'Volume Control', 'T-Tüp', 'Yüksek Akış O2 (HFNC)'];
         
         const FIREBASE_BASE = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/rooms';
@@ -623,7 +583,7 @@ steradin 32mg`;
 
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        let activeOdaNo = '1', roomsData = {}, toastTimeout = null;
+        let activeOdaNo = '1', roomsData = {}, toastTimeout = null, formDirty = false;
 
         function emptyRoom() {
             const r = { infuzyonlar: [{ ilac: '', hiz: '' }], izolasyonlar: [{ tip: '', detay: '' }], hizliNotlar: [], ekBasliklar: [] };
@@ -695,6 +655,7 @@ steradin 32mg`;
         }
 
         async function saveToFirebase(oda = activeOdaNo) {
+            if (roomsData[oda]) roomsData[oda].guncelleme = Date.now();
             try {
                 const res = await fetch(`${FIREBASE_BASE}/${encodeURIComponent(oda)}.json`, {
                     method: 'PUT',
@@ -762,49 +723,8 @@ steradin 32mg`;
             $('wakeLockText').innerText = w.t;
         }
 
-        // Mobil tarayıcının "Kişiyi doldur / Doldur" önerilerini azaltmak için
-        function autofillKapat(el) {
-            if (!el) return;
-            // Chrome isim alanlarında "off"u yok sayar; "new-password" kişi önerisini keser
-            el.setAttribute('autocomplete', el.id === 'inputAdSoyad' ? 'new-password' : 'off');
-            el.setAttribute('autocapitalize', 'off');
-            el.setAttribute('autocorrect', 'off');
-            el.setAttribute('spellcheck', 'false');
-            // Şifre yöneticileri / klavye önerileri için ek sinyaller
-            el.setAttribute('data-lpignore', 'true');
-            el.setAttribute('data-form-type', 'other');
-            el.setAttribute('enterkeyhint', el.tagName === 'TEXTAREA' ? 'done' : 'next');
-        }
-
-        // Yaş ve infüzyon hızı alanları: sadece rakam (hızda tek ondalık ayırıcı)
-        function sayiTemizle(deger, ondalik) {
-            let v = String(deger == null ? '' : deger).replace(ondalik ? /[^\d.,]/g : /\D/g, '');
-            if (ondalik) {
-                const p = v.search(/[.,]/);
-                if (p !== -1) v = v.slice(0, p + 1) + v.slice(p + 1).replace(/[.,]/g, '');
-            }
-            return v;
-        }
-
-        function sadeceSayi(el, ondalik) {
-            if (!el) return;
-            const imlec = el.selectionStart == null ? el.value.length : el.selectionStart;
-            const once = sayiTemizle(el.value.slice(0, imlec), ondalik).length;
-            let v = sayiTemizle(el.value, ondalik);
-            if (el.id === 'inputYas' && v.length > 3) v = v.slice(0, 3);
-            el.value = v;
-            try { el.setSelectionRange(once, once); } catch (e) {}
-        }
-
-        function yasiSinirla(el) {
-            sadeceSayi(el, false);
-            if (!el.value) return;
-            const n = parseInt(el.value, 10);
-            if (!Number.isNaN(n)) el.value = String(Math.max(0, Math.min(120, n)));
-        }
-
         function autoResizeTextarea(el) {
-            if (!el || el.tagName !== 'TEXTAREA' || !el.classList.contains('auto-wrap-textarea')) return;
+            if (!el || el.tagName !== 'TEXTAREA') return;
             el.style.height = 'auto';
             el.style.height = (el.scrollHeight + 4) + 'px';
         }
@@ -833,6 +753,23 @@ steradin 32mg`;
                 toast.classList.remove('translate-y-0', 'opacity-100');
                 toast.classList.add('-translate-y-16', 'opacity-0');
             }, 2500);
+        }
+
+        function updateKaydetCubugu() {
+            const bar = $('kaydetCubugu');
+            if (!bar) return;
+            const footer = document.querySelector('footer');
+            if (footer) bar.style.bottom = (footer.offsetHeight + 6) + 'px';
+            const sayfaAcik = !$('pageBilgiGirisi').classList.contains('hidden') || !$('pageOzet').classList.contains('hidden');
+            const gorunur = formDirty && sayfaAcik;
+            bar.classList.toggle('invisible', !gorunur);
+            bar.classList.toggle('opacity-0', !gorunur);
+            bar.classList.toggle('translate-y-3', !gorunur);
+        }
+
+        function setDirty(v) {
+            formDirty = !!v;
+            updateKaydetCubugu();
         }
 
         // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
@@ -866,76 +803,22 @@ steradin 32mg`;
             refreshWrapper(el);
         }
 
-        // Çok satırlı alanlarda sadece imlecin bulunduğu son satıra göre öneri üret
-        const sonSatir = input => {
-            const value = input.value || '';
-            return value.slice(value.lastIndexOf('\n') + 1);
-        };
-
         function showSuggestions(input, selector, list, pick) {
-            const v = sonSatir(input).trim().toLocaleLowerCase('tr-TR');
+            const v = input.value.trim().toLowerCase();
             const box = input.parentElement.querySelector(selector);
-            const matches = v.length < ONERI_MIN_HARF ? [] : list
-                .map(item => typeof item === 'string' ? { label: item, value: item } : item)
-                .filter(m => String(m.label || m.value || '').toLocaleLowerCase('tr-TR').includes(v));
+            const matches = v.length < 2 ? [] : list.filter(x => x.toLowerCase().includes(v));
             box.innerHTML = '';
             box.classList.toggle('hidden', !matches.length);
-            matches.forEach(m => {
+            matches.forEach(x => {
                 const d = document.createElement('div');
-                d.className = 'px-3 py-2 text-xs sm:text-sm hover:bg-[var(--cal-beige)] text-[var(--text-primary)] cursor-pointer font-medium border-b border-[var(--border-color)] last:border-b-0 flex items-center justify-between gap-3';
-                const gorunen = m.label || m.value;
-                const hedef = m.value || m.label;
-                d.innerHTML = `<span>${esc(gorunen)}</span>${hedef !== gorunen ? `<span class="text-[10px] font-normal text-[var(--text-secondary)] shrink-0">→ ${esc(hedef)}</span>` : ''}`;
-                if (m.group) d.title = m.group;
-                d.onclick = () => {
-                    const guncel = input.value || '';
-                    const kes = guncel.lastIndexOf('\n') + 1;
-                    input.value = guncel.slice(0, kes) + hedef;
-                    box.classList.add('hidden');
-                    input.focus();
-                    input.setSelectionRange(input.value.length, input.value.length);
-                    if (pick) pick(input);
-                };
+                d.className = 'px-3 py-2 text-xs sm:text-sm hover:bg-[var(--cal-beige)] text-[var(--text-primary)] cursor-pointer font-medium border-b border-[var(--border-color)] last:border-b-0';
+                d.innerText = x;
+                d.onclick = () => { input.value = x; box.classList.add('hidden'); pick(input); };
                 box.appendChild(d);
             });
         }
 
-        // "/" ile ayrılmış satırlarda hangi alternatife tıklanırsa tıklansın en soldaki ad yazılır
-        // örn. "asd/sdf/wer" -> "wer" veya "sdf" seçilirse "asd" yazılır
-        function grupEslesmeleri(liste, query) {
-            const q = query.trim().toLocaleLowerCase('tr-TR');
-            if (q.length < ONERI_MIN_HARF) return [];
-            const out = [];
-            liste.forEach(entry => {
-                const parcalar = entry.split('/').map(s => s.trim()).filter(Boolean);
-                if (!parcalar.length) return;
-                const ilk = parcalar[0];
-                parcalar.forEach(tok => {
-                    if (tok.toLocaleLowerCase('tr-TR').includes(q) &&
-                        !out.some(m => m.label === tok && m.value === ilk)) {
-                        out.push({ label: tok, value: ilk, group: parcalar.length > 1 ? entry : '' });
-                    }
-                });
-            });
-            return out;
-        }
-
-        const ilacEslesmeleri = query => grupEslesmeleri(ilacListesi, query);
-        const beslenmeNotEslesmeleri = query => grupEslesmeleri(beslenmeNotOnerileri, query);
-        const basiYarasiEslesmeleri = query => grupEslesmeleri(basiYarasiOnerileri, query);
-
-        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ilacEslesmeleri(sonSatir(input)), el => {
-            refreshWrapper(el);
-            // İlaç seçilince imleci sağındaki "Hız / Doz" alanına taşı (mobil klavye açık kalsın)
-            const satir = el.parentElement && el.parentElement.parentElement;
-            const hiz = satir && satir.querySelectorAll('input')[1];
-            if (hiz) {
-                hiz.focus();
-                hiz.setSelectionRange(hiz.value.length, hiz.value.length);
-            }
-        });
-        const onBeslenmeNoteInput = input => showSuggestions(input, '.beslenme-suggestions', beslenmeNotEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
-        const onBasiYarasiInput = input => showSuggestions(input, '.basiyarasi-suggestions', basiYarasiEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ILAC_LISTESI, () => {});
         const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
 
         function renderOdaGrid() {
@@ -960,7 +843,11 @@ steradin 32mg`;
             $('odaModal').querySelector('div').classList.toggle('translate-y-full', !show);
         }
 
-        function selectOda(roomNo) {
+        async function selectOda(roomNo) {
+            if (roomNo !== activeOdaNo && formDirty) {
+                const onay = await onayIste('Kaydedilmemiş değişiklikler var. Oda değiştirilsin mi?', 'Değişiklikler kaybolacak');
+                if (!onay) return;
+            }
             activeOdaNo = roomNo;
             renderOdaGrid();
             toggleOdaModal(false);
@@ -968,7 +855,7 @@ steradin 32mg`;
             generateOtomatikTeslimNotu();
         }
 
-        const NAV_BASE = 'nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all active:scale-95 ';
+        const NAV_BASE = 'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all active:scale-95 ';
         const PAGES = {
             pageBilgiGirisi: { nav: 'btnNavBilgi', name: 'Bilgi Girişi', icon: 'fa-user-pen text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
             pageOzet: { nav: 'btnNavOzet', name: 'Özet', icon: 'fa-file-invoice text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
@@ -976,18 +863,21 @@ steradin 32mg`;
         };
 
         function switchPage(pageId) {
+            const bilgidenGeliyor = !$('pageBilgiGirisi').classList.contains('hidden');
             Object.entries(PAGES).forEach(([id, p]) => {
                 $(id).classList.toggle('hidden', id !== pageId);
                 $(p.nav).className = NAV_BASE + (id === pageId ? p.on : p.off);
             });
             $('topHeaderPageName').innerText = PAGES[pageId].name;
             $('topHeaderIcon').className = `fa-solid ${PAGES[pageId].icon} text-xs`;
+            if (bilgidenGeliyor && pageId !== 'pageBilgiGirisi') collectBilgiForm(roomsData[activeOdaNo]);
             if (pageId === 'pageOzet') renderOzet();
             else if (pageId === 'pageNotlar') {
                 generateOtomatikTeslimNotu();
                 setTimeout(autoResizeAllTextareas, 50);
             }
             else setTimeout(autoResizeAllTextareas, 50);
+            updateKaydetCubugu();
         }
 
         const CHIP = 'text-left px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all ';
@@ -996,8 +886,9 @@ steradin 32mg`;
 
         function setChip(btn, state) {
             const vals = btn.dataset.values.split('|');
+            const genis = btn.dataset.genis;
             btn.dataset.state = state;
-            btn.className = state ? CHIP_ON : CHIP_OFF;
+            btn.className = (state ? CHIP_ON : CHIP_OFF).replace('text-left', genis ? 'text-center' : 'text-left') + (genis ? ' col-span-2' : '');
             btn.innerHTML = `<i class="${state ? 'fa-solid fa-circle-check text-[var(--bg-card)]' : 'fa-regular fa-circle text-[var(--text-secondary)]/50'} mr-2"></i>${vals[Math.max(state - 1, 0)]}`;
         }
 
@@ -1010,6 +901,7 @@ steradin 32mg`;
                     b.type = 'button';
                     b.dataset.group = group;
                     b.dataset.values = vals.join('|');
+                    if (group === 'bilinc' && vals[0] === 'Bilinç açık') b.dataset.genis = '1';
                     b.onclick = () => { setChip(b, (+b.dataset.state + 1) % (vals.length + 1)); refreshWrapper(b); };
                     setChip(b, 0);
                     box.appendChild(b);
@@ -1062,10 +954,9 @@ steradin 32mg`;
                         <input type="text" placeholder="İlaç Adı" value="${esc(it.ilac)}" class="${INPUT}" oninput="onIlacInput(this)">
                         <div class="ilac-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                     </div>
-                    <div class="w-28"><input type="text" inputmode="decimal" placeholder="Hız / Doz" value="${esc(sayiTemizle(it.hiz, true))}" oninput="sadeceSayi(this, true)" class="${INPUT}"></div>
+                    <div class="w-28"><input type="text" placeholder="Hız / Doz" value="${esc(it.hiz)}" class="${INPUT}"></div>
                     ${rowBtn(i === 0, i, 'addInfuzyonRow', 'removeInfuzyonRow')}
                 </div>`).join('');
-            $('infuzyonContainer').querySelectorAll('input').forEach(autofillKapat);
         }
 
         function collectInfuzyonValues() {
@@ -1100,7 +991,6 @@ steradin 32mg`;
                     <div class="flex-1"><input type="text" placeholder="Açıklama" value="${esc(it.detay)}" class="${INPUT}"></div>
                     ${rowBtn(i === 0, i, 'addIzolasyonRow', 'removeIzolasyonRow')}
                 </div>`).join('');
-            $('izolasyonContainer').querySelectorAll('input').forEach(autofillKapat);
         }
 
         function collectIzolasyonValues() {
@@ -1214,7 +1104,6 @@ steradin 32mg`;
                 }
                 grid.appendChild(card);
             });
-            grid.querySelectorAll('textarea, input').forEach(autofillKapat);
             updateEkBaslikOptions();
             setTimeout(autoResizeAllTextareas, 20);
         }
@@ -1295,16 +1184,19 @@ steradin 32mg`;
             container.classList.remove('hidden');
             listEl.innerHTML = '';
             list.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'text-xs sm:text-sm col-span-1 border-r border-[var(--border-color)] pr-1 last:border-r-0';
-                
                 let displayVal = item.deger && item.deger.trim() ? item.deger.trim() : 'Mevcut';
                 if (item.baslik === 'Kısıtlama') displayVal = 'Hasta kısıtlı takip ediliyor.';
                 else if (item.baslik === 'Defekasyon') displayVal = 'Defekasyon var.';
 
+                const dikkat = item.baslik === 'Alerji' || item.baslik === 'Kısıtlama'
+                    || (item.baslik === 'Ateş' && !String(displayVal).toLowerCase().includes('düşük'))
+                    || (item.baslik === 'Kan Şekeri' && !String(displayVal).toLowerCase().includes('düşük'));
+
+                const div = document.createElement('div');
+                div.className = 'col-span-1 rounded-xl bg-[var(--cal-beige)]/60 border border-[var(--border-color)] px-2.5 py-1.5';
                 div.innerHTML = `
-                    <span class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">${esc(item.baslik)}:</span>
-                    <span class="text-[var(--text-primary)] font-semibold break-words">${esc(displayVal)}</span>
+                    <span class="ozet-etiket">${esc(item.baslik)}</span>
+                    <span class="block text-[13px] font-bold break-words ${dikkat ? 'text-[var(--event-terracotta)]' : 'text-[var(--text-primary)]'}">${esc(displayVal)}</span>
                 `;
                 listEl.appendChild(div);
             });
@@ -1367,7 +1259,7 @@ steradin 32mg`;
             const list = roomsData[activeOdaNo]?.hizliNotlar || [];
             
             if (!list.length) {
-                box.innerHTML = '<div class="text-[var(--text-primary)] font-semibold break-words">--</div>';
+                box.innerHTML = '<div class="ozet-deger bos">Hızlı not yok</div>';
                 return;
             }
 
@@ -1377,13 +1269,14 @@ steradin 32mg`;
                 const dateLabel = formatNotDate(timestamp);
 
                 const div = document.createElement('div');
-                div.className = 'flex items-center justify-between bg-[var(--alert-pale-yellow)]/40 border border-[var(--alert-border)]/60 rounded-2xl py-1.5 px-3 text-[var(--text-primary)] text-xs leading-tight shadow-xs';
+                div.className = 'flex items-start gap-2 bg-[var(--alert-pale-yellow)]/40 border border-[var(--alert-border)]/60 rounded-xl py-2 px-2.5 shadow-xs';
                 div.innerHTML = `
-                    <div class="flex-1 pr-2 break-words">
-                        ${dateLabel ? `<span class="inline-block bg-[var(--alert-pale-yellow)] text-[var(--text-primary)] text-[10px] font-semibold px-1.5 py-0.5 rounded-lg mr-1.5 border border-[var(--alert-border)]">${esc(dateLabel)}</span>` : ''}
-                        <span class="font-medium text-[var(--text-primary)] text-xs">${esc(textVal)}</span>
+                    <i class="fa-solid fa-bolt text-[var(--alert-border)] text-[11px] mt-0.5 shrink-0"></i>
+                    <div class="flex-1 min-w-0">
+                        ${dateLabel ? `<span class="inline-block bg-[var(--bg-card)] text-[var(--text-secondary)] text-[10px] font-bold px-1.5 py-0.5 rounded-md mr-1 border border-[var(--border-color)]">${esc(dateLabel)}</span>` : ''}
+                        <span class="font-semibold text-[var(--text-primary)] text-[13px] leading-snug break-words">${esc(textVal)}</span>
                     </div>
-                    <button type="button" onclick="removeHizliNot(${idx})" class="w-5 h-5 rounded-xl bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] flex items-center justify-center shrink-0 transition-all ml-1" title="Notu Sil">
+                    <button type="button" onclick="removeHizliNot(${idx})" class="w-6 h-6 rounded-lg bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] flex items-center justify-center shrink-0 transition-all" title="Notu Sil">
                         <i class="fa-solid fa-xmark text-[10px]"></i>
                     </button>
                 `;
@@ -1391,27 +1284,127 @@ steradin 32mg`;
             });
         }
 
-        function fillList(id, items, itemClass, emptyHtml) {
-            const box = $(id);
-            box.innerHTML = '';
-            if (!items.length) { box.innerHTML = emptyHtml; return; }
-            items.forEach(txt => {
-                const d = document.createElement('div');
-                d.className = itemClass;
-                d.innerText = txt;
-                box.appendChild(d);
+        function ozetYaz(id, val) {
+            const el = $(id);
+            if (!el) return null;
+            const v = String(val ?? '').trim();
+            el.innerText = v || '--';
+            el.classList.toggle('bos', !v);
+            return el;
+        }
+
+        function ozetUyari(metin, tip = 'uyari') {
+            const ikon = tip === 'iyi' ? 'fa-circle-check' : tip === 'bilgi' ? 'fa-circle-info' : 'fa-triangle-exclamation';
+            return `<span class="uyari-chip ${tip}"><i class="fa-solid ${ikon}"></i>${esc(metin)}</span>`;
+        }
+
+        function renderOzetUyarilar(d) {
+            const box = $('ozetUyarilar');
+            const u = [];
+            const ekle = (m, t = 'uyari') => u.push({ m, t });
+
+            const bilinc = String(d.bilinc || '').split(',').map(s => s.trim()).filter(Boolean);
+            const bilincDikkat = bilinc.filter(x => ['Konfüze', 'Letarjik', 'Sedatize', 'Dezoryante', 'Nonkoopere'].includes(x));
+            if (bilincDikkat.length) ekle('Bilinç: ' + bilincDikkat.join(', '));
+
+            const solunum = String(d.solunum || '').toLowerCase();
+            const solunumAd = [['entübe', 'Entübe'], ['trakeostomize', 'Trakeostomize'], ['nazal', 'Nazal O2'], ['maske', 'Maske O2']].find(([k]) => solunum.startsWith(k));
+            if (solunumAd) ekle('Solunum: ' + solunumAd[1], 'bilgi');
+
+            const sekresyon = String(d.sekresyon || '').toLowerCase();
+            if (sekresyon.includes('pürülan')) ekle('Sekresyon: Pürülan');
+            if (sekresyon.includes('kanlı')) ekle('Sekresyon: Kanlı');
+
+            const idrar = String(d.idrar || '').toLowerCase();
+            if (idrar.startsWith('az')) ekle('İdrar çıkışı: Az');
+            if (idrar.startsWith('kötü')) ekle('İdrar çıkışı: Kötü');
+
+            if (String(d.basiYarasi || '').trim()) ekle('Bası yarası mevcut');
+
+            const izo = filledRows(d.izolasyonlar, 'tip', 'detay');
+            if (izo.length) ekle('İzolasyon: ' + izo.map(i => i.tip || 'Mevcut').join(', '), 'bilgi');
+
+            (Array.isArray(d.ekBasliklar) ? d.ekBasliklar : []).forEach(it => {
+                const deger = String(it.deger || '');
+                if (it.baslik === 'Ateş') {
+                    const dusuk = deger.includes('düşük');
+                    ekle(dusuk ? 'Ateş düşük' : 'Ateş yüksek', dusuk ? 'bilgi' : 'uyari');
+                } else if (it.baslik === 'Kan Şekeri') {
+                    const dusuk = deger.includes('Düşük');
+                    ekle(dusuk ? 'Kan şekeri düşük' : 'Kan şekeri yüksek', dusuk ? 'bilgi' : 'uyari');
+                } else if (it.baslik === 'Alerji') {
+                    ekle('Alerji: ' + (deger.trim() || 'mevcut'));
+                } else if (it.baslik === 'Kısıtlama') {
+                    ekle('Hasta kısıtlı');
+                } else if (it.baslik === 'Defekasyon') {
+                    ekle('Defekasyon var', 'bilgi');
+                }
             });
+
+            box.innerHTML = u.length
+                ? u.map(x => ozetUyari(x.m, x.t)).join('')
+                : ozetUyari('Öne çıkan risk yok', 'iyi');
+        }
+
+        function renderOzetInfuzyonlar(d) {
+            const box = $('ozetInfuzyonlarList');
+            const rows = filledRows(d.infuzyonlar, 'ilac', 'hiz');
+            if (!rows.length) {
+                box.innerHTML = '<div class="ozet-deger bos">İnfüzyon yok</div>';
+                return;
+            }
+            box.innerHTML = rows.map(r => `
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-[var(--cal-beige)]/70 border border-[var(--border-color)] px-2.5 py-1.5">
+                    <span class="text-[13px] font-bold text-[var(--text-primary)] break-words min-w-0">${esc(r.ilac || 'İlaç')}</span>
+                    ${r.hiz ? `<span class="shrink-0 text-[11px] font-bold text-[var(--nav-sage-dark)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/25 rounded-lg px-1.5 py-0.5">${esc(r.hiz)}</span>` : ''}
+                </div>`).join('');
+        }
+
+        function renderOzetIzolasyonlar(d) {
+            const box = $('ozetIzolasyonList');
+            const rows = filledRows(d.izolasyonlar, 'tip', 'detay');
+            if (!rows.length) {
+                box.innerHTML = '<div class="ozet-deger bos">İzolasyon yok</div>';
+                return;
+            }
+            box.innerHTML = rows.map(r => `
+                <div class="flex items-center gap-2 rounded-xl bg-[var(--alert-pale-yellow)]/40 border border-[var(--alert-border)]/60 px-2.5 py-1.5">
+                    <i class="fa-solid fa-shield-virus text-[var(--text-secondary)] text-[10px] shrink-0"></i>
+                    <span class="text-[13px] font-bold text-[var(--text-primary)] break-words">${esc(r.tip || 'İzolasyon')}${r.detay ? `<span class="font-medium text-[var(--text-secondary)]"> · ${esc(r.detay)}</span>` : ''}</span>
+                </div>`).join('');
         }
 
         function renderOzet() {
             const d = roomsData[activeOdaNo] || emptyRoom();
-            const map = { AdSoyad: 'adSoyad', Yas: 'yas', YatisTanisi: 'yatisTanisi', Hikayesi: 'hikayesi', Bilinc: 'bilinc', Solunum: 'solunum', Sekresyon: 'sekresyon', Beslenme: 'beslenme', Idrar: 'idrar', BasiYarasi: 'basiYarasi' };
-            Object.entries(map).forEach(([id, f]) => $(`ozet${id}Text`).innerText = d[f] || '--');
 
-            const dash = '<div class="text-[var(--text-primary)] font-semibold break-words">--</div>';
-            const item = 'text-[var(--text-primary)] font-semibold text-xs break-words';
-            fillList('ozetInfuzyonlarList', filledRows(d.infuzyonlar, 'ilac', 'hiz').map(i => `${i.ilac || 'İlaç'} - ${i.hiz || '0'}`), item, dash);
-            fillList('ozetIzolasyonList', filledRows(d.izolasyonlar, 'tip', 'detay').map(i => [i.tip, i.detay].filter(Boolean).join(' - ')), item, dash);
+            ozetYaz('ozetAdSoyadText', d.adSoyad);
+            ozetYaz('ozetYasText', d.yas);
+            const bilincEl = ozetYaz('ozetBilincText', d.bilinc);
+            const solunumEl = ozetYaz('ozetSolunumText', d.solunum);
+            const sekresyonEl = ozetYaz('ozetSekresyonText', d.sekresyon);
+            ozetYaz('ozetBeslenmeText', d.beslenme);
+            const idrarEl = ozetYaz('ozetIdrarText', d.idrar);
+            ozetYaz('ozetYatisTanisiText', d.yatisTanisi);
+            ozetYaz('ozetHikayesiText', d.hikayesi);
+            ozetYaz('ozetBasiYarasiText', d.basiYarasi);
+
+            const bilinc = String(d.bilinc || '').toLowerCase();
+            bilincEl?.classList.toggle('uyari', ['konfüze', 'letarjik', 'sedatize', 'dezoryante', 'nonkoopere'].some(x => bilinc.includes(x)));
+            solunumEl?.classList.toggle('bilgi', /^(entübe|trakeostomize|nazal|maske)/.test(String(d.solunum || '').toLowerCase()));
+            const sek = String(d.sekresyon || '').toLowerCase();
+            sekresyonEl?.classList.toggle('uyari', sek.includes('pürülan') || sek.includes('kanlı'));
+            const idr = String(d.idrar || '').toLowerCase();
+            idrarEl?.classList.toggle('uyari', idr.startsWith('az') || idr.startsWith('kötü'));
+
+            $('ozetOdaNoText').innerText = activeOdaNo;
+            const t = d.guncelleme ? new Date(d.guncelleme) : null;
+            $('ozetGuncellemeText').innerText = t && !isNaN(t.getTime())
+                ? `Son kayıt: ${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
+                : 'Son kayıt: —';
+
+            renderOzetUyarilar(d);
+            renderOzetInfuzyonlar(d);
+            renderOzetIzolasyonlar(d);
             renderOzetEkBasliklar();
             renderOzetHizliNotlar();
         }
@@ -1433,10 +1426,11 @@ steradin 32mg`;
             generateOtomatikTeslimNotu();
             document.querySelectorAll('.hl').forEach(refreshWrapper);
             setTimeout(autoResizeAllTextareas, 50);
+            setDirty(false);
         }
 
-        async function kaydetBilgi() {
-            const oda = activeOdaNo, d = roomsData[oda];
+        // Formdaki değerleri hafızadaki odaya aktarır (Firebase'e yazmaz)
+        function collectBilgiForm(d) {
             Object.entries(TEXT_IDS).forEach(([f, id]) => d[f] = $(id) ? $(id).value : '');
             Object.entries(SEL).forEach(([f, ids]) => d[f] = joinSel(ids));
             Object.keys(CHIP_GROUPS).forEach(g => d[g] = [...chipValues(g), $(CHIP_NOTE[g]).value.trim()].filter(Boolean).join(', '));
@@ -1444,6 +1438,11 @@ steradin 32mg`;
             collectIzolasyonValues();
             d.infuzyonlar = filledRows(d.infuzyonlar, 'ilac', 'hiz');
             d.izolasyonlar = filledRows(d.izolasyonlar, 'tip', 'detay');
+            return d;
+        }
+
+        async function kaydetBilgi() {
+            const oda = activeOdaNo, d = collectBilgiForm(roomsData[oda]);
             
             const inputNot = $('inputHizliNot').value.trim();
             if (inputNot) {
@@ -1456,7 +1455,12 @@ steradin 32mg`;
             generateOtomatikTeslimNotu();
             const success = await saveToFirebase(oda);
             if (success) {
+                setDirty(false);
+                renderOzet();
                 showToast(`Oda ${oda} bilgileri kaydedildi.`);
+            } else {
+                setDirty(true);
+                showToast('Kaydedilemedi. Firebase bağlantısını kontrol edin.', true);
             }
         }
 
@@ -1672,45 +1676,30 @@ steradin 32mg`;
             }
         }
 
-        // Klavye açılınca alt panel yükselmesin / küçük kalsın
-        let baseViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        function updateAltGezintiViewport() {
-            const vv = window.visualViewport;
-            const footer = $('altGezinti');
-            if (!vv || !footer) return;
-            const keyboardPx = Math.max(0, baseViewportHeight - vv.height, window.innerHeight - vv.height - vv.offsetTop);
-            const acik = keyboardPx > 120;
-            footer.classList.toggle('keyboard-open', acik);
-            footer.style.bottom = acik ? Math.round(keyboardPx) + 'px' : '';
-            const main = document.querySelector('main');
-            if (main) main.style.paddingBottom = acik ? '4.5rem' : '';
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('input, textarea').forEach(autofillKapat);
-            loadAyarlar();
-            fetchAyarlariFirebase();
             buildChips();
             initializeEmptyData();
             renderOdaGrid();
             loadOdaData();
             fetchFromFirebase();
-            updateAltGezintiViewport();
 
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', updateAltGezintiViewport);
-                window.visualViewport.addEventListener('scroll', updateAltGezintiViewport);
-            }
-            window.addEventListener('resize', updateAltGezintiViewport);
+            const bilgiSayfa = $('pageBilgiGirisi');
+            bilgiSayfa.addEventListener('input', () => setDirty(true));
+            bilgiSayfa.addEventListener('change', () => setDirty(true));
+            bilgiSayfa.addEventListener('click', e => {
+                const degistiren = e.target.closest('button[data-group], [onclick*="addInfuzyonRow"], [onclick*="removeInfuzyonRow"], [onclick*="addIzolasyonRow"], [onclick*="removeIzolasyonRow"], [onclick*="addEkBaslik"], [onclick*="removeEkBaslik"], [onclick*="toggleAtesStatus"], [onclick*="toggleKanSekeriStatus"], [onclick*="clearInput"]');
+                if (degistiren) setDirty(true);
+            });
 
             document.addEventListener('input', e => {
                 autoResizeTextarea(e.target);
                 refreshWrapper(e.target);
             });
             document.addEventListener('change', e => refreshWrapper(e.target));
+            window.addEventListener('resize', updateKaydetCubugu);
             document.addEventListener('click', e => {
                 if (!e.target.closest('.ilac-autocomplete-container')) {
-                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions, .beslenme-suggestions, .basiyarasi-suggestions').forEach(el => el.classList.add('hidden'));
+                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions').forEach(el => el.classList.add('hidden'));
                 }
             });
         });
