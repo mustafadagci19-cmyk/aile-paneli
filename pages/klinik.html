@@ -68,6 +68,12 @@
         #altGezinti.keyboard-open .nav-btn { padding-top: .2rem; padding-bottom: .2rem; }
         #altGezinti.keyboard-open .nav-icon { font-size: .95rem; margin-bottom: 0; }
         #altGezinti.keyboard-open .nav-label { display: none; }
+
+        /* Ayarlar bölüm başlıkları açılır-kapanır */
+        #ayarlarPanel details > summary { list-style: none; }
+        #ayarlarPanel details > summary::-webkit-details-marker { display: none; }
+        #ayarlarPanel details > summary .acilis-ok { transition: transform .2s ease; display: inline-block; }
+        #ayarlarPanel details[open] > summary .acilis-ok { transform: rotate(180deg); }
     </style>
 </head>
 <body class="min-h-full flex flex-col select-none">
@@ -180,8 +186,9 @@
 
                 <div>
                     <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Bası Yarası-Yaralar</label>
-                    <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                        <textarea id="inputBasiYarasi" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                    <div class="hl relative flex items-start border border-[var(--border-color)] rounded-2xl focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                        <textarea id="inputBasiYarasi" oninput="onBasiYarasiInput(this)" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <div class="basiyarasi-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                         <button type="button" onclick="clearInput('inputBasiYarasi')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-3"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
                 </div>
@@ -424,21 +431,32 @@
                 <button onclick="closeAyarlar()" class="w-8 h-8 rounded-full bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center text-sm"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div>
-                <div class="flex items-center space-x-2 mb-1.5">
+            <details open>
+                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
                     <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İnfüzyon</span>
                     <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
+                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
+                </summary>
                 <textarea id="inputAyarInfuzyonList" rows="10" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
-            </div>
+            </details>
 
-            <div>
-                <div class="flex items-center space-x-2 mb-1.5">
+            <details open>
+                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
                     <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Beslenme</span>
                     <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
+                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
+                </summary>
                 <textarea id="inputAyarBeslenmeNot" rows="5" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
-            </div>
+            </details>
+
+            <details open>
+                <summary class="flex items-center space-x-2 mb-1.5 cursor-pointer select-none">
+                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Bası Yarası</span>
+                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                    <span class="acilis-ok text-[10px] text-[var(--text-secondary)] leading-none">▾</span>
+                </summary>
+                <textarea id="inputAyarBasiYarasi" rows="4" spellcheck="false" class="w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[11px] leading-relaxed outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono resize-y"></textarea>
+            </details>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="closeAyarlar()" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] font-semibold rounded-2xl py-2.5 text-xs transition-all border border-[var(--border-color)]">Vazgeç</button>
@@ -499,6 +517,7 @@ steradin 32mg`;
         const ONERI_MIN_HARF = 3;
         let ilacListesi = parseSatirlar(DEFAULT_INFUZYON_LIST);
         let beslenmeNotOnerileri = [];
+        let basiYarasiOnerileri = [];
 
         function loadAyarlar() {
             try {
@@ -511,12 +530,16 @@ steradin 32mg`;
                 if (typeof a.beslenmeNot === 'string') {
                     beslenmeNotOnerileri = parseSatirlar(a.beslenmeNot);
                 }
+                if (typeof a.basiYarasi === 'string') {
+                    basiYarasiOnerileri = parseSatirlar(a.basiYarasi);
+                }
             } catch (e) {}
         }
 
         function openAyarlar() {
             $('inputAyarInfuzyonList').value = ilacListesi.join('\n');
             $('inputAyarBeslenmeNot').value = beslenmeNotOnerileri.join('\n');
+            $('inputAyarBasiYarasi').value = basiYarasiOnerileri.join('\n');
             $('ayarlarModal').classList.remove('opacity-0', 'pointer-events-none');
             $('ayarlarPanel').classList.remove('scale-95', 'translate-y-full');
         }
@@ -541,6 +564,9 @@ steradin 32mg`;
                 if (typeof a.beslenmeNot === 'string') {
                     beslenmeNotOnerileri = parseSatirlar(a.beslenmeNot);
                 }
+                if (typeof a.basiYarasi === 'string') {
+                    basiYarasiOnerileri = parseSatirlar(a.basiYarasi);
+                }
                 try { localStorage.setItem(AYARLAR_KEY, JSON.stringify(a)); } catch (e) {}
             } catch (e) {
                 // Firebase'e ulaşılamazsa lokal kayıtla devam et
@@ -550,11 +576,14 @@ steradin 32mg`;
         async function saveAyarlar() {
             const inf = parseSatirlar($('inputAyarInfuzyonList').value);
             const bes = parseSatirlar($('inputAyarBeslenmeNot').value);
+            const by = parseSatirlar($('inputAyarBasiYarasi').value);
             ilacListesi = inf.length ? inf : parseSatirlar(DEFAULT_INFUZYON_LIST);
             beslenmeNotOnerileri = bes;
+            basiYarasiOnerileri = by;
             const ayarlar = {
                 infuzyonList: ilacListesi.join('\n'),
-                beslenmeNot: beslenmeNotOnerileri.join('\n')
+                beslenmeNot: beslenmeNotOnerileri.join('\n'),
+                basiYarasi: basiYarasiOnerileri.join('\n')
             };
             try { localStorage.setItem(AYARLAR_KEY, JSON.stringify(ayarlar)); } catch (e) {}
             closeAyarlar();
@@ -794,8 +823,14 @@ steradin 32mg`;
             refreshWrapper(el);
         }
 
+        // Çok satırlı alanlarda sadece imlecin bulunduğu son satıra göre öneri üret
+        const sonSatir = input => {
+            const value = input.value || '';
+            return value.slice(value.lastIndexOf('\n') + 1);
+        };
+
         function showSuggestions(input, selector, list, pick) {
-            const v = input.value.trim().toLocaleLowerCase('tr-TR');
+            const v = sonSatir(input).trim().toLocaleLowerCase('tr-TR');
             const box = input.parentElement.querySelector(selector);
             const matches = v.length < ONERI_MIN_HARF ? [] : list
                 .map(item => typeof item === 'string' ? { label: item, value: item } : item)
@@ -809,7 +844,15 @@ steradin 32mg`;
                 const hedef = m.value || m.label;
                 d.innerHTML = `<span>${esc(gorunen)}</span>${hedef !== gorunen ? `<span class="text-[10px] font-normal text-[var(--text-secondary)] shrink-0">→ ${esc(hedef)}</span>` : ''}`;
                 if (m.group) d.title = m.group;
-                d.onclick = () => { input.value = hedef; box.classList.add('hidden'); if (pick) pick(input); };
+                d.onclick = () => {
+                    const guncel = input.value || '';
+                    const kes = guncel.lastIndexOf('\n') + 1;
+                    input.value = guncel.slice(0, kes) + hedef;
+                    box.classList.add('hidden');
+                    input.focus();
+                    input.setSelectionRange(input.value.length, input.value.length);
+                    if (pick) pick(input);
+                };
                 box.appendChild(d);
             });
         }
@@ -836,9 +879,11 @@ steradin 32mg`;
 
         const ilacEslesmeleri = query => grupEslesmeleri(ilacListesi, query);
         const beslenmeNotEslesmeleri = query => grupEslesmeleri(beslenmeNotOnerileri, query);
+        const basiYarasiEslesmeleri = query => grupEslesmeleri(basiYarasiOnerileri, query);
 
-        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ilacEslesmeleri(input.value), el => { refreshWrapper(el); });
-        const onBeslenmeNoteInput = input => showSuggestions(input, '.beslenme-suggestions', beslenmeNotEslesmeleri(input.value), el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ilacEslesmeleri(sonSatir(input)), el => { refreshWrapper(el); });
+        const onBeslenmeNoteInput = input => showSuggestions(input, '.beslenme-suggestions', beslenmeNotEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onBasiYarasiInput = input => showSuggestions(input, '.basiyarasi-suggestions', basiYarasiEslesmeleri(sonSatir(input)), el => { autoResizeTextarea(el); refreshWrapper(el); });
         const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
 
         function renderOdaGrid() {
@@ -1609,7 +1654,7 @@ steradin 32mg`;
             document.addEventListener('change', e => refreshWrapper(e.target));
             document.addEventListener('click', e => {
                 if (!e.target.closest('.ilac-autocomplete-container')) {
-                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions, .beslenme-suggestions').forEach(el => el.classList.add('hidden'));
+                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions, .beslenme-suggestions, .basiyarasi-suggestions').forEach(el => el.classList.add('hidden'));
                 }
             });
         });
