@@ -135,7 +135,7 @@
                     <div>
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Yaş</label>
                         <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <input type="number" id="inputYas" placeholder="Yaş" min="0" max="120" inputmode="numeric" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <input type="text" id="inputYas" placeholder="Yaş" inputmode="numeric" maxlength="3" oninput="sadeceSayi(this)" onblur="yasiSinirla(this)" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
                             <button type="button" onclick="clearInput('inputYas')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
                     </div>
@@ -776,6 +776,33 @@ steradin 32mg`;
             el.setAttribute('enterkeyhint', el.tagName === 'TEXTAREA' ? 'done' : 'next');
         }
 
+        // Yaş ve infüzyon hızı alanları: sadece rakam (hızda tek ondalık ayırıcı)
+        function sayiTemizle(deger, ondalik) {
+            let v = String(deger == null ? '' : deger).replace(ondalik ? /[^\d.,]/g : /\D/g, '');
+            if (ondalik) {
+                const p = v.search(/[.,]/);
+                if (p !== -1) v = v.slice(0, p + 1) + v.slice(p + 1).replace(/[.,]/g, '');
+            }
+            return v;
+        }
+
+        function sadeceSayi(el, ondalik) {
+            if (!el) return;
+            const imlec = el.selectionStart == null ? el.value.length : el.selectionStart;
+            const once = sayiTemizle(el.value.slice(0, imlec), ondalik).length;
+            let v = sayiTemizle(el.value, ondalik);
+            if (el.id === 'inputYas' && v.length > 3) v = v.slice(0, 3);
+            el.value = v;
+            try { el.setSelectionRange(once, once); } catch (e) {}
+        }
+
+        function yasiSinirla(el) {
+            sadeceSayi(el, false);
+            if (!el.value) return;
+            const n = parseInt(el.value, 10);
+            if (!Number.isNaN(n)) el.value = String(Math.max(0, Math.min(120, n)));
+        }
+
         function autoResizeTextarea(el) {
             if (!el || el.tagName !== 'TEXTAREA' || !el.classList.contains('auto-wrap-textarea')) return;
             el.style.height = 'auto';
@@ -1035,7 +1062,7 @@ steradin 32mg`;
                         <input type="text" placeholder="İlaç Adı" value="${esc(it.ilac)}" class="${INPUT}" oninput="onIlacInput(this)">
                         <div class="ilac-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                     </div>
-                    <div class="w-28"><input type="text" placeholder="Hız / Doz" value="${esc(it.hiz)}" class="${INPUT}"></div>
+                    <div class="w-28"><input type="text" inputmode="decimal" placeholder="Hız / Doz" value="${esc(sayiTemizle(it.hiz, true))}" oninput="sadeceSayi(this, true)" class="${INPUT}"></div>
                     ${rowBtn(i === 0, i, 'addInfuzyonRow', 'removeInfuzyonRow')}
                 </div>`).join('');
             $('infuzyonContainer').querySelectorAll('input').forEach(autofillKapat);
