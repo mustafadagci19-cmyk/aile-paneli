@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>MiniÇiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #F7F4EF;
+            --bg-card: #FCFBFA;
+            --nav-sage: #8A9A86;
+            --nav-sage-dark: #73836F;
+            --nav-sage-light: #E9F0EA;
+            --cal-beige: #EFECE6;
+            --event-terracotta: #C86D51;
+            --event-terracotta-bg: #F8ECE8;
+            --text-primary: #4A3B32;
+            --text-secondary: #8C7A6B;
+            --border-color: #EAE5DE;
+        }
+        html, body { height: 100%; }
+        body {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+        #tuval {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            cursor: crosshair;
+        }
+        #tuval.paylasimda { cursor: default; pointer-events: none; }
+        .renk-noktasi {
+            width: 25px; height: 25px;
+            border-radius: 9999px;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 0 0 1px var(--border-color);
+            flex-shrink: 0;
+            transition: transform .12s ease, box-shadow .12s ease;
+        }
+        .renk-noktasi.secili {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px var(--nav-sage-dark);
+        }
+        .arac-btn {
+            height: 44px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 1px;
+            transition: all .12s ease;
+        }
+        .arac-btn i { font-size: 14px; line-height: 1; }
+        .arac-btn span { font-size: 9px; font-weight: 700; line-height: 1; }
+        .arac-btn:hover:not(:disabled) { border-color: var(--nav-sage); color: var(--nav-sage-dark); }
+        .arac-btn.aktif {
+            background: var(--nav-sage);
+            border-color: var(--nav-sage);
+            color: #fff;
+        }
+        .arac-btn:disabled { opacity: .4; cursor: not-allowed; }
+        input[type="range"] { accent-color: var(--nav-sage-dark); height: 18px; }
+        .ozel-renk {
+            width: 25px; height: 25px;
+            border-radius: 9999px;
+            overflow: hidden;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 0 0 1px var(--border-color);
+            flex-shrink: 0;
+            display: block;
+            cursor: pointer;
+        }
+        .ozel-renk input { width: 200%; height: 200%; margin: -50%; border: 0; padding: 0; cursor: pointer; background: none; }
+        .yatay-kaydirma { scrollbar-width: none; -ms-overflow-style: none; }
+        .yatay-kaydirma::-webkit-scrollbar { display: none; }
+        #mini-toast {
+            transition: opacity .2s ease, transform .2s ease;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden">
+
+    <!-- ORTAK ÜST BAŞLIK -->
+    <header class="bg-[#8A9A86] border-b border-black/5 sticky top-0 z-30 shadow-sm shrink-0">
+        <div class="max-w-[600px] mx-auto px-2.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-[var(--bg-card)] text-[var(--nav-sage-dark)] flex items-center justify-center border border-[var(--border-color)] shadow-sm shrink-0">
+                    <i class="fa-solid fa-paintbrush text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-[15px] font-extrabold text-[var(--bg-card)] tracking-tight leading-tight truncate">MiniÇiz</h1>
+                    <p class="text-[10px] font-medium text-white/70 leading-tight truncate">Küçük notlar, renkli karalamalar</p>
+                </div>
+            </div>
+            <div class="shrink-0 flex items-center gap-1.5">
+                <button type="button" id="btnAyar" class="w-7 h-7 rounded-lg bg-white/15 border border-white/20 text-white/85 hover:bg-white/25 flex items-center justify-center" title="Bildirim servisini ayarla" aria-label="Bildirim servisini ayarla">
+                    <i class="fa-solid fa-gear text-[11px]"></i>
+                </button>
+                <span id="kayitDurumu" class="inline-flex items-center gap-1 text-[10px] font-semibold text-white/85 bg-white/15 border border-white/20 rounded-lg px-2 py-1">
+                    <i class="fa-solid fa-check text-[9px]"></i><span>Hazır</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÇİZİM ALANI -->
+    <main class="w-full max-w-[600px] mx-auto flex-1 min-h-0 px-2.5 pt-2.5 pb-1.5">
+        <div class="relative w-full h-full rounded-2xl overflow-hidden border border-[var(--border-color)] bg-white shadow-sm">
+            <canvas id="tuval" class="block w-full h-full"></canvas>
+            <div id="bosIpucu" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center gap-1.5 select-none">
+                <div class="w-11 h-11 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-secondary)] flex items-center justify-center">
+                    <i class="fa-solid fa-pen-nib text-lg"></i>
+                </div>
+                <p class="text-[12px] font-bold text-[var(--text-primary)]">Buraya dokun ve çiz</p>
+                <p class="text-[10px] font-medium text-[var(--text-secondary)]">Çizimin otomatik kaydedilir</p>
+            </div>
+            <div id="paylasimRozet" class="hidden pointer-events-none absolute left-2 top-2 items-center gap-1.5 rounded-xl bg-[var(--text-primary)]/90 text-[var(--bg-card)] px-2.5 py-1.5 shadow-lg">
+                <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                <span id="paylasimRozetYazi" class="text-[10px] font-bold">Eşinin gönderdiği</span>
+            </div>
+            <button type="button" id="btnKendiCizimim" class="hidden absolute right-2 top-2 rounded-xl bg-[var(--bg-card)]/95 border border-[var(--border-color)] text-[var(--text-primary)] px-2.5 py-1.5 text-[10px] font-bold shadow-lg hover:bg-[var(--nav-sage-light)]" onclick="kendiCizimimeDon()">
+                <i class="fa-solid fa-arrow-left mr-1"></i>Kendi çizimim
+            </button>
+        </div>
+    </main>
+
+    <!-- ARAÇ ÇUBUĞU -->
+    <section class="shrink-0 w-full max-w-[600px] mx-auto px-2.5 pb-2.5 space-y-1.5">
+        <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" id="aracKalem" class="arac-btn aktif" title="Kalem" aria-label="Kalem" onclick="aracSec('kalem')">
+                <i class="fa-solid fa-pen"></i><span>Kalem</span>
+            </button>
+            <button type="button" id="aracSilgi" class="arac-btn" title="Silgi" aria-label="Silgi" onclick="aracSec('silgi')">
+                <i class="fa-solid fa-eraser"></i><span>Silgi</span>
+            </button>
+            <button type="button" id="btnGeri" class="arac-btn" title="Geri al" aria-label="Geri al" onclick="geriAl()">
+                <i class="fa-solid fa-undo"></i><span>Geri</span>
+            </button>
+            <button type="button" id="btnIleri" class="arac-btn" title="İleri al" aria-label="İleri al" onclick="ileriAl()">
+                <i class="fa-solid fa-redo"></i><span>İleri</span>
+            </button>
+            <button type="button" id="btnTemizle" class="arac-btn" title="Çizimi temizle" aria-label="Çizimi temizle" onclick="temizle()">
+                <i class="fa-solid fa-trash-can"></i><span>Temizle</span>
+            </button>
+            <button type="button" id="btnGonder" class="arac-btn" title="Çizimi eşine gönder" aria-label="Çizimi eşine gönder" onclick="gonder()">
+                <i class="fa-solid fa-paper-plane"></i><span>Gönder</span>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] w-[46px] shrink-0">Renk</span>
+            <div id="renkler" class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto yatay-kaydirma py-0.5"></div>
+            <label class="ozel-renk" title="Özel renk seç">
+                <input type="color" id="ozelRenk" value="#4F7CAC" aria-label="Özel renk">
+            </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] w-[46px] shrink-0">Kalınlık</span>
+            <input type="range" id="kalinlik" min="1" max="40" value="6" class="flex-1 min-w-0" aria-label="Fırça kalınlığı">
+            <span id="kalinlikDeger" class="w-7 text-center text-[11px] font-bold text-[var(--text-primary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-lg py-0.5">6</span>
+        </div>
+    </section>
+
+    <!-- BİLDİRİM SERVİSİ AYARI -->
+    <div id="ayarPencere" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-2xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bell text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-[13px] font-extrabold text-[var(--text-primary)]">Bildirim servisi</h2>
+                    <p class="text-[10px] font-medium text-[var(--text-secondary)]">Bir kez gir, tarayıcıda saklansın.</p>
+                </div>
+            </div>
+            <p id="ayarMesaj" class="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                Cloudflare Worker adresini gir. Gönder düğmesi çizimi eşine iletmek için bunu kullanır.
+            </p>
+            <input id="workerAdres" type="url" inputmode="url" spellcheck="false" placeholder="https://aile-paneli-bildirim....workers.dev"
+                   class="w-full rounded-xl border border-[var(--border-color)] bg-white px-3 py-2 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--nav-sage)]" aria-label="Cloudflare Worker adresi">
+            <div class="flex items-center gap-2">
+                <button type="button" id="ayarVazgec" class="flex-1 rounded-xl border border-[var(--border-color)] bg-white text-[var(--text-secondary)] text-[11px] font-bold py-2" onclick="ayarPenceresiniKapat()">Vazgeç</button>
+                <button type="button" id="ayarKaydet" class="flex-1 rounded-xl bg-[var(--nav-sage)] text-white text-[11px] font-bold py-2" onclick="ayarKaydet()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mini-toast" class="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-32 z-50 opacity-0 translate-y-2 bg-[var(--text-primary)] text-[var(--bg-card)] text-[11px] font-semibold rounded-xl px-3 py-2 shadow-lg whitespace-nowrap"></div>
+
+    <script>
+        const RENKLER = ['#4A3B32', '#C86D51', '#E08B3E', '#E4BE4F', '#6E9C6F', '#8A9A86', '#4F7CAC', '#8C6BB0', '#D46A8E'];
+        const KAYIT_KEY = 'miniciz:sonCizim:v1';
+        const AYAR_KEY = 'miniciz:ayarlar:v1';
+        const PAYLASIM_CACHE_KEY = 'miniciz:paylasilan:v1';
+        const WORKER_KEY = 'miniciz:worker:v1';
+        const PUSH_ID_ANAHTARI = 'ailePaneliPushId';
+        const PAYLASIM_DB_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com/MiniCiz.json';
+
+        const $ = id => document.getElementById(id);
+        const tuval = $('tuval');
+        const ctx = tuval.getContext('2d', { willReadFrequently: true });
+
+        let arac = 'kalem';
+        let renk = RENKLER[0];
+        let kalinlik = 6;
+        let ciziliyor = false;
+        let sonNokta = null;
+        let bos = true;
+        let undoYigini = [];
+        let redoYigini = [];
+        let toastZaman = null;
+        let paylasimGorunumu = false; // eşin çizimi sırada: tuval salt okunur
+        let yerelDurum = null;        // kendi taslağı geri getirmek için saklanır
+
+        // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+        function onayIste(mesaj, baslik) {
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
+                    return window.parent.onayIste(mesaj, baslik);
+                }
+            } catch (err) { /* iframe dışı */ }
+            return Promise.resolve(window.confirm(mesaj));
+        }
+
+        function miniToast(mesaj) {
+            const t = $('mini-toast');
+            t.textContent = mesaj;
+            t.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastZaman);
+            toastZaman = setTimeout(() => {
+                t.classList.add('opacity-0', 'translate-y-2');
+            }, 2000);
+        }
+
+        function durumYaz(metin, ikon = 'fa-check') {
+            $('kayitDurumu').innerHTML = `<i class="fa-solid ${ikon} text-[9px]"></i><span>${metin}</span>`;
+        }
+
+        // Ana paneldeki cihaz kimliğiyle aynı localStorage anahtarını kullan
+        function miniPushCihazId() {
+            let id = null;
+            try { id = localStorage.getItem(PUSH_ID_ANAHTARI); } catch (err) { id = null; }
+            if (!id) {
+                id = `cihaz-${Math.random().toString(36).slice(2, 10)}`;
+                try { localStorage.setItem(PUSH_ID_ANAHTARI, id); } catch (err) { /* yoksay */ }
+            }
+            return id;
+        }
+
+        function workerAdresi() {
+            try { return String(localStorage.getItem(WORKER_KEY) || '').trim().replace(/\/+$/, ''); }
+            catch (err) { return ''; }
+        }
+
+        function ayarPenceresiniAc(mesaj) {
+            $('ayarMesaj').textContent = mesaj ||
+                'Cloudflare Worker adresini gir. Gönder düğmesi çizimi eşine iletmek için bunu kullanır.';
+            $('workerAdres').value = workerAdresi();
+            const p = $('ayarPencere');
+            p.classList.remove('hidden');
+            p.classList.add('flex');
+            setTimeout(() => { try { $('workerAdres').focus(); } catch (err) {} }, 40);
+        }
+
+        function ayarPenceresiniKapat() {
+            const p = $('ayarPencere');
+            p.classList.add('hidden');
+            p.classList.remove('flex');
+        }
+
+        function ayarKaydet() {
+            const adres = $('workerAdres').value.trim().replace(/\/+$/, '');
+            if (!adres) { miniToast('Worker adresi boş olamaz'); return; }
+            try {
+                const u = new URL(adres);
+                if (!['http:', 'https:'].includes(u.protocol)) throw new Error('protokol');
+            } catch (err) {
+                miniToast('Adres https://... biçiminde olmalı');
+                return;
+            }
+            try { localStorage.setItem(WORKER_KEY, adres); } catch (err) { /* yoksay */ }
+            ayarPenceresiniKapat();
+            miniToast('Bildirim servisi kaydedildi. Şimdi Gönder\'e bas.');
+        }
+
+        /** dataURL / Image nesnesini cihaz pikseli ölçeğinde birebir çizer. */
+        function goruntuyuTamCiz(img) {
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, tuval.width, tuval.height);
+            ctx.drawImage(img, 0, 0, tuval.width, tuval.height);
+            ctx.restore();
+        }
+
+        function aracBtnGuncelle() {
+            const kilitli = paylasimGorunumu;
+            $('aracKalem').classList.toggle('aktif', arac === 'kalem');
+            $('aracSilgi').classList.toggle('aktif', arac === 'silgi');
+            $('aracKalem').disabled = kilitli;
+            $('aracSilgi').disabled = kilitli;
+            $('btnGeri').disabled = kilitli || undoYigini.length === 0;
+            $('btnIleri').disabled = kilitli || redoYigini.length === 0;
+            $('btnTemizle').disabled = kilitli || (bos && undoYigini.length === 0);
+            $('btnGonder').disabled = kilitli;
+            $('btnKendiCizimim').classList.toggle('hidden', !kilitli);
+            tuval.classList.toggle('paylasimda', kilitli);
+        }
+
+        function renkleriCiz() {
+            const kutu = $('renkler');
+            kutu.innerHTML = '';
+            RENKLER.forEach(r => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'renk-noktasi' + (r === renk ? ' secili' : '');
+                b.style.background = r;
+                b.title = r;
+                b.setAttribute('aria-label', 'Renk ' + r);
+                b.onclick = () => {
+                    renk = r;
+                    aracSec('kalem');
+                    renkleriCiz();
+                    ayarlariKaydet();
+                };
+                kutu.appendChild(b);
+            });
+        }
+
+        function aracSec(yeni) {
+            arac = yeni;
+            aracBtnGuncelle();
+        }
+
+        function ayarlariKaydet() {
+            try {
+                localStorage.setItem(AYAR_KEY, JSON.stringify({ renk, kalinlik }));
+            } catch (err) { /* depolama kapalı olabilir */ }
+        }
+
+        function ayarlariYukle() {
+            try {
+                const a = JSON.parse(localStorage.getItem(AYAR_KEY) || '{}');
+                if (a.renk) renk = a.renk;
+                if (a.kalinlik) kalinlik = Math.min(40, Math.max(1, +a.kalinlik || 6));
+            } catch (err) { /* yoksa varsayılan */ }
+            if (!RENKLER.includes(renk)) $('ozelRenk').value = renk;
+            $('kalinlik').value = kalinlik;
+            $('kalinlikDeger').textContent = kalinlik;
+        }
+
+        function tuvaliKaydet() {
+            try {
+                localStorage.setItem(KAYIT_KEY, tuval.toDataURL('image/png'));
+                durumYaz('Kaydedildi');
+            } catch (err) {
+                durumYaz('Kaydedilemedi', 'fa-triangle-exclamation');
+            }
+        }
+
+        function tuvaliYukle() {
+            return new Promise((coz) => {
+                try {
+                    const veri = localStorage.getItem(KAYIT_KEY);
+                    if (!veri) { coz(); return; }
+                    const img = new Image();
+                    img.onload = () => {
+                        ctx.drawImage(img, 0, 0, tuval.clientWidth, tuval.clientHeight);
+                        bos = false;
+                        $('bosIpucu').classList.add('hidden');
+                        aracBtnGuncelle();
+                        coz();
+                    };
+                    img.onerror = () => coz();
+                    img.src = veri;
+                } catch (err) { coz(); }
+            });
+        }
+
+        function boyutlandir() {
+            const r = tuval.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const eski = document.createElement('canvas');
+            eski.width = tuval.width;
+            eski.height = tuval.height;
+            if (tuval.width && tuval.height) eski.getContext('2d').drawImage(tuval, 0, 0);
+
+            tuval.width = Math.round(r.width * dpr);
+            tuval.height = Math.round(r.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, r.width, r.height);
+            if (eski.width && eski.height) {
+                ctx.drawImage(eski, 0, 0, eski.width, eski.height, 0, 0, r.width, r.height);
+            }
+        }
+
+        function noktaAl(e) {
+            const r = tuval.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+
+        function cizgiCiz(a, b) {
+            ctx.strokeStyle = arac === 'silgi' ? '#FFFFFF' : renk;
+            ctx.lineWidth = arac === 'silgi' ? Math.max(kalinlik * 2.5, 14) : kalinlik;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+        }
+
+        function anlikGoruntu() {
+            return ctx.getImageData(0, 0, tuval.width, tuval.height);
+        }
+
+        tuval.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.preventDefault();
+            try { tuval.setPointerCapture(e.pointerId); } catch (err) { /* sentetik olay olabilir */ }
+            ciziliyor = true;
+            sonNokta = noktaAl(e);
+            undoYigini.push(anlikGoruntu());
+            if (undoYigini.length > 20) undoYigini.shift();
+            redoYigini = [];
+            cizgiCiz(sonNokta, { x: sonNokta.x + 0.01, y: sonNokta.y });
+            bos = false;
+            $('bosIpucu').classList.add('hidden');
+            durumYaz('Çiziliyor…', 'fa-pen');
+            aracBtnGuncelle();
+        });
+
+        tuval.addEventListener('pointermove', e => {
+            if (!ciziliyor) return;
+            e.preventDefault();
+            const p = noktaAl(e);
+            cizgiCiz(sonNokta, p);
+            sonNokta = p;
+        });
+
+        function cizimiBitir(e) {
+            if (!ciziliyor) return;
+            ciziliyor = false;
+            sonNokta = null;
+            try { tuval.releasePointerCapture(e.pointerId); } catch (err) { /* zaten bırakıldı */ }
+            tuvaliKaydet();
+            aracBtnGuncelle();
+        }
+        tuval.addEventListener('pointerup', cizimiBitir);
+        tuval.addEventListener('pointercancel', cizimiBitir);
+
+        function geriAl() {
+            if (!undoYigini.length) return;
+            redoYigini.push(anlikGoruntu());
+            ctx.putImageData(undoYigini.pop(), 0, 0);
+            tuvaliKaydet();
+            aracBtnGuncelle();
+        }
+
+        function ileriAl() {
+            if (!redoYigini.length) return;
+            undoYigini.push(anlikGoruntu());
+            ctx.putImageData(redoYigini.pop(), 0, 0);
+            tuvaliKaydet();
+            aracBtnGuncelle();
+        }
+
+        async function temizle() {
+            const onay = await onayIste('Çizim temizlenecek. Bu işlem geri alınabilir ama sayfayı kapatınca silinir. Devam?', 'Çizimi temizle');
+            if (!onay) return;
+            undoYigini.push(anlikGoruntu());
+            redoYigini = [];
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, tuval.clientWidth, tuval.clientHeight);
+            bos = true;
+            $('bosIpucu').classList.remove('hidden');
+            tuvaliKaydet();
+            aracBtnGuncelle();
+            miniToast('Çizim temizlendi');
+        }
+
+        function paylasmaRozetiGoster(metin) {
+            const rozet = $('paylasimRozet');
+            $('paylasimRozetYazi').textContent = metin;
+            rozet.classList.remove('hidden');
+            rozet.classList.add('flex');
+        }
+
+        function paylasmaRozetiSakla() {
+            const rozet = $('paylasimRozet');
+            rozet.classList.add('hidden');
+            rozet.classList.remove('flex');
+        }
+
+        /** Gelen çizimi gösterir; yerel taslağa dokunmaz. */
+        function paylasimiGoster(veri) {
+            return new Promise((coz) => {
+                if (!veri || !veri.cizim) { coz(false); return; }
+                if (!paylasimGorunumu) {
+                    yerelDurum = {
+                        goruntu: tuval.toDataURL('image/png'),
+                        undo: undoYigini.slice(),
+                        redo: redoYigini.slice(),
+                        bos,
+                    };
+                    paylasimGorunumu = true;
+                }
+
+                const img = new Image();
+                img.onload = () => {
+                    goruntuyuTamCiz(img);
+                    undoYigini = [];
+                    redoYigini = [];
+                    bos = false;
+                    $('bosIpucu').classList.add('hidden');
+
+                    const saat = Number(veri.zaman)
+                        ? new Date(Number(veri.zaman)).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+                    const kim = veri.gonderen === miniPushCihazId() ? 'Senin gönderdiğin' : 'Eşinin gönderdiği';
+                    paylasmaRozetiGoster(`${kim}${saat ? ' · ' + saat : ''}`);
+                    durumYaz('Gelen çizim', 'fa-paper-plane');
+                    aracBtnGuncelle();
+                    coz(true);
+                };
+                img.onerror = () => {
+                    paylasimGorunumu = false;
+                    paylasmaRozetiSakla();
+                    if (yerelDurum) {
+                        undoYigini = yerelDurum.undo;
+                        redoYigini = yerelDurum.redo;
+                        bos = yerelDurum.bos;
+                        yerelDurum = null;
+                    }
+                    durumYaz('Okunamadı', 'fa-triangle-exclamation');
+                    aracBtnGuncelle();
+                    coz(false);
+                };
+                img.src = veri.cizim;
+            });
+        }
+
+        function kendiCizimimeDon() {
+            if (!paylasimGorunumu) return;
+            paylasimGorunumu = false;
+            paylasmaRozetiSakla();
+            const kayit = yerelDurum;
+            yerelDurum = null;
+            if (!kayit) {
+                durumYaz('Kaydedildi');
+                aracBtnGuncelle();
+                return;
+            }
+            const img = new Image();
+            img.onload = () => {
+                goruntuyuTamCiz(img);
+                undoYigini = kayit.undo;
+                redoYigini = kayit.redo;
+                bos = kayit.bos;
+                durumYaz('Kaydedildi');
+                aracBtnGuncelle();
+            };
+            img.src = kayit.goruntu;
+        }
+
+        async function paylasimiYukle() {
+            durumYaz('Gelen çizim alınıyor…', 'fa-spinner');
+            let veri = null;
+            try {
+                const res = await fetch(`${PAYLASIM_DB_URL}?ts=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) veri = await res.json();
+            } catch (err) { /* çevrimdışı olabilir */ }
+
+            if (!veri || !veri.cizim) {
+                try { veri = JSON.parse(localStorage.getItem(PAYLASIM_CACHE_KEY) || 'null'); }
+                catch (err) { veri = null; }
+                if (veri && veri.cizim) miniToast('Çizim son kayıttan gösterildi');
+            }
+            if (!veri || !veri.cizim) {
+                durumYaz('Paylaşım yok', 'fa-triangle-exclamation');
+                miniToast('Paylaşılan çizim bulunamadı');
+                return;
+            }
+
+            try { localStorage.setItem(PAYLASIM_CACHE_KEY, JSON.stringify(veri)); } catch (err) { /* yoksay */ }
+            const ok = await paylasimiGoster(veri);
+            if (!ok) durumYaz('Paylaşım okunamadı', 'fa-triangle-exclamation');
+        }
+
+        /** Firebase'e sığması için çizimi küçültüp PNG/JPEG olarak hazırlar. */
+        function paylasmaGoruntusu() {
+            for (const sinir of [1280, 960, 720]) {
+                const oran = Math.min(1, sinir / tuval.width, sinir / tuval.height);
+                const k = document.createElement('canvas');
+                k.width = Math.max(1, Math.round(tuval.width * oran));
+                k.height = Math.max(1, Math.round(tuval.height * oran));
+                const kg = k.getContext('2d');
+                kg.fillStyle = '#FFFFFF';
+                kg.fillRect(0, 0, k.width, k.height);
+                kg.drawImage(tuval, 0, 0, k.width, k.height);
+
+                const png = k.toDataURL('image/png');
+                if (png.length <= 2500000) return png;
+                const jpeg = k.toDataURL('image/jpeg', 0.86);
+                if (jpeg.length <= 2500000) return jpeg;
+            }
+            return tuval.toDataURL('image/jpeg', 0.75);
+        }
+
+        async function gonder() {
+            if (paylasimGorunumu) { miniToast('Önce kendi çizimine dön'); return; }
+            if (bos && undoYigini.length === 0) { miniToast('Önce bir şeyler çiz'); return; }
+            const worker = workerAdresi();
+            if (!worker) {
+                ayarPenceresiniAc('Gönder için Cloudflare Worker adresi gerekiyor. Adresi girip kaydettikten sonra tekrar Gönder\'e bas.');
+                return;
+            }
+
+            $('btnGonder').disabled = true;
+            durumYaz('Gönderiliyor…', 'fa-paper-plane');
+            try {
+                const zaman = Date.now();
+                const kayit = {
+                    gonderen: miniPushCihazId(),
+                    cizim: paylasmaGoruntusu(),
+                    zaman,
+                };
+
+                const yaz = await fetch(PAYLASIM_DB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(kayit),
+                });
+                if (!yaz.ok) throw new Error(`Çizim kaydedilemedi (${yaz.status})`);
+
+                const yanit = await fetch(`${worker}/miniciz`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ gonderen: kayit.gonderen, zaman }),
+                });
+                const sonuc = yanit.ok ? await yanit.json() : null;
+                if (!yanit.ok) throw new Error((sonuc && sonuc.hata) || `Bildirim servisi ${yanit.status}`);
+
+                durumYaz('Gönderildi', 'fa-paper-plane');
+                miniToast(sonuc.gonderilen > 0
+                    ? 'Eşine gönderildi ✓'
+                    : 'Çizim kaydedildi; karşı cihazda bildirim açık değil');
+            } catch (err) {
+                durumYaz('Gönderilemedi', 'fa-triangle-exclamation');
+                miniToast('Gönderilemedi: ' + (err.message || 'bilinmeyen hata'));
+            } finally {
+                $('btnGonder').disabled = false;
+                aracBtnGuncelle();
+            }
+        }
+
+        $('ozelRenk').addEventListener('input', e => {
+            renk = e.target.value;
+            aracSec('kalem');
+            renkleriCiz();
+            ayarlariKaydet();
+        });
+
+        $('kalinlik').addEventListener('input', e => {
+            kalinlik = +e.target.value;
+            $('kalinlikDeger').textContent = kalinlik;
+            ayarlariKaydet();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (paylasimGorunumu) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                e.shiftKey ? ileriAl() : geriAl();
+            }
+        });
+
+        $('btnAyar').addEventListener('click', () => ayarPenceresiniAc());
+        $('ayarVazgec').addEventListener('click', ayarPenceresiniKapat);
+        $('ayarKaydet').addEventListener('click', ayarKaydet);
+        $('ayarPencere').addEventListener('click', e => {
+            if (e.target === $('ayarPencere')) ayarPenceresiniKapat();
+        });
+
+        window.addEventListener('resize', boyutlandir);
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            ayarlariYukle();
+            renkleriCiz();
+            boyutlandir();
+            await tuvaliYukle();
+            aracBtnGuncelle();
+
+            // Bildirime dokununca iframe ?paylasim=1 ile açılır
+            if (new URLSearchParams(location.search).get('paylasim') === '1') {
+                await paylasimiYukle();
+            }
+        });
+    </script>
+</body>
+</html>
