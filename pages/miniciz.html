@@ -180,13 +180,13 @@
                 </div>
                 <div class="min-w-0">
                     <h2 class="text-[13px] font-extrabold text-[var(--text-primary)]">Bildirim servisi</h2>
-                    <p class="text-[10px] font-medium text-[var(--text-secondary)]">Bir kez gir, tarayıcıda saklansın.</p>
+                    <p class="text-[10px] font-medium text-[var(--text-secondary)]">Varsayılan hazır, istersen değiştir.</p>
                 </div>
             </div>
             <p id="ayarMesaj" class="text-[11px] leading-relaxed text-[var(--text-secondary)]">
                 Cloudflare Worker adresini gir. Gönder düğmesi çizimi eşine iletmek için bunu kullanır.
             </p>
-            <input id="workerAdres" type="url" inputmode="url" spellcheck="false" placeholder="https://aile-paneli-bildirim....workers.dev"
+            <input id="workerAdres" type="url" inputmode="url" spellcheck="false" placeholder="https://aile-paneli-bildirim.mustafadagci19.workers.dev"
                    class="w-full rounded-xl border border-[var(--border-color)] bg-white px-3 py-2 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--nav-sage)]" aria-label="Cloudflare Worker adresi">
             <div class="flex items-center gap-2">
                 <button type="button" id="ayarVazgec" class="flex-1 rounded-xl border border-[var(--border-color)] bg-white text-[var(--text-secondary)] text-[11px] font-bold py-2" onclick="ayarPenceresiniKapat()">Vazgeç</button>
@@ -203,6 +203,7 @@
         const AYAR_KEY = 'miniciz:ayarlar:v1';
         const PAYLASIM_CACHE_KEY = 'miniciz:paylasilan:v1';
         const WORKER_KEY = 'miniciz:worker:v1';
+        const WORKER_VARSAYILAN = 'https://aile-paneli-bildirim.mustafadagci19.workers.dev';
         const PUSH_ID_ANAHTARI = 'ailePaneliPushId';
         const PAYLASIM_DB_URL = 'https://dagci-ailesi-default-rtdb.firebaseio.com/MiniCiz.json';
 
@@ -258,13 +259,13 @@
         }
 
         function workerAdresi() {
-            try { return String(localStorage.getItem(WORKER_KEY) || '').trim().replace(/\/+$/, ''); }
-            catch (err) { return ''; }
+            try { return String(localStorage.getItem(WORKER_KEY) || WORKER_VARSAYILAN).trim().replace(/\/+$/, ''); }
+            catch (err) { return WORKER_VARSAYILAN; }
         }
 
         function ayarPenceresiniAc(mesaj) {
             $('ayarMesaj').textContent = mesaj ||
-                'Cloudflare Worker adresini gir. Gönder düğmesi çizimi eşine iletmek için bunu kullanır.';
+                'Bildirim servisi adresi hazır. Başka bir Worker kullanacaksan adresi değiştirip kaydet.';
             $('workerAdres').value = workerAdresi();
             const p = $('ayarPencere');
             p.classList.remove('hidden');
