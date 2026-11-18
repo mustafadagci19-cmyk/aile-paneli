@@ -118,6 +118,7 @@
     </header>
 
     <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-24">
+    <form id="hastaForm" autocomplete="off" onsubmit="return false;">
 
         <!-- BİLGİ GİRİŞİ -->
         <section id="pageBilgiGirisi" class="bg-[var(--bg-card)] rounded-3xl p-4 sm:p-6 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
@@ -127,14 +128,14 @@
                     <div class="col-span-2">
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Ad-Soyad</label>
                         <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <input type="text" id="inputAdSoyad" placeholder="Ad Soyad" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <input type="text" id="inputAdSoyad" placeholder="Ad Soyad" autocomplete="new-password" data-lpignore="true" data-form-type="other" enterkeyhint="next" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
                             <button type="button" onclick="clearInput('inputAdSoyad')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Yaş</label>
                         <div class="hl flex items-center border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <input type="number" id="inputYas" placeholder="Yaş" min="0" max="120" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
+                            <input type="number" id="inputYas" placeholder="Yaş" min="0" max="120" inputmode="numeric" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none placeholder-[var(--text-secondary)]/50">
                             <button type="button" onclick="clearInput('inputYas')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
                     </div>
@@ -293,10 +294,10 @@
                 </div>
 
                 <div class="flex items-center space-x-2 pt-2">
-                    <button onclick="kaydetBilgi()" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-sm shadow-md transition-all flex items-center justify-center space-x-2">
+                    <button type="button" onclick="kaydetBilgi()" class="flex-1 bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] active:scale-[0.99] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-sm shadow-md transition-all flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-floppy-disk"></i><span>Bilgileri Kaydet</span>
                     </button>
-                    <button onclick="showDeleteConfirmModal()" title="Tüm bilgileri temizle" class="bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 active:scale-[0.98] font-semibold rounded-2xl p-3 text-sm shadow-sm transition-all flex items-center justify-center shrink-0">
+                    <button type="button" onclick="showDeleteConfirmModal()" title="Tüm bilgileri temizle" class="bg-[var(--event-terracotta-bg)] hover:bg-[var(--event-terracotta)]/20 text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/30 active:scale-[0.98] font-semibold rounded-2xl p-3 text-sm shadow-sm transition-all flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-trash-can text-base"></i>
                     </button>
                 </div>
@@ -395,6 +396,7 @@
                 </div>
             </div>
         </section>
+    </form>
     </main>
 
     <!-- ODA MODALI -->
@@ -763,10 +765,15 @@ steradin 32mg`;
         // Mobil tarayıcının "Kişiyi doldur / Doldur" önerilerini azaltmak için
         function autofillKapat(el) {
             if (!el) return;
-            el.setAttribute('autocomplete', 'off');
+            // Chrome isim alanlarında "off"u yok sayar; "new-password" kişi önerisini keser
+            el.setAttribute('autocomplete', el.id === 'inputAdSoyad' ? 'new-password' : 'off');
             el.setAttribute('autocapitalize', 'off');
             el.setAttribute('autocorrect', 'off');
             el.setAttribute('spellcheck', 'false');
+            // Şifre yöneticileri / klavye önerileri için ek sinyaller
+            el.setAttribute('data-lpignore', 'true');
+            el.setAttribute('data-form-type', 'other');
+            el.setAttribute('enterkeyhint', el.tagName === 'TEXTAREA' ? 'done' : 'next');
         }
 
         function autoResizeTextarea(el) {
