@@ -15,7 +15,7 @@ C:\Users\musta\aile-paneli\
 │  ├─ apple-touch-icon.png
 │  └─ favicon-64.png
 ├─ bildirim\           <- telefon bildirim servisi (Cloudflare Worker)
-│  ├─ worker.js        <- 15 dk'da bir çalışır, push gönderir (gizli anahtar YOK)
+│  ├─ worker.js        <- 15 dk'da bir cron + MiniÇiz anlık push (gizli anahtar YOK)
 │  └─ KURULUM.md       <- adım adım kurulum
 └─ pages\              <- uygulama sayfaları (ayrı ayrı)
    ├─ ecza.html
@@ -25,6 +25,7 @@ C:\Users\musta\aile-paneli\
    ├─ sinema.html
    ├─ televizyon.html
    ├─ etkinlikler.html
+   ├─ miniciz.html
    └─ nobettakip.html
 ```
 
@@ -69,6 +70,23 @@ Yeni sayfa eklemek için:
 - `#ecza` → ecza dolabı
 - Telefonun geri tuşu ve tarayıcı geri tuşu çalışır.
 - Alt sayfadayken header'da "Geri" butonu çıkar.
+- `#miniciz?paylasim=1` → MiniÇiz'i eşinden gelen çizimle açar (bildirimden gelince).
+
+## MiniÇiz — çizim gönderme
+
+- Sol menüden **MiniÇiz** açılır. Kalem/Silgi/Geri/İleri/Temizle/**Gönder** araçları vardır.
+- Çizim önce kendi tarayıcısında `localStorage`'a kaydedilir; sayfadan çıkıp geri gelince durur.
+- **Gönder**:
+  1. Çizimi Firebase'de **tek** yuvaya yazar: `/MiniCiz` → `{ gonderen, cizim, zaman }`.
+  2. Cloudflare Worker'daki `/miniciz` endpoint'ini çağırır.
+  3. Worker, gönderen cihaz **dışındaki** aboneliklere anlık Web Push atar.
+  4. İkinci gönderim aynı yuvanın üzerine yazar → önceki çizim silinmiş olur.
+- Resim push mesajının içinde **gitmez** (push sınırı küçüktür). Bildirimde sadece "MiniÇiz aç" bilgisi vardır; MiniÇiz açılınca çizimi Firebase'den okur.
+- Aynı bildirim etiketi (`miniciz-paylasim`) kullanılır: yeni gönderim telefondaki eski bildirimin yerine geçer.
+- Bildirime dokununca `#miniciz?paylasim=1` açılır, gelen çizim salt okunur olarak gösterilir ve "Eşinin gönderdiği" etiketi konur.
+- **Kendi çizimim** düğmesi senin yerel taslağına döner; gelen çizim senin çizimine karışmaz.
+- İlk gönderimde Worker adresi sorulur (sağ üstteki dişliyle değiştirilebilir). Adres `miniciz:worker:v1` anahtarıyla tarayıcıda saklanır.
+- Anlık MiniÇiz push'ı **00:00–09:00 sessiz saat kuralından etkilenmez**; kullanıcı gönder diye bastığı için hemen gider.
 
 ## Alt sayfa (pages/*.html) kuralları
 
@@ -77,6 +95,43 @@ Yeni sayfa eklemek için:
 - Arka plan `#F7F4EF` (tema arka plan) olsun ki geçiş göze batmasın.
 - Tailwind kullanacaksan CDN + `tema` renk config'ini `index.html`'den kopyala.
 - iframe'den çıkınca sayfa DOM'dan silinir → timer/listener'lar otomatik temizlenir.
+
+## Etkinlik kategorileri
+
+Tek yerde tanımlı: `pages/etkinlikler.html`
+
+- `#e-tur` select (5 seçenek) → hangi kategori seçilebiliyor
+- `turRenkleri` haritası → etiketin rengi
+- Bilinmeyen/eski bir `tur` değeri gelirse otomatik **Genel** rengine düşer (veri bozulmaz)
+
+| Kategori | Renk | Ton |
+|---|---|---|
+| Genel | `#8A9A86` | adaçayı |
+| Yıl Dönümü | `#C86D51` | kiremit |
+| Doğum Günü | `#AE5567` | gül kurusu |
+| Ödeme | `#8A6C31` | hardal |
+| Diğer | `#7D6A5C` | sıcak kahve-gri |
+
+- Yeni kategori eklemek: select'e bir `<option>` + `turRenkleri`'ne bir satır. Renk sınıflarını **gövdedeki gizli `<span>`** içine de ekle (Tailwind JIT ilk çizimde üretsin).
+- Etkinlik formunda **kişi alanı yok** (kaldırıldı). Alan sırası: **Etkinlik adı → Not → Kategori → Tarih + Saat → Yinele**.
+- Saat kutusu her açılışta **09:00** gelir, istenirse değiştirilir.
+
+## Etkinlik tekrarı
+
+Veri modeli: `tekrar: { birim: 'gun' | 'hafta' | 'ay' | 'yil', deger: 1..120 }` + isteğe bağlı `bitisTarihi: 'YYYY-MM-DD'` (arayüzde "Geçerlilik").
+
+- Eski kayıtlar hâlâ `yilTekrar: true` ile okunur (yıllık tekrar sayılır).
+- Yıllık tekrarda `yilTekrar` uyumluluk için yine yazılır; asıl bilgi `tekrar` alanında.
+- Formdaki **Yinele** seçenekleri: **Tek sefer · Her gün · Her hafta · Her ay · Her yıl · Özel aralık**.
+- **Özel aralık:** "Her [6] [ay] bir" → 1–120 gün/hafta/ay/yıl. 6 aylık, 15 yıllık gibi taksitler buradan girilir.
+- **Geçerlilik:** tekrarlayan kayıtlarda görünür. `Süresiz` · `Süreli` ("[6] [ay] boyunca geçerli") · `Belirli tarihe kadar` (tarih seç).
+- Kaydederken geçerlilik tarihi **başlangıç tarihine süre eklenerek** hesaplanır ve `bitisTarihi` olarak saklanır. Örn. 1 Aralık 2026 + 2 yıl = 1 Aralık 2028.
+- Geçerlilik bittiğinde (ya da sıradaki tekrar geçerliliği aşıyorsa) kayıt **"Tamamlandı"** rozetiyle **Geçmiş**'e taşınır, bildirim üretmez.
+- Tarih hesabı **orijinal güne sabitlenir** (mutlak ay indeksi): 31 Ocak + 1 ay = 28 Şubat, sonraki ay yine 31'i değil, hep ayın son günü. Tek istisna 29 Şubat → 1 Mart.
+- Gün/hafta tekrarı sabit gün adımıyla ilerler.
+- Etiketler: "Her 6 ay", "Her 15 ay", yıllıkta "Her yıl · N. yıl" (kategori Doğum Günü ise "N. yaş"). Geçerliliği olan serilerde alt satırda "· geçerlilik 1 Mayıs 2027" görünür.
+- Süresiz tekrarlayan etkinlik asla "Geçmiş"e düşmez; bir sonraki tarih hesaplanır.
+- Aynı mantık ana sayfadaki bildirim panelinde de var (`bildirimSonrakiTarih`, `bildirimAyTarih`, `bildirimBitisTarihi`).
 
 ## Ana sayfa davranışları
 
@@ -102,17 +157,27 @@ Site kapalıyken de telefona bildirim gider. Üç parça:
 
 1. **`sw.js` + `manifest.json`** (bu projede): tarayıcı bildirimi gösterir. iOS'ta push sadece **ana ekrana eklenmiş** uygulamada çalışır ve izin **dokunmayla** istenir.
 2. **`index.html` → bildirim paneli**: en altta "Telefona bildirim gönder" düğmesi. İzin verilince abonelik Firebase `/PushAbonelikleri/{cihazId}` altına `{ endpoint, keys{p256dh,auth}, cihaz }` olarak yazılır. Kapatmak istersen düğmeye tekrar dokun (onay ister).
-3. **`bildirim/worker.js` → Cloudflare Worker**: `*/15 * * * *` cron ile çalışır, `/IlacTakip`'i okur, push gönderir. Kurulum: `bildirim/KURULUM.md`.
+3. **`bildirim/worker.js` → Cloudflare Worker**: `*/15 * * * *` cron ile çalışır; `/IlacTakip`, `/Etkinlikler`, `/HavaYerleri` okur, push gönderir. Kurulum: `bildirim/KURULUM.md`.
+
+Bildirim takvimi (TR saati, hepsi varsayılan; `HAVA_SAAT` / `BILDIRIM_SAAT` ile değişir):
+
+| Saat | Ne | Kural | Mükerrer anahtarı |
+|---|---|---|---|
+| 09:00 | Hava durumu | Ana sayfada kalpli şehir, günde 1 | `/BildirimGecmisi/hava/{YYYY-MM-DD}` |
+| 10:00 | İlaç | SKT'ye **1 hafta** kala **1 kez** (7 günden az kaldıysa ilk turda) | `.../ilac/{id}__{SKT}__7gun` |
+| 10:00 | Yıllık etkinlik | **1 hafta önce** + **1 gün önce** | `.../etkinlik/{id}__{tarih}__7` ve `__1` |
+| 10:00 | Diğer etkinlik | **1 gün önce** | `.../etkinlik/{id}__{tarih}__1` |
 
 Kurallar:
 
-- **İlaç SKT:** 30 gün kala, 7, 3, 1, günü ve süresi geçince **birer kez**.
-- **Sessiz saat:** 00:00–08:59 arası gönderim yok; birikenler 09:00'daki ilk turda **tek özet** olarak gider.
-- 1 bildirim varsa tek tek, birden fazlaysa tek özet gider.
-- Aynı eşik tekrar gönderilmez: `/BildirimGecmisi/ilac/{ilaçId}__{SKT}__{eşik}` altına not düşülür.
-- Ölmüş abonelik (404/410) otomatik silinir.
+- Etkinlik tarihi ana sayfayla **aynı** sabitlenmiş ay matematiğiyle hesaplanır (`sonrakiTarih`), `bitisTarihi` geçmişse bildirim üretilmez. Eski `yilTekrar: true` kayıtları yıllık sayılır.
+- Saat kapısı: hava sadece **09:00** turunda, ilaç/etkinlik sadece **10:00** turunda denenir. 15 dakikalık cron sayesinde saat başı 4 deneme hakkı var.
+- **Sessiz saat:** 00:00–09:00 arası gönderim yok.
+- 1 bekleyen varsa tek tek, birden fazlaysa **tip başına tek özet** gider (hava / etkinlik / ilaç ayrı).
+- Ölmüş abonelik (404/410) otomatik silinir; hiçbir cihaza gitmeyen bildirim geçmişe yazılmaz (sonraki turda tekrar denenir).
 - `VAPID_JWK` gizli anahtarı **proje dışında**: `C:\Users\musta\aile-paneli-ozel\vapid-anahtar.txt` → Cloudflare'de secret olarak durur, repoya girmez.
-- Yeni kural (etkinlik, nöbet vb.) eklemek `worker.js` içinde tek fonksiyon + tek satır.
+- Teşhis: `GET /` kuralları gösterir, `GET /bekleyen?token=...&saat=10` **göndermeden** listeyi gösterir.
+- Yeni kural eklemek: `worker.js` içinde bir fonksiyon + `bildirimleriHazirla()` içine bir `mesajaCevir(...)` satırı.
 
 ## Tema renkleri
 

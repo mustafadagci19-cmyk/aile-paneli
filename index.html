@@ -148,6 +148,7 @@
     <div class="p-3 flex-1 overflow-y-auto space-y-1">
       <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-tema-arkaPlan text-tema-yazi">Ana Sayfa</button>
       <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Etkinlikler</button>
+      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">MiniÇiz</button>
     </div>
   </aside>
 
@@ -669,15 +670,78 @@
         return new Date(yil, ay - 1, gun);
       }
 
+      // Tekrar bilgisi: yeni kayıtlarda { birim, deger }, eskilerde yilTekrar
+      function bildirimTekrarBilgisi(etk) {
+        if (!etk) return null;
+        const birimler = { gun: 'gun', hafta: 'hafta', ay: 'ay', yil: 'yil' };
+        if (etk.tekrar && etk.tekrar.birim && birimler[etk.tekrar.birim]) {
+          const deger = Math.max(1, Math.min(120, Number(etk.tekrar.deger) || 1));
+          return { birim: etk.tekrar.birim, deger };
+        }
+        if (etk.yilTekrar) return { birim: 'yil', deger: 1 };
+        return null;
+      }
+
+      // Bitiş tarihi: seri tamamlandıysa bildirim gösterilmez
+      function bildirimBitisTarihi(etk) {
+        if (!etk || !etk.bitisTarihi) return null;
+        const [y, m, g] = String(etk.bitisTarihi).split('-').map(Number);
+        if (!y || !m || !g) return null;
+        return bildirimGuvenliTarih(y, m, g);
+      }
+
+      // Mutlak ay indeksinden tarih üret. Gün o ayda yoksa ayın son günü
+      // (31 Ocak + 1 ay = 28 Şubat). Tek istisna: 29 Şubat → 1 Mart.
+      function bildirimAyTarih(mutlakAy, gun) {
+        const y = Math.floor(mutlakAy / 12);
+        const m = mutlakAy - y * 12;
+        const ayGun = new Date(y, m + 1, 0).getDate();
+        if (gun <= ayGun) return new Date(y, m, gun);
+        if (gun === 29 && m === 1) return new Date(y, m, ayGun + 1);
+        return new Date(y, m, ayGun);
+      }
+
       function bildirimSonrakiTarih(etk) {
         if (!etk || !etk.tarih) return null;
         const [y, m, g] = String(etk.tarih).split('-').map(Number);
         if (!y || !m || !g) return null;
-        if (!etk.yilTekrar) return bildirimGuvenliTarih(y, m, g);
+
+        const taban = bildirimGuvenliTarih(y, m, g);
+        const tek = bildirimTekrarBilgisi(etk);
+        if (!tek) return taban; // tek seferlik: yazılan tarih neyse o
+
         const bugun = bildirimGunuBaslangici();
-        let d = bildirimGuvenliTarih(bugun.getFullYear(), m, g);
-        if (d < bugun) d = bildirimGuvenliTarih(bugun.getFullYear() + 1, m, g);
-        return d;
+        const d = new Date(taban);
+        if (d >= bugun) return d;
+
+        // Gün / hafta: sabit gün adımı
+        if (tek.birim === 'gun' || tek.birim === 'hafta') {
+          const adimGun = tek.birim === 'gun' ? tek.deger : tek.deger * 7;
+          const fark = Math.floor((bugun - d) / 86400000);
+          const atla = Math.floor((fark - 1) / adimGun);
+          if (atla > 0) d.setDate(d.getDate() + atla * adimGun);
+          let guvenlik = 0;
+          while (d < bugun && guvenlik < 5000) {
+            d.setDate(d.getDate() + adimGun);
+            guvenlik++;
+          }
+          return d;
+        }
+
+        // Ay / yıl: başlangıç ayına sabitlenmiş adımlar (kayma yapmaz)
+        const ilkAy = y * 12 + (m - 1);
+        const adimAy = tek.birim === 'ay' ? tek.deger : tek.deger * 12;
+        const kabacaAy = (bugun.getFullYear() - y) * 12 + (bugun.getMonth() - (m - 1));
+        let n = kabacaAy > adimAy ? Math.max(0, Math.floor(kabacaAy / adimAy) - 1) : 0;
+
+        let sonuc = bildirimAyTarih(ilkAy + n * adimAy, g);
+        let guvenlik = 0;
+        while (sonuc < bugun && guvenlik < 2000) {
+          n++;
+          sonuc = bildirimAyTarih(ilkAy + n * adimAy, g);
+          guvenlik++;
+        }
+        return sonuc;
       }
 
       function bildirimIlacKalanGun(sktStr) {
@@ -749,14 +813,18 @@
             if (!etk || typeof etk !== 'object') return;
             const d = bildirimSonrakiTarih(etk);
             if (!d) return;
+
+            // Bitişli seriler: son tekrar geçtiyse artık bildirim yok
+            const bitis = bildirimBitisTarihi(etk);
+            if (bitis && d > bitis) return;
+
             if (d < bugun || d > sonSinir) return;
 
             const fark = Math.round((d - bugun) / 86400000);
-            const kisi = etk.kisi || 'Aile';
             liste.push({
               tip: 'etkinlik',
               baslik: etk.baslik || 'Etkinlik',
-              alt: fark === 0 ? `Bugün · ${kisi}` : fark === 1 ? `Yarın · ${kisi}` : `${fark} gün sonra · ${kisi}`,
+              alt: fark === 0 ? 'Bugün' : fark === 1 ? 'Yarın' : `${fark} gün sonra`,
               detay: `${d.getDate()} ${BILDIRIM_AYLAR[d.getMonth()]}${etk.saat ? ' · ' + etk.saat : ''}`,
               gun: fark,
               sayfa: 'etkinlikler'
@@ -1090,13 +1158,17 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
 
-        // Bildirime dokununca ilgili sayfaya git
+        // Bildirime dokununca ilgili sayfaya git (?paylasim=1 gibi sorguları da taşı)
         navigator.serviceWorker.addEventListener('message', (e) => {
           const veri = e.data || {};
           if (veri.tip !== 'git' || !veri.yol) return;
-          const parca = String(veri.yol).split('#')[1];
-          const hedef = parca ? `#${parca}` : '#ana';
-          if (window.location.hash !== hedef) window.location.hash = hedef;
+          const parca = String(veri.yol).split('#')[1] || 'ana';
+          const hedef = `#${parca}`;
+          if (window.location.hash !== hedef) {
+            try { history.replaceState({ sayfa: parca }, '', hedef); }
+            catch (err) { window.location.hash = hedef; }
+          }
+          if (typeof window.sayfaAc === 'function') window.sayfaAc(parca, false);
         });
 
         // Abonelik duruyorsa kaydı sessizce tazele
@@ -1151,6 +1223,8 @@
             sayfaAc('ana');
           } else if (etiket === 'Etkinlikler') {
             sayfaAc('etkinlikler');
+          } else if (etiket === 'MiniÇiz') {
+            sayfaAc('miniciz');
           } else {
             toastGoster(`${etiket} yakında...`);
           }
@@ -2571,7 +2645,8 @@
         'Sinema Kutusu':     { ad: 'sinema',    baslik: 'Sinema Kutusu',     dosya: 'pages/sinema.html' },
         'Televizyon':        { ad: 'televizyon',baslik: 'Televizyon',        dosya: 'pages/televizyon.html' },
         'Nöbet Takip':       { ad: 'nobettakip',baslik: 'Nöbet Takip',       dosya: 'pages/nobettakip.html' },
-        'Etkinlikler':       { ad: 'etkinlikler',baslik: 'Etkinlikler',      dosya: 'pages/etkinlikler.html' }
+        'Etkinlikler':       { ad: 'etkinlikler',baslik: 'Etkinlikler',      dosya: 'pages/etkinlikler.html' },
+        'MiniÇiz':           { ad: 'miniciz',    baslik: 'MiniÇiz',          dosya: 'pages/miniciz.html' }
       };
 
       const anaSayfaEl = document.getElementById('ana-sayfa');
@@ -2597,8 +2672,15 @@
 
       // Global yapıyoruz ki HTML içinden de çağrılabilsin (örn: onclick="sayfaAc('ana')")
       window.sayfaAc = function sayfaAc(ad, gecmisEkle = true) {
-        let uygulama = ad === 'ana' ? null : uygulamaBul(ad);
-        if (!uygulama) ad = 'ana';
+        // Hash içindeki sorguyu da taşı: #miniciz?paylasim=1
+        const parcalar = String(ad || 'ana').split('?');
+        const sayfaAdi = parcalar[0] || 'ana';
+        const sorgu = parcalar.slice(1).join('?');
+        const tamAd = sorgu ? `${sayfaAdi}?${sorgu}` : sayfaAdi;
+
+        let uygulama = sayfaAdi === 'ana' ? null : uygulamaBul(sayfaAdi);
+        if (!uygulama) { ad = 'ana'; }
+        else { ad = tamAd; }
 
         if (!uygulama) {
           if (anaSayfaEl) anaSayfaEl.classList.remove('hidden');
@@ -2618,8 +2700,9 @@
               toastGoster(`${uygulama.baslik} henüz eklenmedi`);
               ad = 'ana';
             } else {
+              const dosya = sorgu ? `${uygulama.dosya}?${sorgu}` : uygulama.dosya;
               uygulamaKapEl.innerHTML = `
-                <iframe src="${uygulama.dosya}" title="${uygulama.baslik}"
+                <iframe src="${dosya}" title="${uygulama.baslik}"
                         class="w-full block border-0 bg-tema-arkaPlan"></iframe>`;
               uygulamaKapEl.classList.remove('hidden');
               const yeniIframe = uygulamaKapEl.querySelector('iframe');
@@ -2644,6 +2727,11 @@
 
       // Tarayıcı/telefon geri tuşu
       window.addEventListener('popstate', () => {
+        sayfaAc((location.hash || '#ana').slice(1), false);
+      });
+
+      // Doğrudan adres çubuğundan / bildirimden gelen hash değişimleri
+      window.addEventListener('hashchange', () => {
         sayfaAc((location.hash || '#ana').slice(1), false);
       });
 
