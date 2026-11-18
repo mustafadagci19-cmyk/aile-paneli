@@ -113,7 +113,8 @@ Tek yerde tanımlı: `pages/etkinlikler.html`
 | Diğer | `#7D6A5C` | sıcak kahve-gri |
 
 - Yeni kategori eklemek: select'e bir `<option>` + `turRenkleri`'ne bir satır. Renk sınıflarını **gövdedeki gizli `<span>`** içine de ekle (Tailwind JIT ilk çizimde üretsin).
-- Etkinlik formunda **kişi alanı yok** (kaldırıldı). Alan sırası: **Etkinlik adı → Not → Kategori → Tarih + Saat → Yinele**.
+- Etkinlik formunda **kişi alanı yok** (kaldırıldı). Alan sırası: **Etkinlik adı → Not → Kategori → Tarih + Saat → Hatırlat → Yinele**.
+- **Hatırlat:** **1 hafta önce / 3 gün önce / 1 gün önce** çoklu seçilebilir. Seçim yapılmasa bile etkinlik **o gün** mutlaka hatırlatılır. Kayıtta `hatirlatici: [7,3,1]` olarak saklanır; eski kayıtlarda alan yoksa sadece o gün hatırlatılır.
 - Saat kutusu her açılışta **09:00** gelir, istenirse değiştirilir.
 
 ## Etkinlik tekrarı
@@ -165,15 +166,15 @@ Bildirim takvimi (TR saati, hepsi varsayılan; `HAVA_SAAT` / `BILDIRIM_SAAT` ile
 |---|---|---|---|
 | 09:00 | Hava durumu | Ana sayfada kalpli şehir, günde 1 | `/BildirimGecmisi/hava/{YYYY-MM-DD}` |
 | 10:00 | İlaç | SKT'ye **1 hafta** kala **1 kez** (7 günden az kaldıysa ilk turda) | `.../ilac/{id}__{SKT}__7gun` |
-| 10:00 | Yıllık etkinlik | **1 hafta önce** + **1 gün önce** | `.../etkinlik/{id}__{tarih}__7` ve `__1` |
-| 10:00 | Diğer etkinlik | **1 gün önce** | `.../etkinlik/{id}__{tarih}__1` |
+| 10:00 | Etkinlik | Formda seçili günler (1 hafta / 3 gün / 1 gün önce) + **o gün**; her etkinlik ayrı bildirim | `.../etkinlik/{id}__{tarih}__hat{0\|1\|3\|7}` |
 
 Kurallar:
 
-- Etkinlik tarihi ana sayfayla **aynı** sabitlenmiş ay matematiğiyle hesaplanır (`sonrakiTarih`), `bitisTarihi` geçmişse bildirim üretilmez. Eski `yilTekrar: true` kayıtları yıllık sayılır.
+- Etkinlik tarihi ana sayfayla **aynı** sabitlenmiş ay matematiğiyle hesaplanır (`sonrakiTarih`), `bitisTarihi` geçmişse bildirim üretilmez. Hatırlatma günleri `hatirlatici` alanından okunur; o gün (0) her etkinliğe eklenir. Eski `yilTekrar: true` kayıtları tekrar tarihi için yıllık sayılır, bildirim kuralına artık etkisi yoktur.
 - Saat kapısı: hava sadece **09:00** turunda, ilaç/etkinlik sadece **10:00** turunda denenir. 15 dakikalık cron sayesinde saat başı 4 deneme hakkı var.
 - **Sessiz saat:** 00:00–09:00 arası gönderim yok.
-- 1 bekleyen varsa tek tek, birden fazlaysa **tip başına tek özet** gider (hava / etkinlik / ilaç ayrı).
+- Hava ve ilaç birden fazlaysa **tek özet** gider; **etkinlikler her zaman ayrı ayrı** bildirilir (hiçbiri atlanmasın diye).
+- Etkinlik bildirimine dokununca uygulama doğrudan **Etkinlikler** ekranını (`/#etkinlikler`) açar.
 - Ölmüş abonelik (404/410) otomatik silinir; hiçbir cihaza gitmeyen bildirim geçmişe yazılmaz (sonraki turda tekrar denenir).
 - `VAPID_JWK` gizli anahtarı **proje dışında**: `C:\Users\musta\aile-paneli-ozel\vapid-anahtar.txt` → Cloudflare'de secret olarak durur, repoya girmez.
 - Teşhis: `GET /` kuralları gösterir, `GET /bekleyen?token=...&saat=10` **göndermeden** listeyi gösterir.
