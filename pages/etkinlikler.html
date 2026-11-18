@@ -181,8 +181,6 @@
             <span class="text-[11px] text-tema-yaziAcik shrink-0">bir</span>
           </div>
 
-          <p id="e-tekrar-ipucu" class="text-[10px] leading-snug text-tema-yaziAcik"></p>
-
           <!-- Geçerlilik: süresiz / 6 ay boyunca / belirli tarihe kadar -->
           <div id="e-bitis" class="hidden pt-2 border-t border-tema-kenar/80 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
@@ -213,7 +211,6 @@
                      class="flex-1 min-w-0 text-[12px] bg-tema-kart border border-tema-kenar rounded-lg px-2 py-1.5 text-tema-yazi focus:outline-none focus:border-tema-menu">
             </div>
 
-            <p id="e-bitis-ipucu" class="text-[10px] leading-snug text-tema-yaziAcik"></p>
           </div>
         </div>
 
@@ -300,7 +297,6 @@
     const ozelAlanEl = document.getElementById('e-ozel');
     const tekrarDegerEl = document.getElementById('e-tekrar-deger');
     const tekrarBirimEl = document.getElementById('e-tekrar-birim');
-    const tekrarIpucuEl = document.getElementById('e-tekrar-ipucu');
     const bitisAlanEl = document.getElementById('e-bitis');
     const bitisTurEl = document.getElementById('e-bitis-tur');
     const bitisSureEl = document.getElementById('e-bitis-sure');
@@ -308,7 +304,6 @@
     const bitisBirimEl = document.getElementById('e-bitis-birim');
     const bitisTarihAlanEl = document.getElementById('e-bitis-tarih-alan');
     const bitisTarihEl = document.getElementById('e-bitis-tarih');
-    const bitisIpucuEl = document.getElementById('e-bitis-ipucu');
     const yaklasanListe = document.getElementById('yaklasan-liste');
     const gecmisListe = document.getElementById('gecmis-liste');
     const gecmisSayacEl = document.getElementById('gecmis-sayac');
@@ -600,22 +595,6 @@
         ozelAlanEl.classList.toggle('flex', secim === 'ozel');
       }
       bitisAlaniniGuncelle();
-      if (!tekrarIpucuEl) return;
-
-      const tek = tekrarSecimOku();
-      let metin;
-      if (!tek) {
-        metin = '';
-      } else {
-        metin = `${tekrarMetni(tek)} yinelenir. Tarihe başlangıç gününü yaz`;
-        if (turEl && turEl.value === 'Doğum Günü' && tek.birim === 'yil' && tek.deger === 1) {
-          metin += ' (doğum tarihini yaz, yaş otomatik hesaplanır)';
-        } else if (turEl && turEl.value === 'Yıl Dönümü' && tek.birim === 'yil' && tek.deger === 1) {
-          metin += ' (evlilik/tanışma tarihini yaz, kaçıncı yıl otomatik hesaplanır)';
-        }
-        metin += '.';
-      }
-      tekrarIpucuEl.textContent = metin;
     }
 
     if (tekrarTurEl) tekrarTurEl.addEventListener('change', tekrarAlaniniGuncelle);
@@ -673,23 +652,6 @@
         bitisTarihAlanEl.classList.toggle('hidden', secim.tur !== 'tarih');
         bitisTarihAlanEl.classList.toggle('flex', secim.tur === 'tarih');
       }
-      if (!bitisIpucuEl) return;
-
-      if (!tekrarVar) { bitisIpucuEl.textContent = ''; return; }
-      if (secim.tur === 'yok') {
-        bitisIpucuEl.textContent = 'Süresiz yinelenir, "Geçmiş"e düşmez.';
-        return;
-      }
-
-      const bitis = bitisTarihiHesapla();
-      if (!bitis) { bitisIpucuEl.textContent = 'Geçerlilik tarihini seç.'; return; }
-
-      const [by, bm, bg] = bitis.split('-').map(Number);
-      const sinir = guvenliTarih(by, bm, bg);
-      const son = sonAdim({ tarih: tarihEl ? tarihEl.value : '', tekrar: tekrarSecimOku() }, sinir);
-      const bitisMetni = `${bg} ${aylar[bm - 1]} ${by}`;
-      const sonMetni = son ? ` Son tekrar: ${son.getDate()} ${aylar[son.getMonth()]} ${son.getFullYear()}.` : '';
-      bitisIpucuEl.textContent = `${bitisMetni} tarihine kadar geçerli.${sonMetni} Sonrasında "Tamamlandı" olarak Geçmiş'e taşınır.`;
     }
 
     if (bitisTurEl) bitisTurEl.addEventListener('change', bitisAlaniniGuncelle);
