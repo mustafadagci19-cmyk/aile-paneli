@@ -23,11 +23,12 @@ C:\Users\musta\aile-paneli\
    ├─ alparslan.html
    ├─ klinik.html
    ├─ sinema.html
-   ├─ televizyon.html
    ├─ etkinlikler.html
    ├─ miniciz.html
    └─ nobettakip.html
 ```
+
+> 📺 **Televizyon:** Eski `pages/televizyon.html` kaldırıldı. Yeni uygulama `tv-app/` klasöründe, ayrı Vercel projesi olarak **https://aile-tv.vercel.app** adresinde çalışıyor. Paneldeki TV kartı bu adrese yönlenir. Kanal listesi Firebase `TVKanallari` düğümünde tutulur.
 
 ## İkon
 
