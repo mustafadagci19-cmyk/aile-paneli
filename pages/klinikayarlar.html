@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Klinik Ayarlar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #FAF7F2;
+            --bg-card: #FFFDF9;
+            --shadow-card: 0 4px 12px rgba(61, 50, 44, 0.06);
+            --nav-sage: #8FA691;
+            --nav-sage-dark: #748C76;
+            --nav-sage-light: #E8EFE9;
+            --cal-beige: #EFECE6;
+            --cal-soft-green: #C5D3C6;
+            --event-terracotta: #C86D51;
+            --event-terracotta-bg: #F8ECE8;
+            --text-primary: #3D322C;
+            --text-secondary: #6E615A;
+            --border-color: #E6E0D6;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        input, textarea, button, select { font-size: 16px !important; }
+        textarea.ayar-metin { line-height: 1.55; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col select-none">
+
+    <!-- TOAST -->
+    <div id="toastNotification" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[var(--text-primary)] text-[var(--bg-card)] px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm font-medium border border-[var(--border-color)]">
+            <div id="toastIcon" class="w-7 h-7 rounded-full bg-[var(--cal-soft-green)]/30 text-[var(--cal-soft-green)] flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-xs"></i></div>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-color)] px-4 py-2.5 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <button onclick="klinigeDon()" class="w-9 h-9 rounded-xl bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] border border-[var(--border-color)] flex items-center justify-center shrink-0 active:scale-95 transition-all" title="Klinik Monitöre Dön">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <div class="min-w-0">
+                <div class="text-[13px] font-extrabold leading-tight truncate flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-[var(--nav-sage)] text-xs"></i>
+                    <span>Klinik Ayarları</span>
+                </div>
+            </div>
+        </div>
+        <div id="dbDurum" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-lg px-2 py-1 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage-dark)] animate-pulse"></span>
+            <span>Firebase</span>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-32">
+
+        <!-- BİLGİ -->
+        <div class="bg-[var(--nav-sage-light)]/60 border border-[var(--nav-sage)]/25 rounded-2xl p-3 mb-2.5 flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-info text-[var(--nav-sage-dark)] text-sm mt-0.5 shrink-0"></i>
+            <div class="text-[11px] leading-relaxed text-[var(--text-secondary)] font-medium">
+                Buradaki listeler <b class="text-[var(--text-primary)]">Klinik Monitör</b> formundaki öneri alanlarında kullanılır.
+                Her satıra bir seçenek yaz. Değişiklikler Firebase <span class="font-mono">HastaTakip/ayarlar</span> düğümüne kaydedilir.
+            </div>
+        </div>
+
+        <div id="ayarListesi" class="space-y-2.5"></div>
+
+        <div class="mt-3">
+            <button onclick="ayarlariKaydet()" id="btnAyarKaydet" class="w-full bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-semibold rounded-2xl py-3 text-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 shadow-md">
+                <i class="fa-solid fa-floppy-disk"></i><span>Kaydet</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- KAYDET ÇUBUĞU -->
+    <div id="kaydetCubugu" class="fixed left-0 right-0 bottom-4 z-40 px-3 invisible opacity-0 translate-y-3 transition-all duration-200">
+        <div class="max-w-[600px] mx-auto bg-[var(--text-primary)] text-[var(--bg-card)] rounded-2xl shadow-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold flex items-center gap-1.5 min-w-0">
+                <i class="fa-solid fa-circle-exclamation text-[var(--alert-pale-yellow)] text-xs shrink-0"></i>
+                <span class="truncate">Kaydedilmemiş değişiklik</span>
+            </span>
+            <button type="button" onclick="ayarlariKaydet()" class="bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] text-xs font-bold rounded-xl px-3 py-1.5 active:scale-95 transition-all shrink-0">Kaydet</button>
+        </div>
+    </div>
+
+    <script>
+        const AYARLAR_FIREBASE = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/ayarlar.json';
+
+        const VARSAYILANLAR = {
+            infuzyonList: 'izotonik\nizolen\n%5 dextroze\n%10 dextroze\n%20 dextroze\n%5dextroze %0.2 Nacl\n%5dextroze %0.9 Nacl\n%5dextroze %0.45 Nacl\nlaktatlı ringer\n%3 hipertonik\ntpn/kabiven/oliclinomel/perievilo/\nLasix/furosemid\nHumulin-R/kristalize insülin\nmorfin\ntalinat/fentanil\nprecedex/desktomid/precedex/semotidin\ndormicum/sedever/zolamid\npropofol\ndobutamin\ndopamin/dopadren\nsteradin 8mg\nsteradin 16mg\nsteradin 32mg\nProgas/Panto\nPerlinganit',
+            beslenmeNot: 'Nutrison Cubison\nNutrison Peptisurb\nİmpact glutamine\nİmpact enteral\nOxepa\nGlucerna select\nResource protein\nGlucerna advance',
+            basiYarasi: 'Sağ oksipital\nSol oksipital\nSağ kulak\nSol kulak\nSağ skapula\nSol skapula\nSağ dirsek\nSol dirsek\nSağ trokanter\nSol trokanter\nSağ diz\nSol diz\nSağ ayak bileği\nSol ayak bileği\nSağ topuk\nSol topuk\nSakrum\nKoksiks\nSağ iskial\nSol iskial',
+            hikayeler: 'Diyabet (DM)\nHipertansiyon (HT)\nKoroner arter hastalığı (KAH)\nCABG\nKalp yetmezliği\nKOAH\nAstım\nKronik böbrek hastalığı\nDiyaliz\nSerebrovasküler hastalık\nMalignansi\nAmeliyat öyküsü\nTrakeostomi'
+        };
+
+        const ALANLAR = [
+            { key: 'infuzyonList', baslik: 'İnfüzyonlar', ikon: 'fa-syringe', aciklama: 'İnfüzyon satırlarındaki ilaç adı önerileri.' },
+            { key: 'beslenmeNot', baslik: 'Beslenme Notu', ikon: 'fa-utensils', aciklama: 'Beslenme alanı, combobox altındaki not önerileri.' },
+            { key: 'basiYarasi', baslik: 'Bası Yarası', ikon: 'fa-bandage', aciklama: 'Bası yarası / yaralar alanındaki bölge önerileri.' },
+            { key: 'hikayeler', baslik: 'Hikayeler', ikon: 'fa-book-medical', aciklama: 'Hikayesi alanındaki özgeçmiş önerileri.' }
+        ];
+
+        const $ = id => document.getElementById(id);
+        let formDirty = false, cubukTimer = null, toastTimer = null;
+
+        function showToast(mesaj, hata = false) {
+            const t = $('toastNotification');
+            $('toastMessage').textContent = mesaj;
+            $('toastIcon').className = 'w-7 h-7 rounded-full flex items-center justify-center shrink-0 ' + (hata ? 'bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)]' : 'bg-[var(--cal-soft-green)]/30 text-[var(--cal-soft-green)]');
+            $('toastIcon').innerHTML = `<i class="fa-solid ${hata ? 'fa-triangle-exclamation' : 'fa-check'} text-xs"></i>`;
+            t.classList.remove('-translate-y-16', 'opacity-0');
+            t.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.remove('translate-y-0', 'opacity-100');
+                t.classList.add('-translate-y-16', 'opacity-0');
+            }, 2500);
+        }
+
+        function setDirty(v) {
+            formDirty = !!v;
+            clearTimeout(cubukTimer);
+            const bar = $('kaydetCubugu');
+            if (formDirty) {
+                bar.classList.add('invisible', 'opacity-0', 'translate-y-3');
+                cubukTimer = setTimeout(() => {
+                    bar.classList.remove('invisible', 'opacity-0', 'translate-y-3');
+                }, 2000);
+            } else {
+                bar.classList.add('invisible', 'opacity-0', 'translate-y-3');
+            }
+        }
+
+        function sayacGuncelle(key) {
+            const el = $(`sayac_${key}`);
+            if (!el) return;
+            const adet = $(`ayar_${key}`).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).length;
+            el.textContent = adet + ' seçenek';
+        }
+
+        function alanlariCiz() {
+            $('ayarListesi').innerHTML = ALANLAR.map(a => `
+                <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${a.ikon} text-[10px]"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-[12px] font-extrabold">${a.baslik}</div>
+                            <div class="text-[10px] text-[var(--text-secondary)] font-medium leading-tight">${a.aciklama}</div>
+                        </div>
+                    </div>
+                    <textarea id="ayar_${a.key}" rows="7" spellcheck="false" oninput="setDirty(true); sayacGuncelle('${a.key}')"
+                        class="ayar-metin w-full bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-[12px] outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-mono"></textarea>
+                    <div class="mt-1.5 flex items-center justify-between text-[10px] font-semibold text-[var(--text-secondary)]">
+                        <span>Her satır bir seçenek</span>
+                        <span id="sayac_${a.key}">— seçenek</span>
+                    </div>
+                </section>`).join('');
+        }
+
+        async function ayarlariYukle() {
+            alanlariCiz();
+            ALANLAR.forEach(a => { $(`ayar_${a.key}`).value = VARSAYILANLAR[a.key] || ''; sayacGuncelle(a.key); });
+            try {
+                const res = await fetch(AYARLAR_FIREBASE, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const d = await res.json();
+                if (d && typeof d === 'object') {
+                    ALANLAR.forEach(a => {
+                        const v = d[a.key];
+                        if (typeof v === 'string' && v.trim()) $(`ayar_${a.key}`).value = v;
+                        else if (Array.isArray(v) && v.length) $(`ayar_${a.key}`).value = v.map(x => String(x).trim()).filter(Boolean).join('\n');
+                        sayacGuncelle(a.key);
+                    });
+                }
+            } catch (e) {
+                $('dbDurum').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[var(--event-terracotta)]"></span><span>Çevrimdışı</span>';
+                showToast('Firebase okunamadı, varsayılanlar gösteriliyor.', true);
+            }
+            setDirty(false);
+        }
+
+        async function ayarlariKaydet() {
+            const veri = {};
+            ALANLAR.forEach(a => {
+                veri[a.key] = $(`ayar_${a.key}`).value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join('\n');
+            });
+            const btn = $('btnAyarKaydet');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Kaydediliyor…</span>';
+            try {
+                const res = await fetch(AYARLAR_FIREBASE, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(veri)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                setDirty(false);
+                showToast('Klinik ayarları kaydedildi.');
+            } catch (e) {
+                showToast('Kaydedilemedi. Firebase bağlantısını kontrol et.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Kaydet</span>';
+            }
+        }
+
+        function klinigeDon() {
+            try { if (window.parent && typeof window.parent.sayfaAc === 'function') { window.parent.sayfaAc('klinik'); return; } } catch (e) {}
+            location.hash = '#klinik';
+        }
+
+        window.addEventListener('beforeunload', e => {
+            if (formDirty) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        document.addEventListener('DOMContentLoaded', ayarlariYukle);
+    </script>
+</body>
+</html>

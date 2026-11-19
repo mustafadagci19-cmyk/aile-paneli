@@ -109,6 +109,10 @@
                 <i id="wakeLockIcon" class="fa-solid fa-moon text-[var(--text-secondary)] text-xs"></i>
                 <span id="wakeLockText">Kapalı</span>
             </button>
+
+            <button onclick="parent.sayfaAc('klinikayarlar')" title="Klinik Ayarları" id="btnKlinikAyarlar" class="bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold px-2.5 py-1 rounded-xl border border-[var(--border-color)] transition-all flex items-center justify-center active:scale-95 shadow-xs">
+                <i class="fa-solid fa-gear text-xs"></i>
+            </button>
         </div>
     </header>
 
@@ -135,10 +139,13 @@
                     </div>
                 </div>
 
-                <div id="infuzyonContainer" class="space-y-2"></div>
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İnfüzyonlar</label>
+                    <div id="infuzyonContainer" class="space-y-2"></div>
+                </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
+                    <div class="autocomplete-alan relative">
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Beslenme</label>
                         <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
                             <select id="selectBeslenmeTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
@@ -148,10 +155,11 @@
                                 <option value="Parenteral">Parenteral</option>
                             </select>
                             <div class="flex items-center">
-                                <textarea id="inputBeslenmeNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <textarea id="inputBeslenmeNot" oninput="onBeslenmeNotInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
                                 <button type="button" onclick="clearInput('inputBeslenmeNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 self-start mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>
                         </div>
+                        <div class="beslenme-not-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İdrar</label>
@@ -170,14 +178,18 @@
                     </div>
                 </div>
 
-                <div id="izolasyonContainer" class="space-y-2"></div>
-
                 <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">İzolasyon</label>
+                    <div id="izolasyonContainer" class="space-y-2"></div>
+                </div>
+
+                <div class="autocomplete-alan relative">
                     <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Bası Yarası-Yaralar</label>
                     <div class="hl flex items-start border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                        <textarea id="inputBasiYarasi" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <textarea id="inputBasiYarasi" oninput="onBasiYarasiInput(this)" rows="1" placeholder="Evre/bölge" class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
                         <button type="button" onclick="clearInput('inputBasiYarasi')" class="px-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-3"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
+                    <div class="basi-yarasi-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                 </div>
 
                 <div>
@@ -188,12 +200,13 @@
                     </div>
                 </div>
 
-                <div>
+                <div class="autocomplete-alan relative">
                     <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Hikayesi (kronik hastalık ameliyat vb)</label>
                     <div class="hl relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
-                        <textarea id="inputHikayesi" rows="2" placeholder="Özgeçmiş, ek hastalıklar, ameliyatlar..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 pr-8 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                        <textarea id="inputHikayesi" oninput="onHikayeInput(this)" rows="2" placeholder="Özgeçmiş, ek hastalıklar, ameliyatlar..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 pr-8 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
                         <button type="button" onclick="clearInput('inputHikayesi')" class="absolute top-2.5 right-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><i class="fa-solid fa-xmark text-xs"></i></button>
                     </div>
+                    <div class="hikaye-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -208,7 +221,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="autocomplete-alan relative">
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
                         <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
                             <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
@@ -221,10 +234,10 @@
                             </select>
                             <div class="relative flex items-start ilac-autocomplete-container">
                                 <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                                 <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>
                         </div>
+                        <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
                     </div>
                 </div>
 
@@ -240,9 +253,10 @@
                 </div>
 
                 <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Ek Bilgiler</label>
                     <div class="flex items-center space-x-2">
                         <select id="selectEkBaslik" class="flex-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-2.5 text-xs sm:text-sm outline-none font-medium cursor-pointer focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)]">
-                            <option value="">Ek Bilgiler…</option>
+                            <option value="">Seçiniz</option>
                             <option value="Alerji" id="optAlerji">Alerji</option>
                             <option value="Kısıtlama" id="optKisitlama">Kısıtlama</option>
                             <option value="Ateş" id="optAtes">Ateş</option>
@@ -261,6 +275,7 @@
 
                 <!-- HIZLI NOT ALANI -->
                 <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Hızlı Notlar</label>
                     <div class="flex items-start space-x-2">
                         <div class="hl flex-1 relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
                             <textarea id="inputHizliNot" rows="1" placeholder="Hızlı not yazın..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
@@ -476,7 +491,7 @@
     </div>
 
     <!-- KAYDET ÇUBUĞU (değişiklik varken görünür) -->
-    <div id="kaydetCubugu" class="fixed left-0 right-0 bottom-[84px] z-40 px-3 invisible opacity-0 translate-y-3 transition-all duration-200">
+    <div id="kaydetCubugu" class="fixed left-0 right-0 bottom-[64px] z-40 px-3 invisible opacity-0 translate-y-3 transition-all duration-200">
         <div class="max-w-[600px] mx-auto bg-[var(--text-primary)] text-[var(--bg-card)] rounded-2xl shadow-2xl px-3 py-2 flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold flex items-center space-x-1.5 min-w-0">
                 <i class="fa-solid fa-circle-exclamation text-[var(--alert-pale-yellow)] text-xs shrink-0"></i>
@@ -489,35 +504,44 @@
     </div>
 
     <!-- ALT GEZİNTİ BARI -->
-    <footer class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-2 sm:px-4">
+    <footer class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-1 sm:px-4">
         <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 sm:gap-2">
-            <button onclick="toggleOdaModal(true)" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="fa-solid fa-hospital text-lg mb-1"></i><span class="text-[11px] font-bold">Oda Seçimi</span>
+            <button onclick="toggleOdaModal(true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-hospital text-base mb-0.5"></i><span class="text-[10px] font-bold">Oda Seçimi</span>
             </button>
-            <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
-                <i class="fa-solid fa-user-pen text-lg mb-1"></i><span class="text-[11px] font-bold">Bilgi Girişi</span>
+            <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
+                <i class="fa-solid fa-user-pen text-base mb-0.5"></i><span class="text-[10px] font-bold">Bilgi Girişi</span>
             </button>
-            <button id="btnNavOzet" onclick="switchPage('pageOzet')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="fa-solid fa-file-invoice text-lg mb-1"></i><span class="text-[11px] font-bold">Özet</span>
+            <button id="btnNavOzet" onclick="switchPage('pageOzet')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-file-invoice text-base mb-0.5"></i><span class="text-[10px] font-bold">Özet</span>
             </button>
-            <button id="btnNavNotlar" onclick="switchPage('pageNotlar')" class="flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
-                <i class="fa-solid fa-note-sticky text-lg mb-1"></i><span class="text-[11px] font-bold">Notlar</span>
+            <button id="btnNavNotlar" onclick="switchPage('pageNotlar')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+                <i class="fa-solid fa-note-sticky text-base mb-0.5"></i><span class="text-[10px] font-bold">Notlar</span>
             </button>
         </div>
     </footer>
 
     <script>
         const odaListesi = ['1', '2', '3', '4', '5', '6A', '6B', '7', '8', '9', '10', 'İ1', 'İ2'];
-        const ILAC_LISTESI = [
-            'Noradrenalin', 'Adrenalin', 'Dopamin', 'Dobutamin', 'Propofol',
-            'Fentanil', 'Midazolam', 'Klonidin', 'Remifentanil', 'Rokuronyum',
-            'Atracurium', 'Cisatracurium', 'Vekuronyum', 'Morfin', 'Nitrogliserin',
-            'Perlinganit', 'Nipruss', 'Esmolol', 'Amiodaron', 'Diltiazem',
-            'Furosemid', 'Heparin', 'Clexane', 'Insulin', 'Kalsiyum',
-            'Magnezyum', 'Potasyum', 'Bikarbonat', 'Sodyum Klorür %3', 'Somatostatin'
-        ];
+
+        // Ayarlar listeleri Firebase'den (HastaTakip/ayarlar) yüklenir; bağlantı yoksa bunlar kullanılır.
+        const AYAR_LISTELERI = {
+            infuzyonList: [
+                'Noradrenalin', 'Adrenalin', 'Dopamin', 'Dobutamin', 'Propofol',
+                'Fentanil', 'Midazolam', 'Klonidin', 'Remifentanil', 'Rokuronyum',
+                'Atracurium', 'Cisatracurium', 'Vekuronyum', 'Morfin', 'Nitrogliserin',
+                'Perlinganit', 'Nipruss', 'Esmolol', 'Amiodaron', 'Diltiazem',
+                'Furosemid', 'Heparin', 'Clexane', 'Insulin', 'Kalsiyum',
+                'Magnezyum', 'Potasyum', 'Bikarbonat', 'Sodyum Klorür %3', 'Somatostatin'
+            ],
+            beslenmeNot: ['Nutrison Cubison', 'Nutrison Peptisurb', 'İmpact glutamine', 'İmpact enteral', 'Oxepa', 'Glucerna select', 'Resource protein', 'Glucerna advance'],
+            basiYarasi: ['Sağ oksipital', 'Sol oksipital', 'Sağ kulak', 'Sol kulak', 'Sağ skapula', 'Sol skapula', 'Sağ dirsek', 'Sol dirsek', 'Sağ trokanter', 'Sol trokanter', 'Sağ diz', 'Sol diz', 'Sağ ayak bileği', 'Sol ayak bileği', 'Sağ topuk', 'Sol topuk', 'Sakrum', 'Koksiks', 'Sağ iskial', 'Sol iskial'],
+            hikayeler: ['Diyabet (DM)', 'Hipertansiyon (HT)', 'Koroner arter hastalığı (KAH)', 'CABG', 'Kalp yetmezliği', 'KOAH', 'Astım', 'Kronik böbrek hastalığı', 'Diyaliz', 'Serebrovasküler hastalık', 'Malignansi', 'Ameliyat öyküsü', 'Trakeostomi']
+        };
+        let ILAC_LISTESI = AYAR_LISTELERI.infuzyonList;
         const SOLUNUM_ONERILERI = ['Spontan', 'SIMV', 'BiPAP', 'CPAP', 'Pressure Control', 'Volume Control', 'T-Tüp', 'Yüksek Akış O2 (HFNC)'];
-        
+
+        const AYARLAR_FIREBASE = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/ayarlar.json';
         const FIREBASE_BASE = 'https://dagci-ailesi-default-rtdb.firebaseio.com/HastaTakip/rooms';
 
         const TEXT_IDS = { adSoyad: 'inputAdSoyad', yas: 'inputYas', basiYarasi: 'inputBasiYarasi', yatisTanisi: 'inputYatisTanisi', hikayesi: 'inputHikayesi', teslimAlindiNotu: 'inputTeslimAlindiNotu' };
@@ -769,8 +793,11 @@
 
         function showSuggestions(input, selector, list, pick) {
             const v = input.value.trim().toLowerCase();
-            const box = input.parentElement.querySelector(selector);
-            const matches = v.length < 2 ? [] : list.filter(x => x.toLowerCase().includes(v));
+            const alan = input.closest('.autocomplete-alan') || input.parentElement;
+            const box = alan.querySelector(selector);
+            if (!box) return;
+            const kaynak = Array.isArray(list) ? list : [];
+            const matches = v.length < 2 ? [] : kaynak.filter(x => String(x).toLowerCase().includes(v));
             box.innerHTML = '';
             box.classList.toggle('hidden', !matches.length);
             matches.forEach(x => {
@@ -784,6 +811,29 @@
 
         const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ILAC_LISTESI, () => {});
         const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onBeslenmeNotInput = input => showSuggestions(input, '.beslenme-not-suggestions', AYAR_LISTELERI.beslenmeNot, el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onBasiYarasiInput = input => showSuggestions(input, '.basi-yarasi-suggestions', AYAR_LISTELERI.basiYarasi, el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onHikayeInput = input => showSuggestions(input, '.hikaye-suggestions', AYAR_LISTELERI.hikayeler, el => { autoResizeTextarea(el); refreshWrapper(el); });
+
+        // Klinik Ayarları sayfasındaki listeleri Firebase'den çek; yoksa varsayılanlar kalır.
+        async function ayarlariFirebaseDenYukle() {
+            try {
+                const res = await fetch(AYARLAR_FIREBASE, { cache: 'no-store' });
+                if (!res.ok) return;
+                const d = await res.json();
+                if (!d || typeof d !== 'object') return;
+                const listele = (deger, fallback) => {
+                    const arr = typeof deger === 'string'
+                        ? deger.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+                        : Array.isArray(deger) ? deger.map(s => String(s).trim()).filter(Boolean) : null;
+                    return arr && arr.length ? arr : fallback;
+                };
+                Object.keys(AYAR_LISTELERI).forEach(k => {
+                    AYAR_LISTELERI[k] = listele(d[k], AYAR_LISTELERI[k]);
+                });
+                ILAC_LISTESI = AYAR_LISTELERI.infuzyonList;
+            } catch (e) { /* sessiz kal: varsayılan listeler kullanılır */ }
+        }
 
         function renderOdaGrid() {
             const grid = document.querySelector('#odaModal .grid');
@@ -1646,6 +1696,7 @@
             renderOdaGrid();
             loadOdaData();
             fetchFromFirebase();
+            ayarlariFirebaseDenYukle();
 
             const bilgiSayfa = $('pageBilgiGirisi');
             bilgiSayfa.addEventListener('input', () => setDirty(true));
@@ -1662,8 +1713,9 @@
             document.addEventListener('change', e => refreshWrapper(e.target));
             window.addEventListener('resize', updateKaydetCubugu);
             document.addEventListener('click', e => {
-                if (!e.target.closest('.ilac-autocomplete-container')) {
-                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions').forEach(el => el.classList.add('hidden'));
+                if (!e.target.closest('.autocomplete-alan, .ilac-autocomplete-container')) {
+                    document.querySelectorAll('.ilac-suggestions, .solunum-suggestions, .beslenme-not-suggestions, .basi-yarasi-suggestions, .hikaye-suggestions')
+                        .forEach(el => el.classList.add('hidden'));
                 }
             });
         });
