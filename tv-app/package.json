@@ -1,0 +1,16 @@
+{
+  "name": "ev-tv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobil uyumlu web TV izleme uygulamasi (kisisel kullanim)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "hls.js": "^1.5.17"
+  }
+}
