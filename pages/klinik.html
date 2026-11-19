@@ -118,13 +118,6 @@
         <section id="pageBilgiGirisi" class="bg-[var(--bg-card)] rounded-3xl p-4 sm:p-6 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
             <div class="space-y-3.5 max-w-xl mx-auto">
 
-                <!-- HASTA KİMLİĞİ -->
-                <div class="flex items-center space-x-2">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-id-card text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Hasta Kimliği</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
-
                 <div class="grid grid-cols-3 gap-2">
                     <div class="col-span-2">
                         <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Ad-Soyad</label>
@@ -142,70 +135,7 @@
                     </div>
                 </div>
 
-                <!-- BİLİNÇ & SOLUNUM -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-brain text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Bilinç & Solunum</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Bilinç</label>
-                    <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
-                        <div class="grid grid-cols-2 gap-1.5" id="bilincChips"></div>
-                        <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
-                            <textarea id="inputBilincNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                            <button type="button" onclick="clearInput('inputBilincNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
-                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
-                            <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
-                                <option value="">Seçiniz</option>
-                                <option value="Oda havası">Oda havası</option>
-                                <option value="Nazal o2">Nazal o2</option>
-                                <option value="Maske o2">Maske o2</option>
-                                <option value="Entübe">Entübe</option>
-                                <option value="Trakeostomize">Trakeostomize</option>
-                            </select>
-                            <div class="relative flex items-start ilac-autocomplete-container">
-                                <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
-                                <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Sekresyon</label>
-                        <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
-                            <div class="grid grid-cols-2 gap-1.5" id="sekresyonChips"></div>
-                            <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
-                                <textarea id="inputSekresyonNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
-                                <button type="button" onclick="clearInput('inputSekresyonNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- İNFÜZYONLAR -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-syringe text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İnfüzyonlar</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
                 <div id="infuzyonContainer" class="space-y-2"></div>
-
-                <!-- BESLENME & İDRAR -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-utensils text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Beslenme & İdrar</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
@@ -240,20 +170,7 @@
                     </div>
                 </div>
 
-                <!-- İZOLASYON -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-virus text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">İzolasyon</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
                 <div id="izolasyonContainer" class="space-y-2"></div>
-
-                <!-- KLİNİK BİLGİLER -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-notes-medical text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Klinik Bilgiler</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                </div>
 
                 <div>
                     <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Bası Yarası-Yaralar</label>
@@ -279,11 +196,47 @@
                     </div>
                 </div>
 
-                <!-- EK BİLGİLER -->
-                <div class="flex items-center space-x-2 pt-1">
-                    <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-layer-group text-[10px]"></i></span>
-                    <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Ek Bilgiler</span>
-                    <span class="flex-1 h-px bg-[var(--border-color)]"></span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Bilinç</label>
+                        <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                            <div class="grid grid-cols-2 gap-1.5" id="bilincChips"></div>
+                            <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                                <textarea id="inputBilincNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <button type="button" onclick="clearInput('inputBilincNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-0.5">Solunum</label>
+                        <div class="hl border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)]">
+                            <select id="selectSolunumTipi" class="w-full bg-transparent border-0 border-b border-[var(--border-color)] text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none font-medium cursor-pointer">
+                                <option value="">Seçiniz</option>
+                                <option value="Oda havası">Oda havası</option>
+                                <option value="Nazal o2">Nazal o2</option>
+                                <option value="Maske o2">Maske o2</option>
+                                <option value="Entübe">Entübe</option>
+                                <option value="Trakeostomize">Trakeostomize</option>
+                            </select>
+                            <div class="relative flex items-start ilac-autocomplete-container">
+                                <textarea id="inputSolunumNot" oninput="onSolunumNoteInput(this)" rows="1" placeholder="Not." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                                <div class="solunum-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-lg z-30 max-h-40 overflow-y-auto"></div>
+                                <button type="button" onclick="clearInput('inputSolunumNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium tracking-wide text-[var(--text-secondary)] mb-1">Sekresyon</label>
+                    <div class="hl space-y-1.5 p-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--cal-beige)] transition-all">
+                        <div class="grid grid-cols-2 gap-1.5" id="sekresyonChips"></div>
+                        <div class="flex items-start bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl mt-1 overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)]">
+                            <textarea id="inputSekresyonNot" rows="1" placeholder="Not." class="w-full bg-transparent border-0 p-2 text-xs sm:text-sm outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
+                            <button type="button" onclick="clearInput('inputSekresyonNot')" class="px-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 mt-2"><i class="fa-solid fa-xmark text-xs"></i></button>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
@@ -308,11 +261,6 @@
 
                 <!-- HIZLI NOT ALANI -->
                 <div>
-                    <div class="flex items-center space-x-2 mb-1">
-                        <span class="w-6 h-6 rounded-lg bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt text-[10px]"></i></span>
-                        <span class="text-[11px] font-bold tracking-widest uppercase text-[var(--text-secondary)]">Hızlı Notlar</span>
-                        <span class="flex-1 h-px bg-[var(--border-color)]"></span>
-                    </div>
                     <div class="flex items-start space-x-2">
                         <div class="hl flex-1 relative border border-[var(--border-color)] rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-[var(--nav-sage)] transition-all bg-[var(--cal-beige)] flex items-start">
                             <textarea id="inputHizliNot" rows="1" placeholder="Hızlı not yazın..." class="w-full bg-transparent border-0 text-[var(--text-primary)] p-2.5 outline-none auto-wrap-textarea placeholder-[var(--text-secondary)]/50"></textarea>
@@ -583,7 +531,7 @@
 
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        let activeOdaNo = '1', roomsData = {}, toastTimeout = null, formDirty = false;
+        let activeOdaNo = '1', roomsData = {}, toastTimeout = null, formDirty = false, kaydetCubuguTimer = null, cubukGosterilebilir = false;
 
         function emptyRoom() {
             const r = { infuzyonlar: [{ ilac: '', hiz: '' }], izolasyonlar: [{ tip: '', detay: '' }], hizliNotlar: [], ekBasliklar: [] };
@@ -761,14 +709,30 @@
             const footer = document.querySelector('footer');
             if (footer) bar.style.bottom = (footer.offsetHeight + 6) + 'px';
             const sayfaAcik = !$('pageBilgiGirisi').classList.contains('hidden') || !$('pageOzet').classList.contains('hidden');
-            const gorunur = formDirty && sayfaAcik;
+            const gorunur = formDirty && cubukGosterilebilir && sayfaAcik;
             bar.classList.toggle('invisible', !gorunur);
             bar.classList.toggle('opacity-0', !gorunur);
             bar.classList.toggle('translate-y-3', !gorunur);
         }
 
-        function setDirty(v) {
+        function setDirty(v, hemen = false) {
             formDirty = !!v;
+            if (kaydetCubuguTimer) {
+                clearTimeout(kaydetCubuguTimer);
+                kaydetCubuguTimer = null;
+            }
+            if (formDirty && !hemen) {
+                // Yazarken hemen çıkmasın: son değişiklikten 2 sn sonra göster.
+                cubukGosterilebilir = false;
+                updateKaydetCubugu();
+                kaydetCubuguTimer = setTimeout(() => {
+                    kaydetCubuguTimer = null;
+                    cubukGosterilebilir = true;
+                    updateKaydetCubugu();
+                }, 2000);
+                return;
+            }
+            cubukGosterilebilir = formDirty;
             updateKaydetCubugu();
         }
 
@@ -1459,7 +1423,7 @@
                 renderOzet();
                 showToast(`Oda ${oda} bilgileri kaydedildi.`);
             } else {
-                setDirty(true);
+                setDirty(true, true);
                 showToast('Kaydedilemedi. Firebase bağlantısını kontrol edin.', true);
             }
         }
