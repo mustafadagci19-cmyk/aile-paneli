@@ -28,7 +28,7 @@ C:\Users\musta\aile-paneli\
    └─ nobettakip.html
 ```
 
-> 📺 **Televizyon:** Eski `pages/televizyon.html` kaldırıldı. Yeni uygulama `tv-app/` klasöründe, ayrı Vercel projesi olarak **https://aile-tv.vercel.app** adresinde çalışıyor. Paneldeki TV kartı bu adrese yönlenir. Kanal listesi Firebase `TVKanallari` düğümünde tutulur.
+> 📺 **Televizyon:** Eski TV uygulaması kaldırıldı. Yeni uygulama `tv-app/` klasöründe, ayrı Vercel projesi olarak **https://aile-tv.vercel.app** adresinde çalışıyor. Paneldeki TV kartı bu adrese yönlenir. `pages/televizyon.html` artık sadece eski/önbellekli bağlantıları yeni adrese gönderen küçük bir yönlendirmedir. Kanal listesi Firebase `TVKanallari` düğümünde tutulur.
 
 ## İkon
 
