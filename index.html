@@ -386,8 +386,8 @@
   <!-- ============ /SAYFA ALANI ============ -->
 
   <!-- Alt Bilgi (Footer) -->
-  <footer class="w-full bg-tema-kart border-t border-tema-kenar py-4 px-4 text-center mt-auto">
-    <p class="text-xs text-tema-yaziAcik font-medium">© 2026 Dağcı Ailesi - Tüm Hakları Saklıdır.</p>
+  <footer id="siteFooter" class="w-full bg-tema-kart border-t border-tema-kenar py-4 px-4 text-center mt-auto">
+    <p class="text-xs text-tema-yaziAcik font-medium">© 2024 Dağcı Ailesi - Tüm Hakları Saklıdır.</p>
   </footer>
 
   <!-- Küçük Bildirim Toast Kutusu -->
@@ -2641,6 +2641,7 @@
         'Alışveriş Listesi': { ad: 'alisveris', baslik: 'Alışveriş Listesi', dosya: 'pages/alisveris.html' },
         'Alparslan':         { ad: 'alparslan', baslik: 'Alparslan',         dosya: 'pages/alparslan.html' },
         'Klinik Monitör':    { ad: 'klinik',    baslik: 'Klinik Monitör',    dosya: 'pages/klinik.html' },
+        'Klinik Ayarlar':    { ad: 'klinikayarlar', baslik: 'Klinik Ayarlar', dosya: 'pages/klinikayarlar.html' },
         'Ecza Dolabı':       { ad: 'ecza',      baslik: 'Ecza Dolabı',       dosya: 'pages/ecza.html' },
         'Sinema Kutusu':     { ad: 'sinema',    baslik: 'Sinema Kutusu',     dosya: 'pages/sinema.html' },
         'Televizyon':        { ad: 'televizyon',baslik: 'Televizyon',        dosya: 'pages/televizyon.html' },
@@ -2653,6 +2654,7 @@
       const uygulamaKapEl = document.getElementById('uygulama-kap');
       const sayfaBaslikEl = document.getElementById('sayfa-baslik');
       const geriBtn = document.getElementById('geri-btn');
+      const siteFooterEl = document.getElementById('siteFooter');
       const anaBaslik = sayfaBaslikEl ? sayfaBaslikEl.textContent : 'Dağcı Ailesi';
 
       function uygulamaBul(ad) {
@@ -2684,6 +2686,7 @@
 
         if (!uygulama) {
           if (anaSayfaEl) anaSayfaEl.classList.remove('hidden');
+          if (siteFooterEl) siteFooterEl.classList.remove('hidden');
           if (uygulamaKapEl) {
             uygulamaKapEl.classList.add('hidden');
             uygulamaKapEl.innerHTML = ''; // iframe'i kaldır => içindeki JS/timer temizlenir
@@ -2693,6 +2696,7 @@
           if (tarihAlani) tarihAlani.classList.remove('hidden');
         } else {
           if (anaSayfaEl) anaSayfaEl.classList.add('hidden');
+          if (siteFooterEl) siteFooterEl.classList.add('hidden');
           if (uygulamaKapEl) {
             if (!uygulama.dosya) {
               // dosya tanımlı değilse ana sayfada kal ve bilgi ver
