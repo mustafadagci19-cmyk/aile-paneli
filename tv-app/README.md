@@ -6,10 +6,10 @@ Mobil uyumlu, kişisel web TV izleme uygulaması. Sen ve eşin için — iki ki�
 - **Oynatıcı:** [hls.js](https://github.com/video-dev/hls.js) (Safari/iOS'ta yerleşik HLS)
 - **Sunucu:** Express — statik dosyalar + CORS/karışık içerik için **yayın proxy'si**
 - **Kanal listesi Firebase Realtime Database**'de tutulur: `https://dagci-ailesi-default-rtdb.firebaseio.com/TVKanallari`. İki cihaz aynı listeyi görür.
-- **Tek giriş alanından** hem tek kanal (`.m3u8`) hem liste (`.m3u`) ekleyebilirsin; kanal adı otomatik üretilir, yayın önce test edilir.
+- **Tek giriş alanından** hem tek kanal (`.m3u8`) hem liste (`.m3u`) ekleyebilirsin; yayın önce test edilir. Tek kanalda **Ekle**'ye bastıktan sonra kanal adı sorulur, istersen logo adresi de girersin.
 - Mobil ekranda kanallar **yan yana 3'lü** grid ile gösterilir; tema **açık renklidir**.
 - Kanallar Türkçe **A–Z** sıralanır (Ç/Ğ/İ/Ö/Ş/Ü doğru yerde, sayılar 1, 2, 10 şeklinde).
-- Favoriler ve test sonuçları tarayıcıda (localStorage) tutulur.
+- Favoriler **♥** ile işaretlenir ve **sadece bu cihazda** (localStorage) saklanır; test sonuçları da tarayıcıda tutulur.
 
 ## Kurulum
 
@@ -49,7 +49,7 @@ Windows Güvenlik Duvarı ilk çalıştırmada sorabilir — **özel ağ** için
 
 ## ➕ Kanal / liste ekleme
 
-Üstteki **＋** butonuna bas. Açılan panelde **tek bir alan** var; ne yapıştırdığına göre uygulama kendisi karar verir:
+Üstteki **＋** butonuna bas. Açılan panelde yayın/listeyi yapıştıracağın alan ve isteğe bağlı **logo adresi** kutusu var; ne yapıştırdığına göre uygulama kendisi karar verir:
 
 | Yapıştırdığın şey | Ne olur |
 | --- | --- |
@@ -58,24 +58,31 @@ Windows Güvenlik Duvarı ilk çalıştırmada sorabilir — **özel ağ** için
 | `#EXTINF:-1,Kanal Adı` + altındaki adres | Liste olarak okunur, verilen ad kullanılır |
 | Uzantısız bir adres | Önce liste olarak denenir, olmazsa tek yayın olarak test edilir |
 
-**Kanal adını sen yazmana gerek yok** — ad otomatik belirlenir:
+**Tek kanal eklerken** önce yayın test edilir, sonra sana **"Kanal adı:"** sorusu çıkar. Otomatik önerilen adı düzenleyebilirsin; **İptal** dersen kanal eklenmez. Logonun da direkt görsel adresini (`https://.../logo.png`) verirsen kartta o görsel görünür; boş bırakırsan yazıtabanlı etiket kullanılır.
 
-- Tek yayında adresin dosya adından üretilir (`.../atv.m3u8` → `ATV`), dosya adı genelse alan adından (`.../live.m3u8` → `TRT` gibi) alınır.
-- Listede `#EXTINF` satırındaki ad kullanılır; o yoksa yine adresden üretilir.
-- Ayrı bir "kanal adı" kutusu kaldırıldı; panelde sadece **Ekle**, **Sıfırla** ve **Tüm kanalları test et** var.
+Liste eklerken `#EXTINF` satırındaki ad kullanılır; o yoksa adresden üretilir. Ayrı bir "kanal adı" kutusu yok; panelde **Ekle**, **Sıfırla** ve **Tüm kanalları test et** var.
 
-Eklenen kanallar diğerleri gibi favorilere alınabilir, silinebilir ve test edilebilir. `Sıfırla` düğmesi listeyi varsayılan 38 kanala döndürür (onay ister).
+Eklenen kanallar diğerleri gibi kalbe basıp favorilere alınabilir ve test edilebilir. Ad/logo değişikliği **player açıkken** üstteki `✎` butonundan, silme ise yine player içindeki `🗑` butonundan yapılır (aşağıya bak). Kartların üstünde sadece `♥` kalır. `Sıfırla` düğmesi listeyi varsayılan 38 kanala döndürür (onay ister).
 
 > Her kanalın kartında test sonucu rozeti çıkar: **✓** çalışıyor, **✕** açılmıyor. Fareyle üzerine gelince nedenini gösterir.
 
 ## 🗑 Kanal silme
 
-Her kanal kartının sağ üst köşesindeki **✕** butonuyla kanal silebilirsin:
+Kanalı açıp **player üst çubuğundaki 🗑** butonuna basarak silebilirsin:
 
 - Silmeden önce **onay penceresi** çıkar ("X kanalı silinsin mi?").
+- Kartlarda silme butonu yoktur; ana liste sadece kanal ve `♥` favori simgesini gösterir.
 - Silinen kanal **Firebase'deki paylaşılan listeden kalıcı olarak silinir**; iki cihazda da kaybolur. **Geri yükleme düğmesi yoktur.**
 - `data/channels.json` değişmez; "Sıfırla" dersen liste varsayılan kanallara döner.
 - Kategoriler kaldırıldığı için kanallar tek liste halinde gösterilir; arama kutusuyla filtreleyebilirsin.
+
+## ❤️ Favoriler ve logo
+
+- Karttaki **♥** simgesine basarak kanalı favorilere ekleyip çıkarabilirsin. Favoriler **sadece o cihazda** saklanır (Firebase'e gönderilmez); cihazı değiştirirsen yeniden işaretlemen gerekir.
+- Oynatıcıdaki **♥** butonu da aynı işi yapar; üstteki **♥ Favoriler** listesi sadece işaretlediğin kanalları gösterir.
+- Yeni kanal eklerken paneldeki **"Logo adresi (isteğe bağlı)"** kutusuna doğrudan görsel linki gir.
+- Mevcut bir kanalın adını veya logosunu değiştirmek için kanalı açıp **player üst çubuğundaki ✎** butonuna bas. Kanal adını ve logo adresini düzenleyebilirsin. Logo adresini boş bırakırsan yazıtabanlı etikete döner. Değişiklik Firebase'deki paylaşılan listeye yazılır, iki cihazda da görünür. Kartların üstünde düzenleme butonu yok, böylece liste kalabalıklaşmaz.
+- Görsel yüklenemezse kart otomatik olarak kanal adının ilk harflerini gösterir, boş kalmaz.
 
 ## ❓ "Neden açılmıyor?" — teşhis
 
@@ -128,6 +135,7 @@ Varsayılan kanallar `data/channels.json` içinde. Sunucuyu yeniden başlatmana 
 | `id`       | Benzersiz olmalı (favoriler buna göre saklanır)                  |
 | `name`     | Ekranda görünen ad                                               |
 | `logo`     | Kart üzerindeki kısa etiket (2-4 karakter)                       |
+| `logoUrl`  | *(isteğe bağlı)* Gerçek logo görselinin adresi; varsa `logo` yerine gösterilir |
 | `color`    | Kartın arka plan rengi (hex)                                     |
 | `verified` | `false` ise kartta ⚠ çıkar (kaynak doğrulanamadı demek)          |
 | `url`      | Yayın adresi — `.m3u8` (HLS) olmalı. `resolve` kullanılıyorsa atlanabilir |
