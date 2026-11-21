@@ -485,11 +485,19 @@ main {
   background: rgba(220, 38, 38, 0.92);
 }
 
+/* Logo sabit bir kutuya ortalanir: farkli gorsel oranlari kart yuksekligini
+   degistirmesin, PC ve mobilde ayni hizalamayi korusun. */
 .logo-img {
-  width: 62%;
-  max-height: 62%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64%;
+  height: 72%;
+  transform: translate(-50%, -50%);
   object-fit: contain;
+  object-position: center;
   z-index: 1;
+  pointer-events: none;
 }
 
 /* ---------- Oynatici teshis ---------- */
