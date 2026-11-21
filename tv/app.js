@@ -634,6 +634,12 @@
     return data.channels.length;
   }
 
+  /** Basarili ekleme/sifirlamadan sonra hem adres hem logo alanini temizler. */
+  function clearAddFields() {
+    els.addUrl.value = '';
+    if (els.addLogo) els.addLogo.value = '';
+  }
+
   /** Tek alan: .m3u8 = tek yayın, .m3u / EXTINF = liste, diğer adresler önce liste denenir. */
   async function addChannels() {
     const raw = els.addUrl.value.trim();
@@ -647,7 +653,7 @@
         const content = raw.includes('#EXTM3U') ? raw : '#EXTM3U\n' + raw;
         try {
           const n = await importList({ content });
-          els.addUrl.value = '';
+          clearAddFields();
           return setMsg(els.addMsg, `✅ ${n} kanal eklendi.`);
         } catch (listError) {
           // Satır içinde tek yayın verilmişse liste ayrıştırması boş dönebilir.
@@ -656,7 +662,7 @@
           const ext = /(?:^|\n)#EXTINF:[^\n]*,([^\n]+)/i.exec(raw);
           const name = await addSingle(url.replace(/[),.;]+$/, ''), ext ? ext[1].trim() : undefined);
           if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
-          els.addUrl.value = '';
+          clearAddFields();
           return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
         }
       }
@@ -666,7 +672,7 @@
       if (/\.m3u8(?:\?|#|$)/i.test(raw)) {
         const name = await addSingle(raw);
         if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
-        els.addUrl.value = '';
+        clearAddFields();
         return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
       }
 
@@ -675,13 +681,13 @@
       try {
         const n = await importList({ url: raw });
         localStorage.setItem('evtv.listUrl', raw);
-        els.addUrl.value = '';
+        clearAddFields();
         return setMsg(els.addMsg, `✅ ${n} kanal eklendi.`);
       } catch (listError) {
         setMsg(els.addMsg, 'Tek yayın olarak deneniyor…');
         const name = await addSingle(raw);
         if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
-        els.addUrl.value = '';
+        clearAddFields();
         return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
       }
     } catch (e) {
@@ -698,7 +704,7 @@
       state.channels = [...state.base];
       localStorage.removeItem('evtv.listUrl');
       render();
-      els.addUrl.value = '';
+      clearAddFields();
       setMsg(els.addMsg, '✅ Liste varsayılan kanallara döndü.');
     } catch (e) {
       setMsg(els.addMsg, e.message, true);
