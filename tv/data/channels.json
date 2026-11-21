@@ -1,0 +1,310 @@
+{
+  "updated": "2026-11-19",
+  "note": "Dogrulama: npm run check  |  url = dogrudan HLS adresi, resolve = sayfadan cozulur (tokenli oynaticilar), youtube = resmi YouTube canli yayini. Kendi listen icin arayuzdeki paneli kullan.",
+  "channels": [
+    {
+      "id": "trt1",
+      "name": "TRT 1",
+      "logo": "TRT1",
+      "color": "#e30613",
+      "verified": true,
+      "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trt2",
+      "name": "TRT 2",
+      "logo": "TRT2",
+      "color": "#b91c1c",
+      "verified": true,
+      "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trthaber",
+      "name": "TRT Haber",
+      "logo": "TRTH",
+      "color": "#991b1b",
+      "verified": true,
+      "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtbelgesel",
+      "name": "TRT Belgesel",
+      "logo": "TRTB",
+      "color": "#c2410c",
+      "verified": true,
+      "url": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtcocuk",
+      "name": "TRT Çocuk",
+      "logo": "TRTÇ",
+      "color": "#0891b2",
+      "verified": true,
+      "url": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtdiyanetcocuk",
+      "name": "TRT Diyanet Çocuk",
+      "logo": "TRTD",
+      "color": "#0e7490",
+      "verified": true,
+      "url": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trteba",
+      "name": "TRT EBA",
+      "logo": "EBA",
+      "color": "#1d4ed8",
+      "verified": true,
+      "url": "https://tv-e-okul01.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtgenc",
+      "name": "TRT Genç",
+      "logo": "TRTG",
+      "color": "#be185d",
+      "verified": true,
+      "url": "https://tv-trtgenc.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtmuzik",
+      "name": "TRT Müzik",
+      "logo": "TRTM",
+      "color": "#7c3aed",
+      "verified": true,
+      "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtsporyildiz",
+      "name": "TRT Spor Yıldız",
+      "logo": "SPOR",
+      "color": "#15803d",
+      "verified": true,
+      "url": "https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor"
+    },
+    {
+      "id": "trtturk",
+      "name": "TRT Türk",
+      "logo": "TRTT",
+      "color": "#0f766e",
+      "verified": true,
+      "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtavaz",
+      "name": "TRT Avaz",
+      "logo": "AVAZ",
+      "color": "#a16207",
+      "verified": true,
+      "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtkurdi",
+      "name": "TRT Kürdi",
+      "logo": "KRD",
+      "color": "#4d7c0f",
+      "verified": true,
+      "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "trtworld",
+      "name": "TRT World",
+      "logo": "TRTW",
+      "color": "#0b7a3b",
+      "verified": true,
+      "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"
+    },
+    {
+      "id": "atv",
+      "name": "ATV",
+      "logo": "ATV",
+      "color": "#e11d48",
+      "verified": true,
+      "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv.m3u8"
+    },
+    {
+      "id": "kanald",
+      "name": "Kanal D",
+      "logo": "D",
+      "color": "#1d4ed8",
+      "verified": true,
+      "url": "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3"
+    },
+    {
+      "id": "showtv",
+      "name": "Show TV",
+      "logo": "SHOW",
+      "color": "#dc2626",
+      "verified": true,
+      "url": "https://ciner.daioncdn.net/showtv/showtv.m3u8?app=4bc856ef-4c68-4a94-bc87-37dfaaa66558&ce=3"
+    },
+    {
+      "id": "nowtv",
+      "name": "NOW",
+      "logo": "NOW",
+      "color": "#0f766e",
+      "verified": true,
+      "resolve": "https://www.nowtv.com.tr/canli-yayin"
+    },
+    {
+      "id": "startv",
+      "name": "Star TV",
+      "logo": "STAR",
+      "color": "#b91c1c",
+      "verified": true,
+      "url": "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5"
+    },
+    {
+      "id": "tv8",
+      "name": "TV8",
+      "logo": "TV8",
+      "color": "#7c3aed",
+      "verified": true,
+      "url": "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3"
+    },
+    {
+      "id": "kanal7",
+      "name": "Kanal 7",
+      "logo": "K7",
+      "color": "#0ea5e9",
+      "verified": true,
+      "url": "https://kanal7.daioncdn.net/kanal7/kanal7.m3u8?app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3"
+    },
+    {
+      "id": "teve2",
+      "name": "Teve2",
+      "logo": "TV2",
+      "color": "#0891b2",
+      "verified": true,
+      "url": "https://demiroren.daioncdn.net/teve2/teve2.m3u8?ce=3&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd"
+    },
+    {
+      "id": "haberturk",
+      "name": "Habertürk",
+      "logo": "HT",
+      "color": "#1e3a8a",
+      "verified": true,
+      "url": "https://ciner.daioncdn.net/haberturktv/haberturktv.m3u8?app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3"
+    },
+    {
+      "id": "ntv",
+      "name": "NTV",
+      "logo": "NTV",
+      "color": "#b91c1c",
+      "verified": true,
+      "url": "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web"
+    },
+    {
+      "id": "ahaber",
+      "name": "A Haber",
+      "logo": "A",
+      "color": "#0f766e",
+      "verified": true,
+      "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8"
+    },
+    {
+      "id": "haberglobal",
+      "name": "Haber Global",
+      "logo": "HG",
+      "color": "#1d4ed8",
+      "verified": true,
+      "youtube": "EqoCJ8BPxtE"
+    },
+    {
+      "id": "tv100",
+      "name": "TV100",
+      "logo": "100",
+      "color": "#1e3a8a",
+      "verified": true,
+      "youtube": "4WSvLRk83-c"
+    },
+    {
+      "id": "trtspor",
+      "name": "TRT Spor",
+      "logo": "SPOR",
+      "color": "#15803d",
+      "verified": true,
+      "url": "https://trt.daioncdn.net/trtspor/master.m3u8?app=web&platform=trtspor"
+    },
+    {
+      "id": "aspor",
+      "name": "A Spor",
+      "logo": "ASPOR",
+      "color": "#166534",
+      "verified": true,
+      "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8"
+    },
+    {
+      "id": "minikago",
+      "name": "Minika GO",
+      "logo": "MGO",
+      "color": "#d97706",
+      "verified": true,
+      "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8"
+    },
+    {
+      "id": "minikacocuk",
+      "name": "Minika Çocuk",
+      "logo": "MÇ",
+      "color": "#c2410c",
+      "verified": true,
+      "url": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8"
+    },
+    {
+      "id": "demo-apple-adv",
+      "name": "Apple HLS Advanced",
+      "logo": "4K",
+      "color": "#475569",
+      "verified": true,
+      "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+    },
+    {
+      "id": "demo-apple-basic",
+      "name": "Apple HLS Basic",
+      "logo": "HLS",
+      "color": "#64748b",
+      "verified": true,
+      "url": "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8"
+    },
+    {
+      "id": "demo-tos",
+      "name": "Tears of Steel",
+      "logo": "ToS",
+      "color": "#7e22ce",
+      "verified": true,
+      "url": "https://test-streams.mux.dev/tos_ismc/main.m3u8"
+    },
+    {
+      "id": "demo-mux",
+      "name": "Mux Test Stream",
+      "logo": "MUX",
+      "color": "#be185d",
+      "verified": true,
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    },
+    {
+      "id": "demo-unified",
+      "name": "Unified Streaming",
+      "logo": "UNI",
+      "color": "#0f766e",
+      "verified": true,
+      "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    },
+    {
+      "id": "demo-shaka-bbb",
+      "name": "Big Buck Bunny",
+      "logo": "BBB",
+      "color": "#15803d",
+      "verified": true,
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8"
+    },
+    {
+      "id": "demo-shaka-angel",
+      "name": "Angel One (çok dilli)",
+      "logo": "A1",
+      "color": "#b45309",
+      "verified": true,
+      "url": "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8"
+    }
+  ]
+}
