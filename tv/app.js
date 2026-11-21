@@ -31,7 +31,6 @@
     addLogo: document.getElementById('add-logo'),
     addBtn: document.getElementById('add-btn'),
     addMsg: document.getElementById('add-msg'),
-    plClear: document.getElementById('pl-clear'),
     btnTestAll: document.getElementById('btn-testall'),
     testMsg: document.getElementById('test-msg'),
     hideBroken: document.getElementById('hide-broken'),
@@ -273,17 +272,22 @@
 
   /* --------------------------------- render -------------------------------- */
 
-  function visibleChannels() {
+  /** Arama kurali: kanallar ve favoriler ayni sekilde filtrelenir. */
+  function matchesQuery(ch) {
     const q = state.query.toLocaleLowerCase('tr');
+    return !q || ch.name.toLocaleLowerCase('tr').includes(q);
+  }
+
+  function visibleChannels() {
     return activeChannels().filter((ch) => {
-      if (q && !ch.name.toLocaleLowerCase('tr').includes(q)) return false;
+      if (!matchesQuery(ch)) return false;
       if (state.hideBroken && state.status[ch.id] && state.status[ch.id].ok === false) return false;
       return true;
     });
   }
 
   function render() {
-    const favs = activeChannels().filter((c) => state.favs.has(c.id));
+    const favs = activeChannels().filter((c) => state.favs.has(c.id) && matchesQuery(c));
     els.sectionFav.hidden = favs.length === 0;
     els.gridFav.replaceChildren(...favs.map(card));
 
@@ -697,20 +701,6 @@
     }
   }
 
-  async function clearPlaylist() {
-    if (!window.confirm('Liste varsayılan 38 kanala sıfırlanacak. Eklediğin kanallar Firebase’den silinecek. Devam et?')) return;
-    try {
-      await fbWriteAll(state.base);
-      state.channels = [...state.base];
-      localStorage.removeItem('evtv.listUrl');
-      render();
-      clearAddFields();
-      setMsg(els.addMsg, '✅ Liste varsayılan kanallara döndü.');
-    } catch (e) {
-      setMsg(els.addMsg, e.message, true);
-    }
-  }
-
   async function testAll() {
     setMsg(els.testMsg, `${activeChannels().length} kanal test ediliyor…`);
     els.btnTestAll.disabled = true;
@@ -798,7 +788,6 @@
     if (e.target === els.panel) closePanel();
   });
   els.addBtn.addEventListener('click', addChannels);
-  els.plClear.addEventListener('click', clearPlaylist);
   els.btnTestAll.addEventListener('click', testAll);
 
   document.addEventListener('keydown', (e) => {
