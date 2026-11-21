@@ -20,6 +20,7 @@
     quality: document.getElementById('quality'),
     btnClose: document.getElementById('btn-close'),
     btnEdit: document.getElementById('btn-edit'),
+    btnDelete: document.getElementById('btn-delete'),
     btnFav: document.getElementById('btn-fav'),
     btnFs: document.getElementById('btn-fs'),
     btnDiag: document.getElementById('btn-diag'),
@@ -259,18 +260,7 @@
       toggleFav(ch.id);
     });
 
-    const del = document.createElement('button');
-    del.className = 'del';
-    del.type = 'button';
-    del.textContent = '✕';
-    del.title = ch.name + ' kanalini sil';
-    del.setAttribute('aria-label', ch.name + ' kanalini sil');
-    del.addEventListener('click', (e) => {
-      e.stopPropagation();
-      deleteChannel(ch);
-    });
-
-    btn.append(thumb, meta, heart, del);
+    btn.append(thumb, meta, heart);
     btn.addEventListener('click', () => openChannel(ch.id));
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -782,6 +772,7 @@
   els.btnClose.addEventListener('click', closePlayer);
   els.btnDiag.addEventListener('click', diagnose);
   els.btnEdit.addEventListener('click', () => state.active && editChannel(state.active));
+  els.btnDelete.addEventListener('click', () => state.active && deleteChannel(state.active));
   els.btnFav.addEventListener('click', () => state.active && toggleFav(state.active.id));
 
   els.btnFs.addEventListener('click', () => {

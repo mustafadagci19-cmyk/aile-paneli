@@ -190,46 +190,6 @@ main {
   white-space: nowrap;
 }
 
-.card .del {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  z-index: 3;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: rgba(255, 255, 255, 0.75);
-  font: inherit;
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
-}
-
-.card:hover .del,
-.card:focus-within .del,
-.card .del:focus-visible {
-  opacity: 1;
-}
-
-.card .del:hover {
-  background: #dc2626;
-  color: #fff;
-}
-
-/* Dokunmatik ekranda sil butonu her zaman gorunur */
-@media (hover: none) {
-  .card .del {
-    opacity: 1;
-  }
-}
-
 .card .heart {
   position: absolute;
   right: 6px;
@@ -323,6 +283,12 @@ main {
 
 .pbtn:hover {
   background: #eef3ff;
+}
+
+.pbtn.delete:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
 }
 
 .pbtn.heart {
@@ -420,13 +386,6 @@ main {
   }
   .card .name {
     font-size: 14px;
-  }
-  .card .del {
-    top: 7px;
-    right: 7px;
-    width: 28px;
-    height: 28px;
-    font-size: 13px;
   }
   .card .heart {
     right: 8px;
