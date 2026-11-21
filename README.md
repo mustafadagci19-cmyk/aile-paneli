@@ -25,10 +25,11 @@ C:\Users\musta\aile-paneli\
    ├─ sinema.html
    ├─ etkinlikler.html
    ├─ miniciz.html
-   └─ nobettakip.html
+   ├─ nobettakip.html
+   └─ televizyon.html   <- eski bağlantılar için /tv/ yönlendirmesi
 ```
 
-> 📺 **Televizyon:** Eski TV uygulaması kaldırıldı. Yeni uygulama `tv-app/` klasöründe, ayrı Vercel projesi olarak **https://aile-tv.vercel.app** adresinde çalışıyor. Paneldeki TV kartı bu adrese yönlenir. `pages/televizyon.html` artık sadece eski/önbellekli bağlantıları yeni adrese gönderen küçük bir yönlendirmedir. Kanal listesi Firebase `TVKanallari` düğümünde tutulur.
+> 📺 **Televizyon:** TV uygulaması artık **ayrı domain değil**, bu projenin içinde `/tv/` altında çalışıyor. Paneldeki TV kartı `tv/` sayfasını açar; eski `pages/televizyon.html` bağlantıları da aynı domain içinde `/tv/`'ye yönlenir. `/api/*` uçları kökteki `server.js` + `api/[...path].js` üzerinden sunulur. Kanal listesi Firebase `TVKanallari` düğümünde tutulur.
 
 ## İkon
 
