@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f7fc" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>TV</title>
+    <link rel="manifest" href="/tv/manifest.webmanifest" />
+    <link rel="icon" href="/tv/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/tv/icon.svg" />
+    <link rel="stylesheet" href="/tv/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">📺</span><span>TV</span></div>
+      <div class="search-wrap">
+        <input id="search" class="search" type="search" placeholder="Kanal ara…" autocomplete="off" />
+      </div>
+      <button id="btn-panel" class="icon-btn" title="Kendi listem / test" aria-label="Kendi listem">＋</button>
+    </header>
+
+    <main>
+      <section id="section-fav" hidden>
+        <h2 class="section-title">♥ Favoriler</h2>
+        <div id="grid-fav" class="grid"></div>
+      </section>
+
+      <section>
+        <h2 class="section-title" id="list-title">Kanallar</h2>
+        <div id="grid" class="grid"></div>
+        <p id="empty" class="empty" hidden>Sonuç bulunamadı.</p>
+      </section>
+    </main>
+
+    <footer class="foot"><span id="count"></span></footer>
+
+    <!-- Oynatici -->
+    <div id="player" class="player" hidden>
+      <div class="player-bar">
+        <button id="btn-close" class="pbtn" title="Kapat (Esc)" aria-label="Kapat">✕</button>
+        <div class="player-title" id="player-title"></div>
+        <div class="player-actions">
+          <select id="quality" class="quality" title="Kalite" aria-label="Kalite"></select>
+          <button id="btn-diag" class="pbtn" title="Sorun tespiti" aria-label="Sorun tespiti">?</button>
+          <button id="btn-edit" class="pbtn" title="Düzenle (ad / logo)" aria-label="Düzenle">✎</button>
+          <button id="btn-fav" class="pbtn heart" title="Favori" aria-label="Favori">♥</button>
+          <button id="btn-fs" class="pbtn" title="Tam ekran" aria-label="Tam ekran">⛶</button>
+        </div>
+      </div>
+      <div class="video-wrap" id="video-wrap">
+        <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
+        <div id="status" class="status">Yükleniyor…</div>
+      </div>
+      <div class="player-sub">
+        <span id="player-meta"></span>
+      </div>
+      <div id="diag" class="diag" hidden></div>
+    </div>
+
+    <!-- Kendi listem / test paneli -->
+    <div id="panel" class="panel" hidden>
+      <div class="panel-card" role="dialog" aria-modal="true" aria-label="Kendi listem">
+        <div class="panel-head">
+          <strong>Kendi Listem</strong>
+          <button id="panel-close" class="pbtn" aria-label="Kapat">✕</button>
+        </div>
+        <div class="panel-body">
+          <textarea id="add-url" class="field" rows="2" spellcheck="false"
+            placeholder="Tek yayın: .m3u8  •  Liste: .m3u veya #EXTINF satırları"></textarea>
+          <input id="add-logo" class="field" type="url" spellcheck="false"
+            placeholder="Logo adresi (isteğe bağlı): https://.../logo.png" />
+          <div class="row">
+            <button id="add-btn" class="btn primary">Ekle</button>
+            <button id="pl-clear" class="btn">Sıfırla</button>
+          </div>
+          <div id="add-msg" class="msg"></div>
+
+          <hr />
+
+          <button id="btn-testall" class="btn">Tüm kanalları test et</button>
+          <div id="test-msg" class="msg"></div>
+          <label class="check">
+            <input id="hide-broken" type="checkbox" checked />
+            <span>Çalışmayanları gizle</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <script src="/tv/vendor/hls/hls.min.js"></script>
+    <script src="/tv/app.js"></script>
+  </body>
+</html>
