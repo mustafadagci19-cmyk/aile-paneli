@@ -121,14 +121,7 @@
             <p class="text-center text-tema-yaziAcik py-3">Bildirim yok, her şey yolunda.</p>
           </div>
 
-          <!-- Telefon bildirimleri -->
-          <div class="mt-2 pt-2 border-t border-tema-kenar">
-            <button id="push-btn" type="button" class="w-full flex items-center justify-center gap-1.5 text-[11px] font-semibold text-tema-menuKoyu bg-tema-takvimYesil/40 hover:bg-tema-takvimYesil px-2.5 py-2 rounded-xl border border-tema-takvimYesil transition-colors">
-              <span id="push-btn-ikon">📱</span>
-              <span id="push-btn-yazi">Telefona bildirim gönder</span>
-            </button>
-            <p id="push-ipucu" class="hidden mt-1.5 text-[10px] leading-relaxed text-tema-yaziAcik text-center"></p>
-          </div>
+          <!-- Profil seçimi Ayarlar sayfasında -->
         </div>
       </div>
     </div>
@@ -149,6 +142,7 @@
       <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-tema-arkaPlan text-tema-yazi">Ana Sayfa</button>
       <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Etkinlikler</button>
       <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">MiniÇiz</button>
+      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Ayarlar</button>
     </div>
   </aside>
 
@@ -849,7 +843,7 @@
                   ? `Bugün son gün! (${skt})`
                   : `${kalan} gün kaldı (${skt})`,
               gun: kalan,
-              sayfa: 'ecza'
+              sayfa: 'ecza?filtre=warning'
             });
           });
         }
@@ -977,10 +971,7 @@
       const PUSH_DEPO_URL = `${NOBET_DB_URL}/PushAbonelikleri`;
       const PUSH_ID_ANAHTARI = 'ailePaneliPushId';
 
-      const pushBtn = document.getElementById('push-btn');
-      const pushBtnIkon = document.getElementById('push-btn-ikon');
-      const pushBtnYazi = document.getElementById('push-btn-yazi');
-      const pushIpucu = document.getElementById('push-ipucu');
+      const PUSH_DURUM_ANAHTARI = 'ailePaneliPushDurum';
 
       const pushIosMu =
         /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -999,20 +990,8 @@
         return bayt;
       }
 
-      function pushIpucuGoster(metin) {
-        if (!pushIpucu) return;
-        if (metin) {
-          pushIpucu.textContent = metin;
-          pushIpucu.classList.remove('hidden');
-        } else {
-          pushIpucu.textContent = '';
-          pushIpucu.classList.add('hidden');
-        }
-      }
-
-      function pushDugmeAyarla(ikon, yazi) {
-        if (pushBtnIkon) pushBtnIkon.textContent = ikon;
-        if (pushBtnYazi) pushBtnYazi.textContent = yazi;
+      function pushDurumYaz(acik) {
+        try { localStorage.setItem(PUSH_DURUM_ANAHTARI, acik ? '1' : '0'); } catch (e) { /* yoksay */ }
       }
 
       function pushCihazId() {
@@ -1039,6 +1018,7 @@
           endpoint: ham.endpoint,
           keys: { p256dh: ham.keys.p256dh, auth: ham.keys.auth },
           cihaz: navigator.userAgent.slice(0, 140),
+          profil: localStorage.getItem('ailePaneliProfil') === 'simay' ? 'simay' : 'mustafa',
           guncelleme: new Date().toISOString(),
         };
         await fetch(`${PUSH_DEPO_URL}/${pushCihazId()}.json`, {
@@ -1049,104 +1029,81 @@
       }
 
       async function pushDurumYenile() {
-        if (!pushBtn) return;
-
+        let ipucu = '';
         if (!pushDestekli) {
-          pushBtn.classList.add('hidden');
-          pushIpucuGoster(
-            pushIosMu && !pushKuruluMu
-              ? 'iPhone\'da bildirim için: Paylaş → "Ana Ekrana Ekle" ile ekle, sonra simgeden aç.'
-              : 'Bu tarayıcı telefon bildirimini desteklemiyor.'
-          );
-          return;
-        }
-
-        if (Notification.permission === 'denied') {
-          pushBtn.classList.add('hidden');
-          pushIpucuGoster(
-            pushIosMu
-              ? 'Bildirim izni kapalı. iPhone: Ayarlar → Bildirimler → Aile Paneli.'
-              : 'Bildirim izni kapalı. Tarayıcı adres çubuğundaki kilit → Bildirimler → İzin ver.'
-          );
-          return;
-        }
-
-        pushBtn.classList.remove('hidden');
-
-        let abonelik = null;
-        try {
-          const kayit = await navigator.serviceWorker.ready;
-          abonelik = await kayit.pushManager.getSubscription();
-        } catch (e) {
-          abonelik = null;
-        }
-        pushAbonelikVar = !!abonelik;
-
-        if (abonelik && Notification.permission === 'granted') {
-          pushDugmeAyarla('🔔', 'Telefona bildirimler açık');
-          pushIpucuGoster('Kapatmak için dokun.');
+          pushAbonelikVar = false;
+          ipucu = pushIosMu && !pushKuruluMu
+            ? 'iPhone için: Paylaş → "Ana Ekrana Ekle", sonra simgeden aç.'
+            : 'Bu tarayıcı telefon bildirimini desteklemiyor.';
+        } else if (Notification.permission === 'denied') {
+          pushAbonelikVar = false;
+          ipucu = pushIosMu
+            ? 'Bildirim izni kapalı. iPhone: Ayarlar → Bildirimler → Aile Paneli.'
+            : 'Bildirim izni kapalı. Tarayıcıdan izin verin.';
         } else {
-          pushDugmeAyarla('📱', 'Telefona bildirim gönder');
-          pushIpucuGoster(
-            pushIosMu && !pushKuruluMu
-              ? 'Önce Paylaş → "Ana Ekrana Ekle" ile ekle, oradan aç.'
-              : ''
-          );
+          let abonelik = null;
+          try {
+            const kayit = await navigator.serviceWorker.ready;
+            abonelik = await kayit.pushManager.getSubscription();
+          } catch (e) {
+            abonelik = null;
+          }
+          pushAbonelikVar = !!abonelik && Notification.permission === 'granted';
+          if (!pushAbonelikVar && pushIosMu && !pushKuruluMu) {
+            ipucu = 'Önce Paylaş → "Ana Ekrana Ekle" ile ekleyin.';
+          }
         }
+        pushDurumYaz(pushAbonelikVar);
+        return { destekli: pushDestekli, izin: Notification.permission, acik: pushAbonelikVar, ipucu };
       }
 
-      async function pushAbonelikIptal() {
-        const onay = await onayIste(
-          'Telefonuna bildirim göndermeyi kapatalım mı?',
-          'Bildirimleri kapat'
-        );
-        if (!onay) return;
+      async function pushAbonelikAc() {
+        if (!pushDestekli) throw new Error('Bu tarayıcı bildirimi desteklemiyor');
+        const izin = await Notification.requestPermission();
+        if (izin !== 'granted') {
+          await pushDurumYenile();
+          return false;
+        }
+        const kayit = await navigator.serviceWorker.ready;
+        const abonelik = await kayit.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: pushB64ToUint8(PUSH_VAPID_ACIK),
+        });
+        await pushAbonelikKaydet(abonelik);
+        pushAbonelikVar = true;
+        pushDurumYaz(true);
+        toastGoster('Telefon bildirimi açıldı');
+        return true;
+      }
+
+      async function pushAbonelikKapat() {
         try {
           const kayit = await navigator.serviceWorker.ready;
           const abonelik = await kayit.pushManager.getSubscription();
           if (abonelik) await abonelik.unsubscribe();
-        } catch (e) {
-          /* yoksay */
-        }
+        } catch (e) { /* yoksay */ }
         try {
           await fetch(`${PUSH_DEPO_URL}/${pushCihazId()}.json`, { method: 'DELETE' });
-        } catch (e) {
-          /* yoksay */
-        }
-        await pushDurumYenile();
+        } catch (e) { /* yoksay */ }
+        pushAbonelikVar = false;
+        pushDurumYaz(false);
         toastGoster('Telefon bildirimi kapatıldı');
+        return false;
       }
 
-      if (pushBtn) {
-        pushBtn.addEventListener('click', async () => {
-          if (pushAbonelikVar) {
-            await pushAbonelikIptal();
-            return;
-          }
-          if (!pushDestekli) return;
-
-          // iOS izin penceresini sadece dokunmayla açar; ilk çağrı burada olmalı
-          const izin = await Notification.requestPermission();
-          if (izin !== 'granted') {
-            await pushDurumYenile();
-            return;
-          }
-
-          try {
-            const kayit = await navigator.serviceWorker.ready;
-            const abonelik = await kayit.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: pushB64ToUint8(PUSH_VAPID_ACIK),
-            });
-            await pushAbonelikKaydet(abonelik);
-            pushAbonelikVar = true;
-            await pushDurumYenile();
-            toastGoster('Telefon bildirimi açıldı');
-          } catch (e) {
-            pushIpucuGoster(`Abonelik oluşturulamadı: ${e.message || 'bilinmeyen hata'}`);
-          }
-        });
-      }
+      // Ayarlar sayfası (iframe) bu fonksiyonları çağırır.
+      window.pushDurum = pushDurumYenile;
+      window.pushAc = pushAbonelikAc;
+      window.pushKapat = pushAbonelikKapat;
+      // Profil değişince Firebase'deki aboneliğin profil alanını da güncelle.
+      window.pushProfilGuncelle = async () => {
+        try {
+          const kayit = await navigator.serviceWorker.ready;
+          const abonelik = await kayit.pushManager.getSubscription();
+          if (abonelik) await pushAbonelikKaydet(abonelik);
+        } catch (e) { /* yoksay */ }
+      };
+      pushDurumYenile();
 
       if (bildirimBtn) {
         bildirimBtn.addEventListener('click', () => {
@@ -1225,6 +1182,8 @@
             sayfaAc('etkinlikler');
           } else if (etiket === 'MiniÇiz') {
             sayfaAc('miniciz');
+          } else if (etiket === 'Ayarlar') {
+            sayfaAc('ayarlar');
           } else {
             toastGoster(`${etiket} yakında...`);
           }
@@ -2647,7 +2606,8 @@
         'Televizyon':        { ad: 'televizyon',baslik: 'Televizyon',        dosya: 'tv/' },
         'Nöbet Takip':       { ad: 'nobettakip',baslik: 'Nöbet Takip',       dosya: 'pages/nobettakip.html' },
         'Etkinlikler':       { ad: 'etkinlikler',baslik: 'Etkinlikler',      dosya: 'pages/etkinlikler.html' },
-        'MiniÇiz':           { ad: 'miniciz',    baslik: 'MiniÇiz',          dosya: 'pages/miniciz.html' }
+        'MiniÇiz':           { ad: 'miniciz',    baslik: 'MiniÇiz',          dosya: 'pages/miniciz.html' },
+        'Ayarlar':           { ad: 'ayarlar',    baslik: 'Ayarlar',          dosya: 'pages/ayarlar.html' }
       };
 
       const anaSayfaEl = document.getElementById('ana-sayfa');
@@ -2706,7 +2666,7 @@
             } else {
               const dosya = sorgu ? `${uygulama.dosya}?${sorgu}` : uygulama.dosya;
               uygulamaKapEl.innerHTML = `
-                <iframe src="${dosya}" title="${uygulama.baslik}"
+                <iframe src="${dosya}" title="${uygulama.baslik}" allow="notifications"
                         class="w-full block border-0 bg-tema-arkaPlan"></iframe>`;
               uygulamaKapEl.classList.remove('hidden');
               const yeniIframe = uygulamaKapEl.querySelector('iframe');

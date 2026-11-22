@@ -15,7 +15,7 @@ C:\Users\musta\aile-paneli\
 │  ├─ apple-touch-icon.png
 │  └─ favicon-64.png
 ├─ bildirim\           <- telefon bildirim servisi (Cloudflare Worker)
-│  ├─ worker.js        <- 15 dk'da bir cron + MiniÇiz anlık push (gizli anahtar YOK)
+│  ├─ worker.js        <- her dakika cron + MiniÇiz anlık push (gizli anahtar YOK)
 │  └─ KURULUM.md       <- adım adım kurulum
 └─ pages\              <- uygulama sayfaları (ayrı ayrı)
    ├─ ecza.html
@@ -25,6 +25,7 @@ C:\Users\musta\aile-paneli\
    ├─ sinema.html
    ├─ etkinlikler.html
    ├─ miniciz.html
+   ├─ ayarlar.html      <- bildirim aç/kapat + saat/dakika ayarları (kişiye özel)
    ├─ nobettakip.html
    └─ televizyon.html   <- eski bağlantılar için /tv/ yönlendirmesi
 ```
@@ -159,23 +160,26 @@ Veri modeli: `tekrar: { birim: 'gun' | 'hafta' | 'ay' | 'yil', deger: 1..120 }` 
 Site kapalıyken de telefona bildirim gider. Üç parça:
 
 1. **`sw.js` + `manifest.json`** (bu projede): tarayıcı bildirimi gösterir. iOS'ta push sadece **ana ekrana eklenmiş** uygulamada çalışır ve izin **dokunmayla** istenir.
-2. **`index.html` → bildirim paneli**: en altta "Telefona bildirim gönder" düğmesi. İzin verilince abonelik Firebase `/PushAbonelikleri/{cihazId}` altına `{ endpoint, keys{p256dh,auth}, cihaz }` olarak yazılır. Kapatmak istersen düğmeye tekrar dokun (onay ister).
-3. **`bildirim/worker.js` → Cloudflare Worker**: `*/15 * * * *` cron ile çalışır; `/IlacTakip`, `/Etkinlikler`, `/HavaYerleri` okur, push gönderir. Kurulum: `bildirim/KURULUM.md`.
+2. **`Ayarlar → Bildirimler`**: en üstteki "Telefon Bildirimleri" anahtarıyla izin istenir. İzin verilince abonelik Firebase `/PushAbonelikleri/{cihazId}` altına `{ endpoint, keys{p256dh,auth}, cihaz, profil }` olarak yazılır. Profil (Mustafa / Simay) Ayarlar'ın sağ üstündeki isme dokunularak değiştirilir.
+3. **`bildirim/worker.js` → Cloudflare Worker**: `* * * * *` cron ile **her dakika** çalışır; `/IlacTakip`, `/Etkinlikler`, `/HavaYerleri` ve `/Ayarlar` okur, push gönderir. Kurulum: `bildirim/KURULUM.md`.
 
-Bildirim takvimi (TR saati, hepsi varsayılan; `HAVA_SAAT` / `BILDIRIM_SAAT` ile değişir):
+Bildirim takvimi (TR saati, saatler **dakika dahil** Ayarlar'dan okunur):
 
-| Saat | Ne | Kural | Mükerrer anahtarı |
+| Varsayılan | Ne | Kural | Mükerrer anahtarı |
 |---|---|---|---|
-| 09:00 | Hava durumu | Ana sayfada kalpli şehir, günde 1 | `/BildirimGecmisi/hava/{YYYY-MM-DD}` |
-| 10:00 | İlaç | SKT'ye **1 hafta** kala **1 kez** (7 günden az kaldıysa ilk turda) | `.../ilac/{id}__{SKT}__7gun` |
-| 10:00 | Etkinlik | Formda seçili günler (1 hafta / 3 gün / 1 gün önce) + **o gün**; her etkinlik ayrı bildirim | `.../etkinlik/{id}__{tarih}__hat{0\|1\|3\|7}` |
+| 09:00 | Hava durumu | Ana sayfada kalpli şehir, günde 1 | `/BildirimGecmisi/hava/{profil}__{saat}__{YYYY-MM-DD}` |
+| 10:00 | İlaç | SKT'ye **1 hafta** kala **1 kez** (7 günden az kaldıysa ilk turda) | `.../ilac/{profil}__{saat}__{id}__{SKT}__7gun` |
+| 10:00 | Etkinlik | Formda seçili günler (1 hafta / 3 gün / 1 gün önce) + **o gün**; her etkinlik ayrı bildirim | `.../etkinlik/{profil}__{saat}__{id}__{tarih}__hat{0\|1\|3\|7}` |
 
 Kurallar:
 
-- Etkinlik tarihi ana sayfayla **aynı** sabitlenmiş ay matematiğiyle hesaplanır (`sonrakiTarih`), `bitisTarihi` geçmişse bildirim üretilmez. Hatırlatma günleri `hatirlatici` alanından okunur; o gün (0) her etkinliğe eklenir. Eski `yilTekrar: true` kayıtları tekrar tarihi için yıllık sayılır, bildirim kuralına artık etkisi yoktur.
-- Saat kapısı: hava sadece **09:00** turunda, ilaç/etkinlik sadece **10:00** turunda denenir. 15 dakikalık cron sayesinde saat başı 4 deneme hakkı var.
-- **Sessiz saat:** 00:00–09:00 arası gönderim yok.
-- Hava ve ilaç birden fazlaysa **tek özet** gider; **etkinlikler her zaman ayrı ayrı** bildirilir (hiçbiri atlanmasın diye).
+- Ayarlar Firebase'de iki yerde durur: **genel** `/Ayarlar` ve **kişiye özel** `/Ayarlar/Profiller/{mustafa|simay}`. Worker önce kişiyi, yoksa geneli okur; hiçbiri yoksa `HAVA_SAAT` / `BILDIRIM_SAAT` env değerleri (9 / 10) yedek olarak kullanılır. Saatler `"HH:MM"` biçimindedir (`09:00`, `10:15`...).
+- Ayarlar kaydedilirken genel ayarlar `PATCH` ile, kişiye özel ayarlar `PUT` ile yazılır; böylece `/Ayarlar/Profiller` düğümü silinmez.
+- Cihazın profili abonelik kaydında tutulur; aynı profildeki cihazlar aynı saatte bildirim alır. Geçmiş anahtarları profil + saat içerdiği için Mustafa ve Simay aynı bildirimi birbirini engellemeden alabilir.
+- Etkinlik tarihi ana sayfayla **aynı** sabitlenmiş ay matematiğiyle hesaplanır (`sonrakiTarih`), `bitisTarihi` geçmişse bildirim üretilmez. Hatırlatma günleri `hatirlatici` alanından okunur; o gün (0) her etkinliğe eklenir.
+- Saat kapısı: her bildirim kendi ayarlı saatinden sonraki **1 saatlik** pencerede denenir; geçmiş kaydı varsa tekrar gönderilmez. Cron her dakika çalıştığı için dakika hassasiyeti vardır.
+- **Sessiz saat:** 00:00–09:00 arası gönderim yok (MiniÇiz anlıktır, buna takılmaz).
+- Hava ve ilaç birden fazlaysa **tek özet** gider; **etkinlikler her zaman ayrı ayrı** bildirilir. `ozetBildirim` / `tekSefer` kapatılırsa ilaçlar da ayrı ayrı gider.
 - Etkinlik bildirimine dokununca uygulama doğrudan **Etkinlikler** ekranını (`/#etkinlikler`) açar.
 - Ölmüş abonelik (404/410) otomatik silinir; hiçbir cihaza gitmeyen bildirim geçmişe yazılmaz (sonraki turda tekrar denenir).
 - `VAPID_JWK` gizli anahtarı **proje dışında**: `C:\Users\musta\aile-paneli-ozel\vapid-anahtar.txt` → Cloudflare'de secret olarak durur, repoya girmez.
