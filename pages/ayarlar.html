@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Ayarlar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --bg-main: #F7F4EF;
+            --bg-card: #FCFBFA;
+            --shadow-card: 0 4px 12px rgba(61, 50, 44, 0.06);
+            --nav-sage: #8A9A86;
+            --nav-sage-dark: #73836F;
+            --nav-sage-light: #E9F0EA;
+            --cal-beige: #EFECE6;
+            --cal-soft-green: #C5D3C6;
+            --event-terracotta: #C86D51;
+            --event-terracotta-bg: #F8ECE8;
+            --text-primary: #4A3B32;
+            --text-secondary: #8C7A6B;
+            --border-color: #EAE5DE;
+        }
+        html, body { height: 100%; }
+        body {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input, button, select { font-size: 16px !important; }
+        .switch-input { position: absolute; opacity: 0; pointer-events: none; }
+        .switch-kutu {
+            width: 38px; height: 22px; border-radius: 9999px;
+            background: var(--border-color); position: relative;
+            transition: background .18s ease; flex-shrink: 0;
+        }
+        .switch-kutu::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 16px; height: 16px; border-radius: 9999px;
+            background: var(--bg-card); box-shadow: 0 1px 3px rgba(0,0,0,.18);
+            transition: transform .18s ease;
+        }
+        .switch-input:checked + .switch-kutu { background: var(--nav-sage); }
+        .switch-input:checked + .switch-kutu::after { transform: translateX(16px); }
+    </style>
+</head>
+<body class="min-h-full flex flex-col select-none">
+
+    <!-- TOAST -->
+    <div id="toastNotification" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[var(--text-primary)] text-[var(--bg-card)] px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm font-medium border border-[var(--border-color)]">
+            <div id="toastIcon" class="w-7 h-7 rounded-full bg-[var(--cal-soft-green)]/30 text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-xs"></i></div>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-color)] px-4 py-2.5 flex items-center justify-between shrink-0 shadow-xs z-30">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <button type="button" onclick="anaSayfayaDon()" class="w-9 h-9 rounded-xl bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] border border-[var(--border-color)] flex items-center justify-center shrink-0 active:scale-95 transition-all" title="Ana Sayfaya Dön">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+            <div class="min-w-0">
+                <div class="text-[13px] font-extrabold leading-tight truncate flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-[var(--nav-sage)] text-xs"></i>
+                    <span>Ayarlar</span>
+                </div>
+                <div id="ayarlarAltBaslik" class="text-[10px] font-semibold text-[var(--text-secondary)]">Mustafa · Kişiye özel ayarlar</div>
+            </div>
+        </div>
+        <button type="button" id="profilDurum" onclick="kullaniciDegistir()" title="Değiştirmek için dokun" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[var(--text-primary)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/25 rounded-lg px-2 py-1 shrink-0 hover:bg-[var(--cal-beige)] active:scale-95 transition-all">
+            <i id="profilDurumIkon" class="fa-solid fa-user text-[var(--nav-sage-dark)]"></i>
+            <span id="profilDurumAd">Mustafa</span>
+            <i class="fa-solid fa-arrows-rotate text-[8px] text-[var(--nav-sage-dark)] opacity-70"></i>
+        </button>
+    </header>
+
+    <!-- İÇ SEKMELER -->
+    <div class="px-2.5 pt-2.5 max-w-[600px] w-full mx-auto">
+        <div class="flex gap-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-1">
+            <button type="button" data-sekme="bildirimler" onclick="sekmeDegistir('bildirimler')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all">Bildirimler</button>
+            <button type="button" data-sekme="genel" onclick="sekmeDegistir('genel')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Genel</button>
+            <button type="button" data-sekme="gorunum" onclick="sekmeDegistir('gorunum')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Görünüm</button>
+            <button type="button" data-sekme="uygulamalar" onclick="sekmeDegistir('uygulamalar')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Uygulamalar</button>
+        </div>
+    </div>
+
+    <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-28">
+
+        <div id="sekme-bildirimler" class="sekme-panel">
+
+        <!-- TELEFON BİLDİRİMLERİ -->
+        <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-3">
+            <div class="flex items-center gap-2 mb-2.5">
+                <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-mobile-screen text-[10px]"></i>
+                </span>
+                <div class="text-[12px] font-extrabold">Telefon Bildirimleri</div>
+            </div>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <span id="pushDurumYazi" class="text-[11px] font-bold">Telefona bildirim gönder</span>
+                <input id="pushAcik" class="switch-input" type="checkbox">
+                <span class="switch-kutu"></span>
+            </label>
+            <p id="pushIpucuAyarlar" class="hidden mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium"></p>
+        </section>
+
+        <!-- BİLDİRİM AYARLARI -->
+        <div class="flex items-center gap-2 mb-2 px-1">
+            <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-bell text-[10px]"></i>
+            </span>
+            <div class="text-[12px] font-extrabold">Bildirim Ayarları</div>
+        </div>
+
+        <!-- HAVA DURUMU -->
+        <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-cloud-sun text-[11px]"></i>
+            </span>
+            <div class="min-w-0 flex-1 text-[11px] font-extrabold">Hava Durumu</div>
+            <input id="havaSaati" type="time" value="09:00" aria-label="Hava durumu saati"
+                class="w-[88px] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-1.5 py-1.5 text-center text-[12px] outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-semibold">
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="havaAcik" class="switch-input" type="checkbox" checked>
+                <span class="switch-kutu"></span>
+            </label>
+        </section>
+
+        <!-- ECZA DOLABI -->
+        <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-pills text-[11px]"></i>
+            </span>
+            <div class="min-w-0 flex-1 text-[11px] font-extrabold">Ecza Dolabı</div>
+            <input id="ilacSaati" type="time" value="10:00" aria-label="Ecza Dolabı saati"
+                class="w-[88px] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-1.5 py-1.5 text-center text-[12px] outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-semibold">
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="ilacAcik" class="switch-input" type="checkbox" checked>
+                <span class="switch-kutu"></span>
+            </label>
+        </section>
+
+        <!-- ETKİNLİKLER -->
+        <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                <i class="fa-regular fa-calendar text-[11px]"></i>
+            </span>
+            <div class="min-w-0 flex-1 text-[11px] font-extrabold">Etkinlikler</div>
+            <input id="etkinlikSaati" type="time" value="10:00" aria-label="Etkinlik saati"
+                class="w-[88px] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-1.5 py-1.5 text-center text-[12px] outline-none focus:ring-2 focus:ring-[var(--nav-sage)] text-[var(--text-primary)] font-semibold">
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="etkinlikAcik" class="switch-input" type="checkbox" checked>
+                <span class="switch-kutu"></span>
+            </label>
+        </section>
+
+        <!-- MİNİÇİZ -->
+        <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-3 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-pencil text-[11px]"></i>
+            </span>
+            <div class="min-w-0 flex-1 text-[11px] font-extrabold">MiniÇiz</div>
+            <span class="text-[10px] font-bold text-[var(--nav-sage-dark)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/20 rounded-lg px-2 py-1.5 shrink-0">Anlık</span>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="minicizAcik" class="switch-input" type="checkbox" checked>
+                <span class="switch-kutu"></span>
+            </label>
+        </section>
+
+        <!-- ORTAK KURALLAR -->
+        <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+            <div class="flex items-center gap-2 mb-2.5">
+                <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-shield-heart text-[10px]"></i>
+                </span>
+                <div class="text-[12px] font-extrabold">Ortak Kurallar</div>
+            </div>
+            <div class="space-y-2.5">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-[11px] font-bold">Aynı bildirimi bir kez gönder</span>
+                    <input id="tekSefer" class="switch-input" type="checkbox" checked>
+                    <span class="switch-kutu"></span>
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <span class="text-[11px] font-bold">Çoksa tek özet gönder</span>
+                    <input id="ozetBildirim" class="switch-input" type="checkbox" checked>
+                    <span class="switch-kutu"></span>
+                </label>
+            </div>
+        </section>
+
+        </div><!-- /sekme-bildirimler -->
+
+        <!-- GENEL -->
+        <div id="sekme-genel" class="sekme-panel hidden">
+            <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <i class="fa-solid fa-sliders text-[var(--nav-sage)] text-[11px]"></i>
+                    <span class="text-[11px] font-extrabold">Genel Ayarlar</span>
+                    <span class="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">yakında</span>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">Aile adı, saat dilimi, varsayılan şehir gibi genel ayarlar buraya gelecek.</p>
+            </section>
+        </div>
+
+        <!-- GÖRÜNÜM -->
+        <div id="sekme-gorunum" class="sekme-panel hidden">
+            <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <i class="fa-solid fa-palette text-[var(--nav-sage)] text-[11px]"></i>
+                    <span class="text-[11px] font-extrabold">Görünüm</span>
+                    <span class="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">yakında</span>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">Tema, renkler, yazı boyutu ve düzen ayarları buraya gelecek.</p>
+            </section>
+        </div>
+
+        <!-- UYGULAMALAR -->
+        <div id="sekme-uygulamalar" class="sekme-panel hidden">
+            <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <i class="fa-solid fa-grip text-[var(--nav-sage)] text-[11px]"></i>
+                    <span class="text-[11px] font-extrabold">Uygulamalar</span>
+                    <span class="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">yakında</span>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">Menü sırası, görünür uygulamalar ve kısayollar buraya gelecek.</p>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- KAYDET ÇUBUĞU -->
+    <div id="kaydetCubugu" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[600px] px-2.5 pb-2.5 pt-2 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)] to-transparent z-30">
+        <button type="button" onclick="ayarlariKaydet()" id="kaydetBtn"
+            class="w-full bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] text-[12px] font-extrabold rounded-2xl py-3 shadow-[var(--shadow-card)] active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk text-[11px]"></i>
+            <span>Ayarları Kaydet</span>
+        </button>
+    </div>
+
+    <script>
+        const AYARLAR_KOK = 'https://dagci-ailesi-default-rtdb.firebaseio.com/Ayarlar';
+        const AYARLAR_URL = AYARLAR_KOK + '.json';
+        const profilAyarUrl = () => `${AYARLAR_KOK}/Profiller/${profilOku()}.json`;
+
+        const VARSAYILANLAR = {
+            havaAcik: true,   havaSaati: '09:00',
+            ilacAcik: true,   ilacSaati: '10:00',
+            etkinlikAcik: true, etkinlikSaati: '10:00',
+            minicizAcik: true,
+            tekSefer: true,
+            ozetBildirim: true
+        };
+
+        const $ = id => document.getElementById(id);
+        let toastTimer = null;
+
+        // İç sekmeler: sadece seçili panel görünür, kaydet çubuğu sadece Bildirimler'de.
+        function sekmeDegistir(ad) {
+            document.querySelectorAll('.sekme-btn').forEach(btn => {
+                const aktif = btn.dataset.sekme === ad;
+                btn.classList.toggle('bg-[var(--bg-card)]', aktif);
+                btn.classList.toggle('text-[var(--text-primary)]', aktif);
+                btn.classList.toggle('shadow-sm', aktif);
+                btn.classList.toggle('text-[var(--text-secondary)]', !aktif);
+            });
+            document.querySelectorAll('.sekme-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== 'sekme-' + ad);
+            });
+            const kaydet = $('kaydetCubugu');
+            if (kaydet) kaydet.classList.toggle('hidden', ad !== 'bildirimler');
+        }
+
+        // Profil bu sayfadan seçilir; ana panel de aynı localStorage değerini okur.
+        const PROFIL_ANAHTARI = 'ailePaneliProfil';
+        function profilOku() {
+            try { return localStorage.getItem(PROFIL_ANAHTARI) === 'simay' ? 'simay' : 'mustafa'; }
+            catch (e) { return 'mustafa'; }
+        }
+
+        function profilBasliginiGuncelle() {
+            const kim = profilOku();
+            const ad = kim === 'simay' ? 'Simay' : 'Mustafa';
+            const ikon = kim === 'simay' ? 'fa-solid fa-heart' : 'fa-solid fa-user';
+            if ($('profilDurumAd')) $('profilDurumAd').textContent = ad;
+            if ($('profilDurumIkon')) $('profilDurumIkon').className = ikon + ' text-[var(--nav-sage-dark)]';
+            if ($('ayarlarAltBaslik')) $('ayarlarAltBaslik').textContent = ad + ' · Kişiye özel ayarlar';
+        }
+
+        // Sağ üstteki isme dokununca Mustafa <-> Simay geçişi.
+        function kullaniciDegistir() {
+            const secim = profilOku() === 'mustafa' ? 'simay' : 'mustafa';
+            try { localStorage.setItem(PROFIL_ANAHTARI, secim); } catch (e) { /* yoksay */ }
+            profilBasliginiGuncelle();
+            showToast('Profil: ' + (secim === 'simay' ? 'Simay' : 'Mustafa') + ' ✅');
+            ayarlariYukle();
+            try {
+                if (window.parent && typeof window.parent.pushProfilGuncelle === 'function') {
+                    window.parent.pushProfilGuncelle();
+                }
+            } catch (e) { /* yoksay */ }
+        }
+
+        // Telefon bildirimi aç/kapat — ana paneldeki push mantığını çağırır.
+        async function pushDurumGuncelle() {
+            let durum = null;
+            try {
+                if (window.parent && typeof window.parent.pushDurum === 'function') {
+                    durum = await window.parent.pushDurum();
+                }
+            } catch (e) { /* yoksay */ }
+            if (!durum) {
+                durum = {
+                    acik: localStorage.getItem('ailePaneliPushDurum') === '1',
+                    ipucu: ''
+                };
+            }
+            $('pushAcik').checked = !!durum.acik;
+            $('pushDurumYazi').textContent = durum.acik
+                ? 'Telefona bildirimler açık'
+                : 'Telefona bildirim gönder';
+            const ipucu = $('pushIpucuAyarlar');
+            if (durum.ipucu) {
+                ipucu.textContent = durum.ipucu;
+                ipucu.classList.remove('hidden');
+            } else {
+                ipucu.classList.add('hidden');
+            }
+        }
+
+        async function pushDegistir() {
+            const acilacak = $('pushAcik').checked;
+            try {
+                if (window.parent) {
+                    if (acilacak && typeof window.parent.pushAc === 'function') await window.parent.pushAc();
+                    else if (!acilacak && typeof window.parent.pushKapat === 'function') await window.parent.pushKapat();
+                }
+            } catch (e) {
+                showToast('Bildirim durumu değiştirilemedi: ' + (e && e.message ? e.message : e), true);
+            }
+            await pushDurumGuncelle();
+        }
+
+        function showToast(mesaj, hata = false) {
+            const t = $('toastNotification');
+            $('toastMessage').textContent = mesaj;
+            $('toastIcon').className = 'w-7 h-7 rounded-full flex items-center justify-center shrink-0 ' +
+                (hata ? 'bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)]' : 'bg-[var(--cal-soft-green)]/30 text-[var(--nav-sage-dark)]');
+            $('toastIcon').innerHTML = `<i class="fa-solid ${hata ? 'fa-triangle-exclamation' : 'fa-check'} text-xs"></i>`;
+            t.classList.remove('-translate-y-16', 'opacity-0');
+            t.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.remove('translate-y-0', 'opacity-100');
+                t.classList.add('-translate-y-16', 'opacity-0');
+            }, 2500);
+        }
+
+        function anaSayfayaDon() {
+            try {
+                if (window.parent && typeof window.parent.sayfaAc === 'function') {
+                    window.parent.sayfaAc('ana');
+                    return;
+                }
+            } catch (e) { /* iframe değilse */ }
+            history.back();
+        }
+
+        function alanlariDoldur(ayarlar) {
+            const a = { ...VARSAYILANLAR, ...(ayarlar || {}) };
+            $('havaAcik').checked = a.havaAcik !== false;
+            $('havaSaati').value = a.havaSaati || VARSAYILANLAR.havaSaati;
+            $('ilacAcik').checked = a.ilacAcik !== false;
+            $('ilacSaati').value = a.ilacSaati || VARSAYILANLAR.ilacSaati;
+            $('etkinlikAcik').checked = a.etkinlikAcik !== false;
+            $('etkinlikSaati').value = a.etkinlikSaati || VARSAYILANLAR.etkinlikSaati;
+            $('minicizAcik').checked = a.minicizAcik !== false;
+            $('tekSefer').checked = a.tekSefer !== false;
+            $('ozetBildirim').checked = a.ozetBildirim !== false;
+        }
+
+        async function ayarlariYukle() {
+            try {
+                // Önce bu kişinin ayarları, yoksa genel ayarlar.
+                const r = await fetch(profilAyarUrl() + '?t=' + Date.now());
+                const ozel = await r.json();
+                if (ozel && typeof ozel === 'object' && Object.keys(ozel).length) {
+                    alanlariDoldur(ozel);
+                    return;
+                }
+                const r2 = await fetch(AYARLAR_URL + '?t=' + Date.now());
+                const genel = await r2.json();
+                alanlariDoldur(genel && typeof genel === 'object' ? genel : null);
+            } catch (e) {
+                alanlariDoldur(null);
+                showToast('Ayarlar okunamadı, varsayılanlar gösteriliyor.', true);
+            }
+        }
+
+        async function ayarlariKaydet() {
+            const btn = $('kaydetBtn');
+            btn.disabled = true;
+            try {
+                const ayarlar = {
+                    havaAcik: $('havaAcik').checked,
+                    havaSaati: $('havaSaati').value || VARSAYILANLAR.havaSaati,
+                    ilacAcik: $('ilacAcik').checked,
+                    ilacSaati: $('ilacSaati').value || VARSAYILANLAR.ilacSaati,
+                    etkinlikAcik: $('etkinlikAcik').checked,
+                    etkinlikSaati: $('etkinlikSaati').value || VARSAYILANLAR.etkinlikSaati,
+                    minicizAcik: $('minicizAcik').checked,
+                    tekSefer: $('tekSefer').checked,
+                    ozetBildirim: $('ozetBildirim').checked
+                };
+                const guncellendi = new Date().toISOString();
+                // Geneli PATCH ile yaz: /Ayarlar/Profiller düğümünü silme.
+                const r = await fetch(AYARLAR_URL, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...ayarlar, guncellendi })
+                });
+                // Kişiye özel kopya: worker önce burayı okur.
+                const r2 = await fetch(profilAyarUrl(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...ayarlar, profil: profilOku(), guncellendi })
+                });
+                if (!r.ok || !r2.ok) throw new Error('HTTP ' + (r.ok ? r2.status : r.status));
+                const ad = profilOku() === 'simay' ? 'Simay' : 'Mustafa';
+                showToast(ad + ' ayarları kaydedildi ✅');
+            } catch (e) {
+                showToast('Kaydedilemedi: ' + (e && e.message ? e.message : e), true);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        $('pushAcik').addEventListener('change', pushDegistir);
+        window.addEventListener('storage', () => {
+            profilBasliginiGuncelle();
+            ayarlariYukle();
+            pushDurumGuncelle();
+        });
+
+        sekmeDegistir('bildirimler');
+        profilBasliginiGuncelle();
+        pushDurumGuncelle();
+        ayarlariYukle();
+    </script>
+</body>
+</html>
