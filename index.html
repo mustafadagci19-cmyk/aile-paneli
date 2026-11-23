@@ -139,10 +139,19 @@
       </button>
     </div>
     <div class="p-3 flex-1 overflow-y-auto space-y-1">
-      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-tema-arkaPlan text-tema-yazi">Ana Sayfa</button>
-      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Etkinlikler</button>
-      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">MiniÇiz</button>
-      <button type="button" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Ayarlar</button>
+      <button type="button" data-menu-key="ana" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-tema-arkaPlan text-tema-yazi">Ana Sayfa</button>
+      <button type="button" data-menu-key="etkinlikler" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">Etkinlikler</button>
+      <button type="button" data-menu-key="miniciz" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors">MiniÇiz</button>
+    </div>
+    <div class="px-3 pb-3 pt-1">
+      <div class="border-t border-[var(--border-color)]/40 my-2 mx-1"></div>
+      <button type="button" data-menu-key="ayarlar" class="menu-link-btn w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-tema-yazi hover:bg-tema-arkaPlan transition-colors flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Ayarlar</span>
+      </button>
     </div>
   </aside>
 
@@ -161,7 +170,7 @@
 
         <div class="grid grid-cols-4 gap-3">
           <!-- 1. Alışveriş Listesi -->
-          <button type="button" data-uygulama="Alışveriş Listesi" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Alışveriş Listesi" data-app-key="alisveris" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-tema-menu/15 text-tema-menuKoyu flex items-center justify-center group-hover:bg-tema-menu group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -171,7 +180,7 @@
           </button>
 
           <!-- 2. Alparslan -->
-          <button type="button" data-uygulama="Alparslan" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Alparslan" data-app-key="alparslan" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -181,7 +190,7 @@
           </button>
 
           <!-- 4. Klinik Monitör -->
-          <button type="button" data-uygulama="Klinik Monitör" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Klinik Monitör" data-app-key="klinik" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-teal-600/15 text-teal-700 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -191,7 +200,7 @@
           </button>
 
           <!-- 5. Ecza Dolabı -->
-          <button type="button" data-uygulama="Ecza Dolabı" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Ecza Dolabı" data-app-key="ecza" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 flex items-center justify-center group-hover:bg-rose-600 group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -201,7 +210,7 @@
           </button>
 
           <!-- 6. Sinema Kutusu -->
-          <button type="button" data-uygulama="Sinema Kutusu" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Sinema Kutusu" data-app-key="sinema" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-700 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
@@ -211,7 +220,7 @@
           </button>
 
           <!-- 7. Televizyon -->
-          <button type="button" data-uygulama="Televizyon" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Televizyon" data-app-key="televizyon" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-stone-500/15 text-stone-700 flex items-center justify-center group-hover:bg-stone-700 group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -221,7 +230,7 @@
           </button>
 
           <!-- 8. Nöbet Takip -->
-          <button type="button" data-uygulama="Nöbet Takip" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+          <button type="button" data-uygulama="Nöbet Takip" data-app-key="nobettakip" class="uygulama-btn aspect-square bg-tema-arkaPlan/70 hover:bg-tema-takvimYesil/40 border border-tema-kenar rounded-xl p-2.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
             <div class="w-10 h-10 rounded-xl bg-tema-menu/15 text-tema-menuKoyu flex items-center justify-center group-hover:bg-tema-menu group-hover:text-tema-kart transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -2733,6 +2742,45 @@
       // Açılışta URL'de hash varsa o sayfayı yükle (#ecza gibi)
       sayfaAc((location.hash || '#ana').slice(1), false);
     });
+
+    // Menü görünüm ayarları (gizle/göster + sıralama)
+    (function uygulamaMenuGorunumAyarlari() {
+      try {
+        const gizli = JSON.parse(localStorage.getItem('menuGizliListesi') || '[]');
+        const sirasi = JSON.parse(localStorage.getItem('menuSirasi') || '[]');
+        const container = document.querySelector('#yan-menu .p-3.flex-1.overflow-y-auto');
+        if (container && Array.isArray(sirasi) && sirasi.length) {
+          sirasi.forEach((key) => {
+            const btn = container.querySelector('[data-menu-key="' + key + '"]');
+            if (btn) container.appendChild(btn);
+          });
+        }
+        document.querySelectorAll('[data-menu-key]').forEach((btn) => {
+          if (Array.isArray(gizli) && gizli.includes(btn.getAttribute('data-menu-key'))) {
+            btn.style.display = 'none';
+          }
+        });
+      } catch (e) {}
+    })();
+    // Ana sayfa uygulama kartları görünüm/sıralama
+    (function uygulamaKartGorunumAyarlari() {
+      try {
+        const gizli = JSON.parse(localStorage.getItem('appGizliListesi') || '[]');
+        const sirasi = JSON.parse(localStorage.getItem('appSirasi') || '[]');
+        const grid = document.querySelector('.uygulama-btn')?.parentElement;
+        if (grid && Array.isArray(sirasi) && sirasi.length) {
+          sirasi.forEach((key) => {
+            const btn = grid.querySelector('[data-app-key="' + key + '"]');
+            if (btn) grid.appendChild(btn);
+          });
+        }
+        document.querySelectorAll('[data-app-key]').forEach((btn) => {
+          if (Array.isArray(gizli) && gizli.includes(btn.getAttribute('data-app-key'))) {
+            btn.style.display = 'none';
+          }
+        });
+      } catch (e) {}
+    })();
   </script>
 
 </body>
