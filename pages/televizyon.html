@@ -2,16 +2,15 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0;url=https://aile-tv.vercel.app" />
+    <meta http-equiv="refresh" content="0;url=/tv/" />
     <title>TV açılıyor…</title>
     <script>
-      // Eski TV sayfasının adresi: yeni uygulamaya yönlendir.
-      // (Eski uygulama kaldırıldı; sadece eski bağlantılar için köprü kalır.)
-      location.replace('https://aile-tv.vercel.app' + location.search + location.hash);
+      // Eski TV bağlantıları (önbellekli PWA/php) artık aynı domain içindeki yeni TV sayfasına gider.
+      location.replace('/tv/' + location.search + location.hash);
     </script>
   </head>
   <body>
-    Yeni TV uygulamasına yönlendiriliyor…
-    <a href="https://aile-tv.vercel.app">Açılmadıysa buraya dokun</a>
+    TV uygulamasına yönlendiriliyor…
+    <a href="/tv/">Açılmadıysa buraya dokun</a>
   </body>
 </html>

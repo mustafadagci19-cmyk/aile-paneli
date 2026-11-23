@@ -341,9 +341,14 @@
                 auditFooter: document.getElementById('auditFooter')
             };              
 
-            initEventListeners();             
-            fetchMedicines();             
-            setInterval(fetchMedicines, 10000);         
+            initEventListeners();
+
+            // Bildirimden gelen derin bağlantı: ?filtre=warning -> < 90 Gün sekmesi
+            const gelenFiltre = new URLSearchParams(window.location.search).get('filtre');
+            if (['all', 'warning', 'expired'].includes(gelenFiltre)) setFilter(gelenFiltre);
+
+            fetchMedicines();
+            setInterval(fetchMedicines, 10000);
         });          
 
         function initEventListeners() {             

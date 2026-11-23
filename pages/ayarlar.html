@@ -69,15 +69,11 @@
     <!-- HEADER -->
     <header class="sticky top-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-color)] px-4 py-2.5 flex items-center justify-between shrink-0 shadow-xs z-30">
         <div class="flex items-center space-x-2.5 min-w-0">
-            <button type="button" onclick="anaSayfayaDon()" class="w-9 h-9 rounded-xl bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] border border-[var(--border-color)] flex items-center justify-center shrink-0 active:scale-95 transition-all" title="Ana Sayfaya Dön">
-                <i class="fa-solid fa-arrow-left text-xs"></i>
-            </button>
             <div class="min-w-0">
                 <div class="text-[13px] font-extrabold leading-tight truncate flex items-center gap-1.5">
                     <i class="fa-solid fa-gear text-[var(--nav-sage)] text-xs"></i>
                     <span>Ayarlar</span>
                 </div>
-                <div id="ayarlarAltBaslik" class="text-[10px] font-semibold text-[var(--text-secondary)]">Mustafa · Kişiye özel ayarlar</div>
             </div>
         </div>
         <button type="button" id="profilDurum" onclick="kullaniciDegistir()" title="Değiştirmek için dokun" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[var(--text-primary)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/25 rounded-lg px-2 py-1 shrink-0 hover:bg-[var(--cal-beige)] active:scale-95 transition-all">
@@ -216,19 +212,42 @@
             </section>
         </div>
 
-        <!-- GÖRÜNÜM -->
+                <!-- GÖRÜNÜM -->
         <div id="sekme-gorunum" class="sekme-panel hidden">
-            <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
-                <div class="flex items-center gap-2 mb-1.5">
-                    <i class="fa-solid fa-palette text-[var(--nav-sage)] text-[11px]"></i>
-                    <span class="text-[11px] font-extrabold">Görünüm</span>
-                    <span class="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">yakında</span>
+            <section class="bg-[var(--bg-card)] rounded-3xl p-4 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-eye text-[var(--nav-sage)] text-[11px]"></i>
+                    <span class="text-[11px] font-extrabold">Menüde göster / gizle</span>
                 </div>
-                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">Tema, renkler, yazı boyutu ve düzen ayarları buraya gelecek.</p>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] mb-2">Ana Sayfa ve Ayarlar her zaman görünürdür, gizlenemez.</p>
+                <div class="space-y-2" id="menu-gorunum-listesi">
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] opacity-70"><input type="checkbox" data-menu-key="ana" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked disabled> Ana Sayfa <span class="text-[9px] font-bold text-[var(--text-secondary)]">(sabit)</span></label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-menu-key="etkinlikler" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked> Etkinlikler</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-menu-key="miniciz" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked> MiniÇiz</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] opacity-70"><input type="checkbox" data-menu-key="ayarlar" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked disabled> Ayarlar <span class="text-[9px] font-bold text-[var(--text-secondary)]">(sabit)</span></label>
+                </div>
+                <button type="button" onclick="menuGorunumKaydet()" class="mt-4 w-full py-2.5 rounded-2xl bg-[var(--nav-sage)] text-white text-[12px] font-bold shadow-sm">Menü Ayarını Kaydet</button>
+            </section>
+            <section class="bg-[var(--bg-card)] rounded-3xl p-4 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <i class="fa-solid fa-grip text-[var(--nav-sage)] text-[11px]"></i>
+                    <span class="text-[11px] font-extrabold">Ana sayfa uygulamaları</span>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] mb-3">Gizlemek istediklerini işaretini kaldır. Değişiklik ana sayfayı yenileyince görünür.</p>
+                <div class="space-y-2" id="app-gorunum-listesi">
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="alisveris" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Alışveriş Listesi</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="alparslan" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Alparslan</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="klinik" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Klinik Monitör</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="ecza" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Ecza Dolabı</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="sinema" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Sinema Kutusu</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="televizyon" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Televizyon</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="nobettakip" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Nöbet Takip</label>
+                </div>
+                <button type="button" onclick="appGorunumKaydet()" class="mt-4 w-full py-2.5 rounded-2xl bg-[var(--nav-sage)] text-white text-[12px] font-bold shadow-sm">Uygulama Ayarını Kaydet</button>
             </section>
         </div>
 
-        <!-- UYGULAMALAR -->
+<!-- UYGULAMALAR -->
         <div id="sekme-uygulamalar" class="sekme-panel hidden">
             <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
                 <div class="flex items-center gap-2 mb-1.5">
@@ -379,6 +398,45 @@
             history.back();
         }
 
+        function menuGorunumKaydet() {
+            try {
+                const gizli = [];
+                document.querySelectorAll('.menu-gorunum-cb').forEach((cb) => {
+                    if (!cb.checked) {
+                        const k = cb.getAttribute('data-menu-key');
+                        if (k && k !== 'ana' && k !== 'ayarlar') gizli.push(k);
+                    }
+                });
+                localStorage.setItem('menuGizliListesi', JSON.stringify(gizli));
+                showToast('Kaydedildi, yenileniyor...');
+                setTimeout(() => {
+                    try { if (window.parent && window.parent !== window) window.parent.location.reload(); else location.reload(); }
+                    catch (e) { location.reload(); }
+                }, 600);
+            } catch (e) {
+                showToast('Kaydedilemedi: ' + (e && e.message ? e.message : e), true);
+            }
+        }
+        function appGorunumKaydet() {
+            try {
+                const gizli = [];
+                document.querySelectorAll('.app-gorunum-cb').forEach((cb) => {
+                    if (!cb.checked) {
+                        const k = cb.getAttribute('data-app-key');
+                        if (k) gizli.push(k);
+                    }
+                });
+                localStorage.setItem('appGizliListesi', JSON.stringify(gizli));
+                showToast('Kaydedildi, yenileniyor...');
+                setTimeout(() => {
+                    try { if (window.parent && window.parent !== window) window.parent.location.reload(); else location.reload(); }
+                    catch (e) { location.reload(); }
+                }, 600);
+            } catch (e) {
+                showToast('Kaydedilemedi: ' + (e && e.message ? e.message : e), true);
+            }
+        }
+
         function alanlariDoldur(ayarlar) {
             const a = { ...VARSAYILANLAR, ...(ayarlar || {}) };
             $('havaAcik').checked = a.havaAcik !== false;
@@ -459,6 +517,24 @@
         profilBasliginiGuncelle();
         pushDurumGuncelle();
         ayarlariYukle();
+        try {
+            const gizli = JSON.parse(localStorage.getItem('menuGizliListesi') || '[]');
+            if (Array.isArray(gizli)) {
+                document.querySelectorAll('.menu-gorunum-cb').forEach((cb) => {
+                    const k = cb.getAttribute('data-menu-key');
+                    cb.checked = !gizli.includes(k);
+                });
+            }
+        } catch (e) {}
+        try {
+            const gizliApp = JSON.parse(localStorage.getItem('appGizliListesi') || '[]');
+            if (Array.isArray(gizliApp)) {
+                document.querySelectorAll('.app-gorunum-cb').forEach((cb) => {
+                    const k = cb.getAttribute('data-app-key');
+                    cb.checked = !gizliApp.includes(k);
+                });
+            }
+        } catch (e) {}
     </script>
 </body>
 </html>
