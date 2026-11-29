@@ -23,7 +23,7 @@
 
     <main>
       <section id="section-fav" hidden>
-        <h2 class="section-title">★ Favoriler</h2>
+        <h2 class="section-title">♥ Favoriler</h2>
         <div id="grid-fav" class="grid"></div>
       </section>
 
@@ -44,7 +44,7 @@
         <div class="player-actions">
           <select id="quality" class="quality" title="Kalite" aria-label="Kalite"></select>
           <button id="btn-diag" class="pbtn" title="Sorun tespiti" aria-label="Sorun tespiti">?</button>
-          <button id="btn-fav" class="pbtn star" title="Favori" aria-label="Favori">★</button>
+          <button id="btn-fav" class="pbtn heart" title="Favori" aria-label="Favori">♥</button>
           <button id="btn-fs" class="pbtn" title="Tam ekran" aria-label="Tam ekran">⛶</button>
         </div>
       </div>
@@ -68,6 +68,8 @@
         <div class="panel-body">
           <textarea id="add-url" class="field" rows="2" spellcheck="false"
             placeholder="Tek yayın: .m3u8  •  Liste: .m3u veya #EXTINF satırları"></textarea>
+          <input id="add-logo" class="field" type="url" spellcheck="false"
+            placeholder="Logo adresi (isteğe bağlı): https://.../logo.png" />
           <div class="row">
             <button id="add-btn" class="btn primary">Ekle</button>
             <button id="pl-clear" class="btn">Sıfırla</button>

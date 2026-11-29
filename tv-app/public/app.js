@@ -26,6 +26,7 @@
     panel: document.getElementById('panel'),
     panelClose: document.getElementById('panel-close'),
     addUrl: document.getElementById('add-url'),
+    addLogo: document.getElementById('add-logo'),
     addBtn: document.getElementById('add-btn'),
     addMsg: document.getElementById('add-msg'),
     plClear: document.getElementById('pl-clear'),
@@ -82,7 +83,12 @@
   }
 
   function saveFavs() {
-    localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
+    // Favoriler SADECE bu cihazda tutulur (Firebase'e gönderilmez).
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...state.favs]));
+    } catch {
+      /* gizli sekme / depolama kapalıysa sessizce geç */
+    }
   }
   function saveStatus() {
     localStorage.setItem(STATUS_KEY, JSON.stringify(state.status));
@@ -150,6 +156,40 @@
     }
   }
 
+  /** Kanalın adını ve logosunu düzenler; Firebase'deki kaydı günceller. */
+  async function editChannel(ch) {
+    const girilenAd = window.prompt('Kanal adı:', ch.name);
+    if (girilenAd === null) return;
+    const ad = girilenAd.trim() || ch.name;
+
+    const girilenLogo = window.prompt(
+      'Logo adresi (isteğe bağlı):\n' +
+      'Doğrudan görsel linki gir (https://.../logo.png).\n' +
+      'Boş bırakırsan yazıtabanlı logo kullanılır.',
+      ch.logoUrl || ''
+    );
+    if (girilenLogo === null) return;
+    const logoUrl = girilenLogo.trim();
+
+    const guncel = { ...ch, name: ad, logo: ad.slice(0, 4) };
+    if (logoUrl) guncel.logoUrl = logoUrl;
+    else delete guncel.logoUrl;
+
+    state.channels = state.channels.map((c) => (c.id === ch.id ? guncel : c));
+    if (state.active && state.active.id === ch.id) {
+      state.active = guncel;
+      els.playerTitle.textContent = guncel.name;
+    }
+    render();
+    try {
+      await fbPut(guncel);
+    } catch (e) {
+      state.channels = state.channels.map((c) => (c.id === ch.id ? ch : c));
+      render();
+      window.alert('Kanal güncellenemedi: ' + e.message);
+    }
+  }
+
   function toggleFav(id) {
     if (state.favs.has(id)) state.favs.delete(id);
     else state.favs.add(id);
@@ -207,9 +247,27 @@
     name.textContent = ch.name;
     meta.append(name);
 
-    const star = document.createElement('span');
-    star.className = 'star' + (state.favs.has(ch.id) ? ' on' : '');
-    star.textContent = '★';
+    const heart = document.createElement('button');
+    heart.className = 'heart' + (state.favs.has(ch.id) ? ' on' : '');
+    heart.type = 'button';
+    heart.textContent = '♥';
+    heart.title = state.favs.has(ch.id) ? 'Favorilerden çıkar' : 'Favorilere ekle';
+    heart.setAttribute('aria-label', heart.title);
+    heart.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFav(ch.id);
+    });
+
+    const edit = document.createElement('button');
+    edit.className = 'edit';
+    edit.type = 'button';
+    edit.textContent = '✎';
+    edit.title = ch.name + ' kanalını düzenle (ad / logo)';
+    edit.setAttribute('aria-label', edit.title);
+    edit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      editChannel(ch);
+    });
 
     const del = document.createElement('button');
     del.className = 'del';
@@ -222,7 +280,7 @@
       deleteChannel(ch);
     });
 
-    btn.append(thumb, meta, star, del);
+    btn.append(thumb, meta, heart, edit, del);
     btn.addEventListener('click', () => openChannel(ch.id));
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -551,14 +609,18 @@
     return [...merged.values()];
   }
 
-  /** Tek kanal ekler; ad otomatik üretilir, yayın önce doğrulanır. */
+  /** Tek kanal ekler; yayın doğrulanır, sonra kullanıcıya kanal adı sorulur. */
   async function addSingle(url, givenName) {
     if (!/^https?:\/\//i.test(url)) throw new Error('Adres http/https ile başlamalı.');
     const pr = await fetch('/api/probe?url=' + encodeURIComponent(url));
     const result = await pr.json();
     if (!result.ok) throw new Error('Yayın çalışmıyor: ' + (result.text || 'bilinmeyen hata'));
 
-    const name = givenName || nameFromUrl(url);
+    const otomatikAd = givenName || nameFromUrl(url);
+    const girilenAd = window.prompt('Kanal adı:', otomatikAd);
+    if (girilenAd === null) return null; // kullanıcı iptal etti
+    const name = girilenAd.trim() || otomatikAd;
+
     const ch = {
       id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
       name,
@@ -567,6 +629,8 @@
       verified: true,
       url,
     };
+    const logoUrl = (els.addLogo?.value || '').trim();
+    if (logoUrl) ch.logoUrl = logoUrl;
     await fbPut(ch);
     state.channels.push(ch);
     state.status[ch.id] = result;
@@ -611,6 +675,7 @@
           if (!url || (raw.match(/https?:\/\//gi) || []).length > 1) throw listError;
           const ext = /(?:^|\n)#EXTINF:[^\n]*,([^\n]+)/i.exec(raw);
           const name = await addSingle(url.replace(/[),.;]+$/, ''), ext ? ext[1].trim() : undefined);
+          if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
           els.addUrl.value = '';
           return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
         }
@@ -620,6 +685,7 @@
 
       if (/\.m3u8(?:\?|#|$)/i.test(raw)) {
         const name = await addSingle(raw);
+        if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
         els.addUrl.value = '';
         return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
       }
@@ -634,6 +700,7 @@
       } catch (listError) {
         setMsg(els.addMsg, 'Tek yayın olarak deneniyor…');
         const name = await addSingle(raw);
+        if (name === null) return setMsg(els.addMsg, 'İptal edildi.');
         els.addUrl.value = '';
         return setMsg(els.addMsg, `✅ "${name}" eklendi.`);
       }
@@ -791,6 +858,13 @@
     } catch (e) {
       state.channels = [...state.base];
       setMsg(els.addMsg, 'Firebase’e bağlanılamadı, varsayılan liste gösteriliyor: ' + e.message, true);
+    }
+    // Silinmiş kanalların eski favori kayıtlarını cihazdan temizle.
+    const gecerli = new Set(state.channels.map((c) => c.id));
+    const temizFavs = new Set([...state.favs].filter((id) => gecerli.has(id)));
+    if (temizFavs.size !== state.favs.size) {
+      state.favs = temizFavs;
+      saveFavs();
     }
     render();
 

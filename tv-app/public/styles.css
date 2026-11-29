@@ -190,7 +190,8 @@ main {
   white-space: nowrap;
 }
 
-.card .del {
+.card .del,
+.card .edit {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -212,9 +213,16 @@ main {
   transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
+.card .edit {
+  right: 33px;
+}
+
 .card:hover .del,
+.card:hover .edit,
 .card:focus-within .del,
-.card .del:focus-visible {
+.card:focus-within .edit,
+.card .del:focus-visible,
+.card .edit:focus-visible {
   opacity: 1;
 }
 
@@ -223,25 +231,37 @@ main {
   color: #fff;
 }
 
-/* Dokunmatik ekranda sil butonu her zaman gorunur */
+.card .edit:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Dokunmatik ekranda düzenle / sil butonları her zaman gorunur */
 @media (hover: none) {
-  .card .del {
+  .card .del,
+  .card .edit {
     opacity: 1;
   }
 }
 
-.card .star {
+.card .heart {
   position: absolute;
   right: 6px;
   bottom: 5px;
   z-index: 2;
-  font-size: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
   color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
 }
 
-.card .star.on {
-  color: #fbbf24;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+.card .heart.on {
+  color: #fb7185;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
 }
 
 .empty {
@@ -319,9 +339,14 @@ main {
   background: #eef3ff;
 }
 
-.pbtn.star.on {
-  color: #fbbf24;
-  border-color: #fbbf24;
+.pbtn.heart {
+  color: #94a3b8;
+}
+
+.pbtn.heart.on {
+  color: #e11d48;
+  border-color: #fb7185;
+  background: #fff1f2;
 }
 
 .quality {
@@ -417,10 +442,10 @@ main {
     height: 28px;
     font-size: 13px;
   }
-  .card .star {
+  .card .heart {
     right: 8px;
     bottom: 8px;
-    font-size: 15px;
+    font-size: 16px;
   }
   .video-wrap {
     padding: 0 0 0 0;
@@ -573,6 +598,10 @@ main {
 
 .field:focus {
   border-color: var(--accent);
+}
+
+.field + .field {
+  margin-top: 10px;
 }
 
 textarea.field {
