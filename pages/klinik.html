@@ -118,6 +118,24 @@
 
     <main class="flex-1 overflow-y-auto p-2.5 max-w-[600px] w-full mx-auto pb-32">
 
+        <!-- ODA SEÇİMİ (tam sayfa, 13 oda tek ekranda) -->
+        <section id="pageOdaSecimi" class="hidden bg-[var(--bg-card)] rounded-3xl p-4 sm:p-5 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
+            <div class="max-w-xl mx-auto">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] border border-[var(--border-color)] flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-hospital text-sm"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-extrabold text-[var(--text-primary)] leading-tight">Oda Seçimi</h2>
+                            <p id="odaOzetText" class="text-[10px] font-medium text-[var(--text-secondary)] leading-tight">13 oda</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="odaGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            </div>
+        </section>
+
         <!-- BİLGİ GİRİŞİ -->
         <section id="pageBilgiGirisi" class="bg-[var(--bg-card)] rounded-3xl p-4 sm:p-6 border border-[var(--border-color)] shadow-[var(--shadow-card)] transition-all duration-200">
             <div class="space-y-3.5 max-w-xl mx-auto">
@@ -464,17 +482,6 @@
         </section>
     </main>
 
-    <!-- ODA MODALI -->
-    <div id="odaModal" onclick="if(event.target === this) toggleOdaModal(false)" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-all duration-200">
-        <div class="bg-[var(--bg-card)] w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 transform translate-y-full sm:translate-y-0 transition-all duration-300 border border-[var(--border-color)]">
-            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
-                <h3 class="font-bold text-[var(--text-primary)] text-lg flex items-center"><i class="fa-solid fa-door-open text-[var(--nav-sage)] mr-2"></i>Oda Seçin</h3>
-                <button onclick="toggleOdaModal(false)" class="w-8 h-8 rounded-full bg-[var(--cal-beige)] hover:bg-[var(--border-color)] text-[var(--text-primary)] flex items-center justify-center text-sm"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-[60vh] overflow-y-auto p-1"></div>
-        </div>
-    </div>
-
     <!-- SİLME ONAY MODALİ -->
     <div id="deleteConfirmModal" class="fixed inset-0 bg-[var(--text-primary)]/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-200">
         <div class="bg-[var(--bg-card)] w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 transform scale-95 transition-all duration-300 border border-[var(--border-color)]">
@@ -506,7 +513,7 @@
     <!-- ALT GEZİNTİ BARI -->
     <footer class="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)]/90 backdrop-blur-md border-t border-[var(--border-color)] shadow-2xl z-40 px-2 py-1 sm:px-4">
         <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 sm:gap-2">
-            <button onclick="toggleOdaModal(true)" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
+            <button id="btnNavOda" onclick="switchPage('pageOdaSecimi')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)] transition-all active:scale-95">
                 <i class="fa-solid fa-hospital text-base mb-0.5"></i><span class="text-[10px] font-bold">Oda Seçimi</span>
             </button>
             <button id="btnNavBilgi" onclick="switchPage('pageBilgiGirisi')" class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold transition-all active:scale-95 shadow-sm">
@@ -624,6 +631,7 @@
             }
             initializeEmptyData();
             loadOdaData();
+            renderOdaGrid(); // Firebase'den gelen hasta adları oda kartlarına yansısın
         }
 
         async function saveToFirebase(oda = activeOdaNo) {
@@ -836,25 +844,47 @@
         }
 
         function renderOdaGrid() {
-            const grid = document.querySelector('#odaModal .grid');
+            const grid = $('odaGrid');
+            if (!grid) return;
             grid.innerHTML = '';
+            let doluSayisi = 0;
+
             odaListesi.forEach(oda => {
+                const odaVerisi = roomsData[oda] || {};
+                const hastaAdi = String(odaVerisi.adSoyad || '').trim();
+                if (hastaAdi) doluSayisi++;
+                const aktif = oda === activeOdaNo;
+
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => selectOda(oda);
-                btn.className = `py-2.5 px-2 rounded-2xl border flex items-center justify-center font-bold transition-all ${
-                    oda === activeOdaNo
-                        ? 'bg-[var(--nav-sage)] border-[var(--nav-sage)] text-[var(--bg-card)] shadow-md scale-105'
-                        : 'bg-[var(--cal-beige)] border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--cal-soft-green)]/40 hover:border-[var(--nav-sage)]'}`;
-                btn.innerText = oda;
+                btn.title = hastaAdi ? `Oda ${oda} · ${hastaAdi}` : `Oda ${oda} · Boş`;
+                btn.className = `min-h-[62px] py-1.5 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 text-center transition-all active:scale-95 ${
+                    aktif
+                        ? 'bg-[var(--nav-sage)] border-[var(--nav-sage)] text-[var(--bg-card)] shadow-md ring-2 ring-[var(--nav-sage)]/25'
+                        : hastaAdi
+                            ? 'bg-[var(--cal-soft-green)]/25 border-[var(--nav-sage)]/40 text-[var(--text-primary)] hover:bg-[var(--cal-soft-green)]/55'
+                            : 'bg-[var(--cal-beige)] border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--cal-soft-green)]/40 hover:border-[var(--nav-sage)]'}`;
+
+                const odaNo = document.createElement('span');
+                odaNo.className = 'text-[13px] font-extrabold leading-tight';
+                odaNo.innerText = oda;
+                btn.appendChild(odaNo);
+
+                const altSatir = document.createElement('span');
+                altSatir.className = `w-full truncate text-[10px] leading-tight font-semibold ${
+                    aktif
+                        ? 'text-[var(--bg-card)]/90'
+                        : hastaAdi ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-secondary)]/55 font-medium'}`;
+                altSatir.innerText = hastaAdi || 'Boş';
+                if (hastaAdi) altSatir.title = hastaAdi;
+                btn.appendChild(altSatir);
+
                 grid.appendChild(btn);
             });
-        }
 
-        function toggleOdaModal(show) {
-            $('odaModal').classList.toggle('opacity-0', !show);
-            $('odaModal').classList.toggle('pointer-events-none', !show);
-            $('odaModal').querySelector('div').classList.toggle('translate-y-full', !show);
+            const ozet = $('odaOzetText');
+            if (ozet) ozet.innerText = `${odaListesi.length} oda · ${doluSayisi} dolu · ${odaListesi.length - doluSayisi} boş`;
         }
 
         async function selectOda(roomNo) {
@@ -864,13 +894,14 @@
             }
             activeOdaNo = roomNo;
             renderOdaGrid();
-            toggleOdaModal(false);
             loadOdaData();
             generateOtomatikTeslimNotu();
+            switchPage('pageBilgiGirisi');
         }
 
         const NAV_BASE = 'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all active:scale-95 ';
         const PAGES = {
+            pageOdaSecimi: { nav: 'btnNavOda', name: 'Oda Seçimi', icon: 'fa-hospital text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
             pageBilgiGirisi: { nav: 'btnNavBilgi', name: 'Bilgi Girişi', icon: 'fa-user-pen text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
             pageOzet: { nav: 'btnNavOzet', name: 'Özet', icon: 'fa-file-invoice text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' },
             pageNotlar: { nav: 'btnNavNotlar', name: 'Notlar', icon: 'fa-note-sticky text-[var(--nav-sage)]', on: 'text-[var(--bg-card)] bg-[var(--nav-sage)] font-bold shadow-sm', off: 'text-[var(--text-secondary)] hover:text-[var(--nav-sage-dark)] hover:bg-[var(--cal-beige)]' }
@@ -885,6 +916,7 @@
             $('topHeaderPageName').innerText = PAGES[pageId].name;
             $('topHeaderIcon').className = `fa-solid ${PAGES[pageId].icon} text-xs`;
             if (bilgidenGeliyor && pageId !== 'pageBilgiGirisi') collectBilgiForm(roomsData[activeOdaNo]);
+            if (pageId === 'pageOdaSecimi') renderOdaGrid();
             if (pageId === 'pageOzet') renderOzet();
             else if (pageId === 'pageNotlar') {
                 generateOtomatikTeslimNotu();
