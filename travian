@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Travian - Yağma Listesi (iOS Safari / Userscripts)
 // @namespace    travian-yagmaci-local
-// @version      1.1.0
+// @version      1.1.1
 // @description  Asker gönder sayfasına "Listeye Ekle" ekler, sol üstte yağma listesi tutar; kayıp/kayıpsız işaretler, tekli / toplu gönderim yapar.
 // @match        https://*.travian.com/*
 // @match        https://*.travian.com.tr/*
@@ -12,7 +12,21 @@
 // @match        https://*.travian.ir/*
 // @match        https://*.travian.us/*
 // @match        https://*.travian.gg/*
-// @include      /^https?:\/\/(?:[a-z0-9-]+\.)*travian(?:\.[a-z]{2,}(?:\.[a-z]{2,})?)?(?::\d+)?\//i
+// @match        https://*.travian.pl/*
+// @match        https://*.travian.ro/*
+// @match        https://*.travian.nl/*
+// @match        https://*.travian.it/*
+// @match        https://*.travian.es/*
+// @match        https://*.travian.gr/*
+// @match        https://*.travian.cz/*
+// @match        https://*.travian.sk/*
+// @match        https://*.travian.hu/*
+// @match        https://*.travian.se/*
+// @match        https://*.travian.no/*
+// @match        https://*.travian.dk/*
+// @match        https://*.travian.fi/*
+// @match        https://*.travian.br/*
+// @match        https://*.travian.id/*
 // @grant        none
 // @run-at       document-end
 // ==/UserScript==
