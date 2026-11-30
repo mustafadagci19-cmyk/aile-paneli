@@ -1,0 +1,608 @@
+// ==UserScript==
+// @name         Travian - Yağma Listesi (iOS Safari / Userscripts)
+// @namespace    travian-yagmaci-local
+// @version      1.1.0
+// @description  Asker gönder sayfasına "Listeye Ekle" ekler, sol üstte yağma listesi tutar; kayıp/kayıpsız işaretler, tekli / toplu gönderim yapar.
+// @match        https://*.travian.com/*
+// @match        https://*.travian.com.tr/*
+// @match        https://*.travian.co.uk/*
+// @match        https://*.travian.de/*
+// @match        https://*.travian.fr/*
+// @match        https://*.travian.ru/*
+// @match        https://*.travian.ir/*
+// @match        https://*.travian.us/*
+// @match        https://*.travian.gg/*
+// @include      /^https?:\/\/(?:[a-z0-9-]+\.)*travian(?:\.[a-z]{2,}(?:\.[a-z]{2,})?)?(?::\d+)?\//i
+// @grant        none
+// @run-at       document-end
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  /* ===================== AYARLAR ===================== */
+  const PREFIX = 'tyagmaci_v1_';
+  const K = {
+    list:    PREFIX + 'list',
+    queue:   PREFIX + 'queue',
+    pending: PREFIX + 'pending',
+    bulk:    PREFIX + 'bulk',
+    ui:      PREFIX + 'ui',
+    last:    PREFIX + 'last'
+  };
+  const BULK_DELAY = 900;   // doldurduktan sonra göndermeden önce bekleme (ms)
+  const NEXT_DELAY = 800;   // rapor sayfasından sonraki hedefe geçiş (ms)
+  const MAX_ITEMS  = 200;
+
+  /* ===================== DEPOLAMA ===================== */
+  // iOS Safari özel modda localStorage çalışmayabilir -> hafıza yedeği
+  const mem = {};
+  const STORE = {
+    get(key, fallback) {
+      let value;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw != null) value = JSON.parse(raw);
+      } catch (e) { /* depolama kapalı */ }
+      if (value === undefined) value = mem[key];
+      return value === undefined ? fallback : value;
+    },
+    set(key, value) {
+      mem[key] = value;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    },
+    del(key) {
+      delete mem[key];
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+
+  /* ===================== YARDIMCILAR ===================== */
+  const $  = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function ready(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn, { once: true });
+    } else {
+      fn();
+    }
+  }
+
+  function isTroopName(name) {
+    return /^(?:t|troops?\[?|troop_)(\d+)\]?$/i.test(name || '');
+  }
+  function troopIndex(name) {
+    const m = /^(?:t|troops?\[?|troop_)(\d+)\]?$/i.exec(name || '');
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function isCoordName(name) {
+    return /^(?:x|y|tx|ty|xcoord|ycoord|z)$/i.test(name || '');
+  }
+  function isTokenName(name) {
+    return /token|csrf|nonce|sess|hash|phperr|__cf/i.test(name || '');
+  }
+
+  function elValue(form, name) {
+    try {
+      const el = form.elements.namedItem(name);
+      if (!el) return '';
+      if (typeof RadioNodeList !== 'undefined' && el instanceof RadioNodeList) {
+        const checked = Array.prototype.find.call(el, r => r.checked);
+        return checked ? checked.value : '';
+      }
+      return el.value || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function findSendForm() {
+    const forms = Array.prototype.slice.call(document.forms || []);
+    // 1) URL/action'a göre
+    for (let i = 0; i < forms.length; i++) {
+      const action = forms[i].action || '';
+      if (/a2b\.php|build\.php\?id=39|[?&]id=39\b/i.test(action)) return forms[i];
+    }
+    // 2) asker input'u + submit button'ı olan form
+    for (let i = 0; i < forms.length; i++) {
+      const f = forms[i];
+      const hasTroop = $$('input', f).some(inp => isTroopName(inp.name));
+      const hasSend  = $$('[type="submit"], button[type="submit"]', f).some(b => !b.dataset.yagma);
+      if (hasTroop && hasSend) return f;
+    }
+    return null;
+  }
+
+  function isSendPage() {
+    if (/a2b\.php/i.test(location.pathname)) return true;
+    if (/[?&]id=39\b/.test(location.search)) return true;
+    if (/[?&]tt=\d/.test(location.search)) return true;
+    return !!findSendForm();
+  }
+
+  /* ===================== VERİ TOPLAMA ===================== */
+  function collect(form) {
+    const fields = [];
+    const els = Array.prototype.slice.call(form.elements || []);
+
+    els.forEach(function (el) {
+      const name = el.name || '';
+      if (!name) return;
+      if (el.dataset && el.dataset.yagma) return; // bizim eklediğimiz butonlar
+
+      const type = (el.type || el.tagName || '').toLowerCase();
+      if (type === 'submit' || type === 'button' || type === 'image' || type === 'reset') return;
+
+      // Gizli alanlardan sadece koordinat / asker / saldırı türü olanları al
+      if (type === 'hidden' && !isCoordName(name) && !isTroopName(name) && !/^tt$/i.test(name)) return;
+      if (type === 'hidden' && isTokenName(name)) return; // taze token'ı ezmeyelim
+
+      const isCheck = (type === 'radio' || type === 'checkbox');
+      if (isCheck && !el.checked) return;
+
+      fields.push({
+        name: name,
+        type: type,
+        value: isCheck ? String(el.value) : el.value,
+        checked: isCheck ? !!el.checked : undefined
+      });
+    });
+
+    const q = new URLSearchParams(location.search);
+    const x = elValue(form, 'x') || elValue(form, 'tx') || elValue(form, 'xcoord') || q.get('x') || '';
+    const y = elValue(form, 'y') || elValue(form, 'ty') || elValue(form, 'ycoord') || q.get('y') || '';
+    const z = elValue(form, 'z') || q.get('z') || '';
+
+    const ttField = fields.filter(f => /^tt$/i.test(f.name))[0];
+    const tt = ttField ? ttField.value : (q.get('tt') || '');
+
+    const troops = fields
+      .filter(f => isTroopName(f.name) && Number(f.value) > 0)
+      .map(f => ({ i: troopIndex(f.name), n: parseInt(f.value, 10) }))
+      .filter(t => t.i != null && !isNaN(t.n));
+
+    return {
+      id: uid(),
+      created: Date.now(),
+      url: location.href,
+      x: String(x),
+      y: String(y),
+      z: String(z),
+      tt: String(tt || ''),
+      troops: troops,
+      fields: fields
+    };
+  }
+
+  /* ===================== VERİ GERİ YÜKLEME ===================== */
+  function applyEntry(entry) {
+    const form = findSendForm();
+    if (!form) return false;
+
+    (entry.fields || []).forEach(function (f) {
+      let el;
+      try { el = form.elements.namedItem(f.name); } catch (e) { return; }
+      if (!el) return;
+
+      if (typeof RadioNodeList !== 'undefined' && el instanceof RadioNodeList) {
+        Array.prototype.forEach.call(el, function (r) {
+          if (String(r.value) === String(f.value)) r.checked = true;
+        });
+        return;
+      }
+      if (el.dataset && el.dataset.yagma) return;
+
+      const type = (el.type || '').toLowerCase();
+      if (type === 'hidden' && isTokenName(el.name)) return; // sayfanın yeni token'ı kalsın
+
+      if (type === 'radio' || type === 'checkbox') {
+        el.checked = (f.checked === true) || (String(el.value) === String(f.value));
+      } else {
+        el.value = f.value;
+      }
+      try { el.dispatchEvent(new Event('input',  { bubbles: true })); } catch (e) {}
+      try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    });
+
+    return true;
+  }
+
+  function submitForm(form) {
+    form = form || findSendForm();
+    if (!form) return false;
+    const btn = $$('[type="submit"], button[type="submit"]', form).filter(b => !b.dataset.yagma)[0];
+    if (btn && typeof btn.click === 'function') { btn.click(); return true; }
+    if (typeof form.requestSubmit === 'function') { form.requestSubmit(); return true; }
+    form.submit();
+    return true;
+  }
+
+  function bulkSubmit(form) {
+    // Travian bazı sürümlerde confirm() sorar; toplu modda otomatik onayla
+    const original = window.confirm;
+    window.confirm = function () { return true; };
+    submitForm(form);
+    setTimeout(function () { window.confirm = original; }, 2000);
+  }
+
+  /* ===================== ARAYÜZ ===================== */
+  function injectStyle() {
+    if ($('#ty-style')) return;
+    const css = document.createElement('style');
+    css.id = 'ty-style';
+    css.textContent = [
+      '#ty-panel{position:fixed;top:8px;left:8px;z-index:2147483647;width:252px;max-height:70vh;',
+      'overflow:auto;font:12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;',
+      'background:rgba(16,19,24,.95);color:#eee;border:1px solid #3a4250;border-radius:9px;',
+      'box-shadow:0 6px 22px rgba(0,0,0,.45);-webkit-overflow-scrolling:touch}',
+      '#ty-panel .ty-head{display:flex;align-items:center;justify-content:space-between;',
+      'padding:8px 10px;background:#202733;border-bottom:1px solid #3a4250;position:sticky;top:0}',
+      '#ty-panel .ty-title{font-weight:700;letter-spacing:.2px}',
+      '#ty-panel .ty-count{background:#d33;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}',
+      '#ty-panel .ty-body{padding:8px}',
+      '#ty-panel .ty-toolbar{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}',
+      '#ty-panel button{font:11px/1.2 inherit;color:#fff;background:#394454;border:1px solid #556172;',
+      'border-radius:5px;padding:5px 7px;cursor:pointer;touch-action:manipulation}',
+      '#ty-panel button:active{opacity:.7}',
+      '#ty-panel .ty-bulk{background:#2e8b57;border-color:#3aa76a}',
+      '#ty-panel .ty-stop{background:#8a3b3b;border-color:#a54d4d}',
+      '#ty-panel .ty-clear{background:#333b47}',
+      '#ty-panel .ty-item{border:1px solid #3a4250;border-radius:6px;padding:6px 7px;margin-bottom:6px;background:#171c23}',
+      '#ty-panel .ty-line{font-weight:600}',
+      '#ty-panel .ty-sub{color:#9fb0c4;font-size:11px;margin:2px 0 5px;word-break:break-word}',
+      '#ty-panel .ty-item-actions{display:flex;gap:5px;flex-wrap:wrap}',
+      '#ty-panel .ty-go{background:#2b6cb0;border-color:#3b82c4}',
+      '#ty-panel .ty-loss{background:#a33;border-color:#c55}',
+      '#ty-panel .ty-safe{background:#2f7d4f;border-color:#3d9c62}',
+      '#ty-panel .ty-del{background:#4a3340;border-color:#6b4658}',
+      '#ty-panel .ty-badge{display:inline-block;margin-top:3px;padding:1px 5px;border-radius:4px;',
+      'font-size:10px;font-weight:700}',
+      '#ty-panel .ty-badge.loss{background:#a33;color:#fff}',
+      '#ty-panel .ty-badge.safe{background:#2f7d4f;color:#fff}',
+      '#ty-panel .ty-empty{color:#9fb0c4;text-align:center;padding:10px 4px}',
+      '#ty-panel.ty-collapsed .ty-body{display:none}',
+      '.ty-add{margin-left:6px;background:linear-gradient(#3ba55d,#2d8a4e)!important;',
+      'color:#fff!important;border:1px solid #247a42!important;border-radius:5px!important;',
+      'padding:6px 10px!important;font:600 12px/1.2 inherit!important;cursor:pointer}',
+      '#ty-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483647;',
+      'background:rgba(16,19,24,.94);color:#fff;border:1px solid #4a5566;border-radius:20px;',
+      'padding:8px 14px;font:12px -apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);',
+      'max-width:86vw;text-align:center}'
+    ].join('');
+    document.head.appendChild(css);
+  }
+
+  function toast(msg) {
+    const old = $('#ty-toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.id = 'ty-toast';
+    t.textContent = msg;
+    (document.body || document.documentElement).appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+  }
+
+  function coordText(e) {
+    return e.x + '|' + e.y + (e.z ? ' (z:' + e.z + ')' : '');
+  }
+  function troopsText(e) {
+    if (!e.troops || !e.troops.length) return 'asker yok';
+    return e.troops.map(t => 'T' + t.i + ':' + t.n).join(' ');
+  }
+  function timeText(e) {
+    try {
+      const d = new Date(e.created);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    } catch (err) { return ''; }
+  }
+  function entryKey(e) { return coordText(e) + '#tt' + (e.tt || ''); }
+
+  function buildPanel() {
+    if ($('#ty-panel')) return;
+    const panel = document.createElement('div');
+    panel.id = 'ty-panel';
+    panel.dataset.yagma = '1';
+    panel.innerHTML =
+      '<div class="ty-head">' +
+        '<span class="ty-title">⚔ Yağma <span class="ty-count" id="ty-count">0</span></span>' +
+        '<button type="button" data-act="collapse" title="Aç/Kapat">−</button>' +
+      '</div>' +
+      '<div class="ty-body">' +
+        '<div class="ty-toolbar">' +
+          '<button type="button" class="ty-bulk" data-act="bulk">Toplu Yağma</button>' +
+          '<button type="button" class="ty-stop" data-act="stop">Durdur</button>' +
+          '<button type="button" class="ty-clear" data-act="clear">Temizle</button>' +
+        '</div>' +
+        '<div id="ty-list"></div>' +
+      '</div>';
+
+    (document.body || document.documentElement).appendChild(panel);
+
+    if (STORE.get(K.ui, {}).collapsed) panel.classList.add('ty-collapsed');
+
+    panel.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const item = ev.target.closest('.ty-item');
+      const id = item ? item.dataset.id : null;
+      const list = STORE.get(K.list, []);
+
+      if (act === 'collapse') {
+        panel.classList.toggle('ty-collapsed');
+        STORE.set(K.ui, { collapsed: panel.classList.contains('ty-collapsed') });
+      } else if (act === 'bulk') {
+        startBulk();
+      } else if (act === 'stop') {
+        stopBulk();
+      } else if (act === 'clear') {
+        if (window.confirm('Yağma listesi temizlensin mi?')) {
+          STORE.set(K.list, []);
+          STORE.set(K.queue, []);
+          STORE.set(K.bulk, false);
+          STORE.del(K.pending);
+          STORE.del(K.last);
+          render();
+          toast('Liste temizlendi');
+        }
+      } else if (act === 'go' && id) {
+        const entry = list.filter(e => e.id === id)[0];
+        if (!entry) return;
+        STORE.set(K.pending, { entry: entry, bulk: false });
+        location.href = entry.url;
+      } else if ((act === 'loss' || act === 'safe') && id) {
+        const entry = list.filter(e => e.id === id)[0];
+        if (!entry) return;
+        const want = (act === 'loss') ? 'loss' : 'safe';
+        if (entry.loss && entry.loss.state === want) {
+          entry.loss = null;
+          toast('İşaret kaldırıldı');
+        } else {
+          entry.loss = { state: want, detail: 'elle', at: Date.now() };
+          toast(want === 'loss' ? '⚠ Kayıp olarak işaretlendi' : '✔ Kayıpsız olarak işaretlendi');
+        }
+        STORE.set(K.list, list);
+        render();
+      } else if (act === 'del' && id) {
+        STORE.set(K.list, list.filter(e => e.id !== id));
+        render();
+        toast('Silindi');
+      }
+    });
+  }
+
+  function render() {
+    const list  = STORE.get(K.list, []);
+    const box   = $('#ty-list');
+    const count = $('#ty-count');
+    if (!box || !count) return;
+
+    count.textContent = String(list.length);
+    box.innerHTML = '';
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'ty-empty';
+      empty.textContent = 'Liste boş. Asker gönder sayfasından ekle.';
+      box.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (e) {
+      const row = document.createElement('div');
+      row.className = 'ty-item';
+      row.dataset.id = e.id;
+
+      const line = document.createElement('div');
+      line.className = 'ty-line';
+      line.textContent = 'Koor ' + coordText(e) + ' · tt:' + (e.tt || '—');
+
+      const sub = document.createElement('div');
+      sub.className = 'ty-sub';
+      sub.textContent = troopsText(e) + ' · ' + timeText(e);
+
+      const actions = document.createElement('div');
+      actions.className = 'ty-item-actions';
+      const go = document.createElement('button');
+      go.type = 'button'; go.className = 'ty-go'; go.dataset.act = 'go'; go.textContent = 'Git';
+      const loss = document.createElement('button');
+      loss.type = 'button'; loss.className = 'ty-loss'; loss.dataset.act = 'loss';
+      loss.textContent = (e.loss && e.loss.state === 'loss') ? 'Kaldır' : '⚠ Kayıp';
+      const safe = document.createElement('button');
+      safe.type = 'button'; safe.className = 'ty-safe'; safe.dataset.act = 'safe';
+      safe.textContent = (e.loss && e.loss.state === 'safe') ? 'Kaldır' : '✔ Kayıpsız';
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'ty-del'; del.dataset.act = 'del'; del.textContent = 'Sil';
+      actions.appendChild(go); actions.appendChild(loss); actions.appendChild(safe); actions.appendChild(del);
+
+      row.appendChild(line); row.appendChild(sub);
+
+      if (e.loss && e.loss.state === 'loss') {
+        const badge = document.createElement('div');
+        badge.className = 'ty-badge loss';
+        badge.textContent = '⚠ ASKER KAYBI' + (e.loss.detail ? ': ' + e.loss.detail : '');
+        row.appendChild(badge);
+      } else if (e.loss && e.loss.state === 'safe') {
+        const badge = document.createElement('div');
+        badge.className = 'ty-badge safe';
+        badge.textContent = '✔ KAYIPSIZ';
+        row.appendChild(badge);
+      }
+
+      row.appendChild(actions);
+      box.appendChild(row);
+    });
+  }
+
+  function addListButton(form) {
+    if (!form || $('#ty-add-btn')) return;
+    const send = $$('[type="submit"], button[type="submit"]', form).filter(b => !b.dataset.yagma)[0];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'ty-add-btn';
+    btn.className = 'ty-add';
+    btn.dataset.yagma = 'add';
+    btn.textContent = '+ Listeye Ekle';
+
+    btn.addEventListener('click', function () {
+      const entry = collect(form);
+      const list = STORE.get(K.list, []);
+      const idx = list.map(entryKey).indexOf(entryKey(entry));
+      if (idx >= 0) {
+        entry.id = list[idx].id;
+        list[idx] = entry;
+        toast('Güncellendi: ' + coordText(entry));
+      } else {
+        list.push(entry);
+        toast('Listeye eklendi: ' + coordText(entry));
+      }
+      if (list.length > MAX_ITEMS) list.splice(0, list.length - MAX_ITEMS);
+      STORE.set(K.list, list);
+      render();
+    });
+
+    if (send && send.parentNode) send.parentNode.insertBefore(btn, send.nextSibling);
+    else form.appendChild(btn);
+  }
+
+  /* ===================== TOPLU YAĞMA ===================== */
+  function startBulk() {
+    const list = STORE.get(K.list, []);
+    if (!list.length) { toast('Liste boş'); return; }
+    STORE.set(K.queue, list.map(e => e.id));
+    STORE.set(K.bulk, true);
+    STORE.del(K.pending);
+    toast('Toplu yağma başladı (' + list.length + ')');
+    nextBulk();
+  }
+
+  function stopBulk() {
+    STORE.set(K.bulk, false);
+    STORE.set(K.queue, []);
+    STORE.del(K.pending);
+    toast('Toplu yağma durduruldu');
+  }
+
+  function nextBulk() {
+    if (!STORE.get(K.bulk, false)) return;
+    const queue = STORE.get(K.queue, []);
+    if (!queue.length) {
+      // Liste bitti: hiçbir şekilde devam etme, durumu sıfırla
+      STORE.set(K.bulk, false);
+      STORE.set(K.queue, []);
+      STORE.del(K.pending);
+      render();
+      toast('Toplu yağma bitti ✔ — durduruldu');
+      return;
+    }
+    const id = queue.shift();
+    STORE.set(K.queue, queue);
+    const entry = STORE.get(K.list, []).filter(e => e.id === id)[0];
+    if (!entry) return nextBulk();
+    STORE.set(K.pending, { entry: entry, bulk: true });
+    location.href = entry.url;
+  }
+
+  /* ===================== RAPORDAN KAYIP TESPİTİ ===================== */
+  function setLastSent(entry, bulk) {
+    STORE.set(K.last, {
+      id: entry.id, x: entry.x, y: entry.y,
+      bulk: !!bulk, done: false, at: Date.now()
+    });
+  }
+
+  function parseReportLosses() {
+    const body = document.body || document.documentElement;
+    const fullText = body.innerText || body.textContent || '';
+    const isReport = /report\.php/i.test(location.pathname) ||
+      (/[?&]id=\d+/.test(location.search) && /rapor|report/i.test(fullText));
+    if (!isReport) return null;
+
+    const re = /(kayıplar?|losses?|verluste|pertes|pérdidas|bajas)/i;
+    if (!re.test(fullText)) return null;
+
+    // Başlığı içeren en küçük kapsayıcıyı bul (sayfanın tamamını değil)
+    let scope = null;
+    $$('table, div').forEach(function (node) {
+      const t = node.innerText || '';
+      if (!re.test(t) || t.length > 3000) return;
+      const cur = scope ? (scope.innerText || '') : fullText;
+      if (t.length < cur.length) scope = node;
+    });
+    if (!scope) scope = body;
+
+    // Sadece tamamı sayı olan hücreleri al (saat, nüfus vb. karışmasın)
+    const nums = $$('td, th, li, span', scope)
+      .map(c => (c.innerText || c.textContent || '').trim())
+      .filter(s => /^\d[\d.,]*$/.test(s))
+      .map(s => parseInt(s.replace(/[.,]/g, ''), 10))
+      .filter(n => !isNaN(n) && n < 1000000);
+
+    if (!nums.length) return null;
+    const positives = nums.filter(n => n > 0);
+    return positives.length
+      ? { state: 'loss', detail: positives.slice(0, 5).join('/') }
+      : { state: 'safe', detail: '' };
+  }
+
+  function checkReportForLosses() {
+    const last = STORE.get(K.last, null);
+    if (!last || last.done) return;
+    const res = parseReportLosses();
+    if (!res) return;
+
+    const list = STORE.get(K.list, []);
+    const entry = list.filter(e => e.id === last.id)[0];
+    if (entry) {
+      entry.loss = { state: res.state, detail: res.detail || 'rapor', at: Date.now() };
+      STORE.set(K.list, list);
+      render();
+      toast(res.state === 'loss'
+        ? '⚠ Kayıp rapordan işaretlendi: ' + coordText(entry)
+        : '✔ Kayıpsız işaretlendi: ' + coordText(entry));
+    }
+    last.done = true;
+    STORE.set(K.last, last);
+  }
+
+  /* ===================== BAŞLATMA ===================== */
+  ready(function () {
+    injectStyle();
+    buildPanel();
+    render();
+    checkReportForLosses();
+
+    const pending = STORE.get(K.pending, null);
+    const form = isSendPage() ? findSendForm() : null;
+
+    if (form && pending && pending.entry) {
+      STORE.del(K.pending);
+      const ok = applyEntry(pending.entry);
+      addListButton(form);
+      setLastSent(pending.entry, pending.bulk);
+      toast(ok ? 'Dolduruldu: ' + coordText(pending.entry) : 'Form alanları bulunamadı');
+
+      if (pending.bulk) {
+        setTimeout(function () {
+          const f = findSendForm();
+          if (!f) { nextBulk(); return; }
+          bulkSubmit(f);
+        }, BULK_DELAY);
+      }
+      return;
+    }
+
+    if (form) {
+      addListButton(form);
+    }
+
+    // Rapor sayfasına dönünce sıradaki hedefe geç
+    if (STORE.get(K.bulk, false)) {
+      setTimeout(function () {
+        if (STORE.get(K.bulk, false) && !STORE.get(K.pending, null)) nextBulk();
+      }, NEXT_DELAY);
+    }
+  });
+})();
