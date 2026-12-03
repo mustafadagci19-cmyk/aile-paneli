@@ -128,6 +128,38 @@
       text-overflow: ellipsis;
     }
 
+    /* Sağ Üst Liste Türü Seçimi (Market / Günlük) */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 253, 249, 0.20);
+      border: 1px solid rgba(255, 253, 249, 0.34);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: #FFFDF9;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .mode-switch-btn.active {
+      background: var(--card-bg);
+      color: var(--nav-sage-dark);
+      box-shadow: 0 1px 4px rgba(61, 50, 44, 0.12);
+    }
+    .mode-switch-btn.daily.active {
+      color: var(--terracotta);
+    }
+
     /* Sub-Header Menu Actions */
     .sub-header-actions {
       display: flex;
@@ -600,6 +632,10 @@
           <h1 class="app-header-title">Alışveriş Listem</h1>
         </div>
       </div>
+      <div class="mode-switcher" role="group" aria-label="Liste türü">
+        <button type="button" class="mode-switch-btn active" id="btnModeMarket">Market</button>
+        <button type="button" class="mode-switch-btn daily" id="btnModeDaily">Günlük</button>
+      </div>
     </div>
   </header>
 
@@ -671,7 +707,7 @@
 
     <!-- Filter Tabs -->
     <div class="tabs">
-      <button class="tab-btn active" id="btnNeeded">Alınacaklar (<span id="neededCount">0</span>)</button>
+      <button class="tab-btn active" id="btnNeeded">Alınacaklar (<span id="neededModeLabel">Market</span> · <span id="neededCount">0</span>)</button>
       <button class="tab-btn" id="btnBought">Evde Var (<span id="boughtCount">0</span>)</button>
     </div>
 
@@ -721,6 +757,7 @@
     const itemsRef = db ? ref(db, 'AlisverisListesi') : null;
 
     let currentTab = 'needed';
+    let listMode = localStorage.getItem('shoppingList_listMode') === 'daily' ? 'daily' : 'needed';
     let isEditMode = false;
     let isAddPanelOpen = false;
     let viewMode = localStorage.getItem('shoppingList_viewMode') || 'category';
@@ -771,6 +808,29 @@
     const getEl = id => document.getElementById(id);
     const itemInput = getEl('itemInput');
     const clearInputBtn = getEl('btnClearInput');
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function selectListMode(mode) {
+      listMode = mode === 'daily' ? 'daily' : 'needed';
+      localStorage.setItem('shoppingList_listMode', listMode);
+      updateListModeButtons();
+      renderList();
+    }
+
+    function updateListModeButtons() {
+      getEl('btnModeMarket')?.classList.toggle('active', listMode === 'needed');
+      getEl('btnModeDaily')?.classList.toggle('active', listMode === 'daily');
+      const modeLabel = getEl('neededModeLabel');
+      if (modeLabel) modeLabel.innerText = listMode === 'daily' ? 'Günlük' : 'Market';
+    }
 
     function toggleAddPanel() {
       isAddPanelOpen = !isAddPanelOpen;
@@ -849,6 +909,22 @@
       renderList();
     }
 
+    const modeConfig = {
+      needed: { needed: 'needed', bought: 'bought', label: 'Market' },
+      daily:  { needed: 'daily',  bought: 'daily_bought', label: 'Günlük' }
+    };
+
+    const statusLabels = {
+      needed: 'Market · Alınacaklar',
+      bought: 'Market · Evde Var',
+      daily: 'Günlük · Alınacaklar',
+      daily_bought: 'Günlük · Evde Var'
+    };
+
+    function getItemPool(status) {
+      return (status === 'daily' || status === 'daily_bought') ? modeConfig.daily : modeConfig.needed;
+    }
+
     function renderList() {
       const container = getEl('listContainer');
       if (!container) return;
@@ -862,23 +938,27 @@
         crossNotice.innerText = '';
       }
 
-      const neededItems = items.filter(i => i.status === 'needed');
-      const boughtItems = items.filter(i => i.status === 'bought');
-      if (getEl('neededCount')) getEl('neededCount').innerText = neededItems.length;
-      if (getEl('boughtCount')) getEl('boughtCount').innerText = boughtItems.length;
+      const cfg = modeConfig[listMode] || modeConfig.needed;
+      const modeNeededItems = items.filter(i => i.status === cfg.needed);
+      const modeBoughtItems = items.filter(i => i.status === cfg.bought);
+      if (getEl('neededCount')) getEl('neededCount').innerText = modeNeededItems.length;
+      if (getEl('boughtCount')) getEl('boughtCount').innerText = modeBoughtItems.length;
 
-      let activeList = items.filter(item => item.status === currentTab);
+      const displayedStatus = currentTab === 'bought' ? cfg.bought : cfg.needed;
+      let activeList = items.filter(item => item.status === displayedStatus);
       
       if (rawQuery.length >= 3) {
         const searchQuery = rawQuery.toLocaleLowerCase('tr');
         
-        const otherTab = currentTab === 'needed' ? 'bought' : 'needed';
-        const otherTabName = currentTab === 'needed' ? 'Evde Var' : 'Alınacaklar';
-        const matchedInOther = items.filter(i => i.status === otherTab && i.name && i.name.toLocaleLowerCase('tr').includes(searchQuery));
+        const matchedInOthers = items.filter(
+          i => i.status !== displayedStatus && i.name && i.name.toLocaleLowerCase('tr').includes(searchQuery)
+        );
 
-        if (matchedInOther.length > 0 && crossNotice) {
-          const names = matchedInOther.map(i => `"${i.name}"`).join(', ');
-          crossNotice.innerText = `💡 Bu ürün (${names}) zaten "${otherTabName}" sekmesinde kayıtlı.`;
+        if (matchedInOthers.length > 0 && crossNotice) {
+          const details = matchedInOthers
+            .map(i => `"${i.name}" (${statusLabels[i.status] || 'Diğer'})`)
+            .join(', ');
+          crossNotice.innerText = `💡 Kayıtlı ürün bulundu: ${details}.`;
           crossNotice.classList.add('active');
         }
 
@@ -889,10 +969,14 @@
         let emptyText = '';
         if (rawQuery.length >= 3) {
           emptyText = '🔍 Aradığın kriterde bir şey bulamadık.';
-        } else {
-          emptyText = currentTab === 'needed' 
-            ? '🛒 Alışveriş sepeti tertemiz, alınacak bir şey kalmamış!' 
+        } else if (currentTab === 'bought') {
+          emptyText = listMode === 'daily'
+            ? '📦 Günlük listeden evde işaretlenen ürün yok.'
             : '📦 Depo şu an sessiz sakin, evde her şey tıkırında.';
+        } else if (listMode === 'daily') {
+          emptyText = '⚡ Günlük alınacak bir şey yok.';
+        } else {
+          emptyText = '🛒 Alışveriş sepeti tertemiz, alınacak bir şey kalmamış!';
         }
         container.innerHTML = `<div class="empty-msg">${emptyText}</div>`;
         return;
@@ -906,7 +990,7 @@
       } else {
         categoryOrder.forEach(cat => {
           const catItems = activeList
-            .filter(i => i.category === cat)
+            .filter(i => (categoryOrder.includes(i.category) ? i.category : 'Diğer') === cat)
             .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
 
           if (catItems.length > 0) {
@@ -933,10 +1017,10 @@
       const oneTimeBadgeHtml = item.isOneTime ? `<span class="onetime-badge" title="Tek Seferlik">1</span>` : '';
       
       itemLeft.innerHTML = `
-        <span class="item-text">${item.name}</span>
+        <span class="item-text">${escapeHtml(item.name)}</span>
         <div class="item-right-group">
           ${oneTimeBadgeHtml}
-          <span class="item-qty">${item.qty} ${item.unit}</span>
+          <span class="item-qty">${escapeHtml(item.qty)} ${escapeHtml(item.unit)}</span>
         </div>
       `;
       itemLeft.addEventListener('click', () => handleItemClick(item.id));
@@ -974,23 +1058,38 @@
       if (!item || !db) return;
 
       if (item.tekSeferlik || item.isOneTime) {
-        const onay = await onayIste(
-          `"${item.name}" tek seferlik ürün. Alındı olarak işaretlenince listeden silinecek.`,
-          'Ürün silinsin mi?'
-        );
-        if (!onay) { renderList(); return; }
+        lastMovedItem = {
+          type: 'delete',
+          id,
+          name: item.name,
+          data: {
+            urunAdi: item.name,
+            name: item.name,
+            adet: item.qty,
+            qty: item.qty,
+            olcu: item.unit,
+            unit: item.unit,
+            kategori: item.category,
+            category: item.category,
+            durum: item.status,
+            status: item.status,
+            tekSeferlik: true,
+            isOneTime: true
+          }
+        };
         remove(ref(db, 'AlisverisListesi/' + id));
-        showToast(`"${item.name}" silindi.`);
+        showToast(`"${item.name}" alındı ve silindi.`);
         return;
       }
 
       const oldStatus = item.durum || item.status || 'needed';
-      const newStatus = oldStatus === 'needed' ? 'bought' : 'needed';
+      const pool = getItemPool(oldStatus);
+      const newStatus = oldStatus === pool.bought ? pool.needed : pool.bought;
       
-      lastMovedItem = { id: id, fromStatus: oldStatus, toStatus: newStatus, name: item.name };
+      lastMovedItem = { type: 'move', id: id, fromStatus: oldStatus, toStatus: newStatus, name: item.name };
 
       update(ref(db, 'AlisverisListesi/' + id), { durum: newStatus, status: newStatus });
-      showToast(`"${item.name}" aktarıldı.`);
+      showToast(`"${item.name}" ${statusLabels[newStatus]} listesine aktarıldı.`);
     }
 
     function showToast(msg) {
@@ -1005,24 +1104,52 @@
       }, 4000);
     }
 
-    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
-    function onayIste(mesaj, baslik) {
-      try {
-        if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
-          return window.parent.onayIste(mesaj, baslik);
-        }
-      } catch (err) {
-        // farklı kaynak (cross-origin) ise sessizce devam et
-      }
-      return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
-    }
-
     function undoAction() {
       if (!lastMovedItem || !db) return;
 
-      update(ref(db, 'AlisverisListesi/' + lastMovedItem.id), { durum: lastMovedItem.fromStatus, status: lastMovedItem.fromStatus });
+      if (lastMovedItem.type === 'delete' && lastMovedItem.data) {
+        set(ref(db, 'AlisverisListesi/' + lastMovedItem.id), lastMovedItem.data);
+      } else {
+        update(ref(db, 'AlisverisListesi/' + lastMovedItem.id), { durum: lastMovedItem.fromStatus, status: lastMovedItem.fromStatus });
+      }
       getEl('toast')?.classList.remove('active');
       lastMovedItem = null;
+    }
+
+    function upsertItemToStatus(name, qty, unit, category, isOneTime, targetStatus) {
+      const pool = getItemPool(targetStatus);
+      const existingItem = items.find(i =>
+        (i.status === pool.needed || i.status === pool.bought) &&
+        i.name &&
+        i.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr')
+      );
+
+      const payload = {
+        urunAdi: name,
+        name: name,
+        adet: qty,
+        qty: qty,
+        olcu: unit,
+        unit: unit,
+        kategori: category,
+        category: category,
+        durum: targetStatus,
+        status: targetStatus,
+        tekSeferlik: isOneTime,
+        isOneTime: isOneTime
+      };
+
+      if (existingItem) {
+        const currentStatus = existingItem.durum || existingItem.status || pool.needed;
+        payload.adet = currentStatus === targetStatus
+          ? (Number(existingItem.qty ?? existingItem.adet) || 1) + qty
+          : qty;
+        payload.qty = payload.adet;
+        update(ref(db, 'AlisverisListesi/' + existingItem.id), payload);
+      } else {
+        const newId = Date.now().toString() + Math.floor(Math.random() * 100000).toString().padStart(5, '0');
+        set(ref(db, 'AlisverisListesi/' + newId), payload);
+      }
     }
 
     function addItem() {
@@ -1033,42 +1160,21 @@
       const qty = qtyInput ? parseFloat(qtyInput.value) || 1 : 1;
       const category = catSelect ? catSelect.value : 'Diğer';
       const isOneTime = isOneTimeActive;
+      const cfg = modeConfig[listMode] || modeConfig.needed;
+      const targetStatus = cfg.needed;
 
       if (!name || !db) return;
 
-      const existingItem = items.find(i => i.name && i.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'));
+      upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, targetStatus);
 
-      if (existingItem) {
-        update(ref(db, 'AlisverisListesi/' + existingItem.id), {
-          urunAdi: name,
-          name: name,
-          adet: (existingItem.qty || existingItem.adet || 1) + qty,
-          qty: (existingItem.qty || existingItem.adet || 1) + qty,
-          olcu: selectedUnit,
-          unit: selectedUnit,
-          kategori: category,
-          category: category,
-          durum: existingItem.durum || existingItem.status || 'needed',
-          status: existingItem.durum || existingItem.status || 'needed',
-          tekSeferlik: isOneTime,
-          isOneTime: isOneTime
-        });
-      } else {
-        const newId = Date.now().toString() + Math.floor(Math.random() * 1000);
-        set(ref(db, 'AlisverisListesi/' + newId), {
-          urunAdi: name,
-          name: name,
-          adet: qty,
-          qty: qty,
-          olcu: selectedUnit,
-          unit: selectedUnit,
-          kategori: category,
-          category: category,
-          durum: 'needed',
-          status: 'needed',
-          tekSeferlik: isOneTime,
-          isOneTime: isOneTime
-        });
+      // Günlük listeye eklenen ürünü Market > Evde Var'a da ekle
+      if (listMode === 'daily') {
+        upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, 'bought');
+      }
+
+      // Market listesine eklenen ürünü Günlük > Evde Var'a da ekle
+      if (listMode === 'needed') {
+        upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, 'daily_bought');
       }
 
       if (itemInput) itemInput.value = '';
@@ -1084,7 +1190,15 @@
 
     function confirmDelete() {
       if (itemToDeleteId && db) {
-        remove(ref(db, 'AlisverisListesi/' + itemToDeleteId));
+        const target = items.find(i => i.id === itemToDeleteId);
+        const targetName = (target?.name || '').toLocaleLowerCase('tr');
+
+        if (targetName) {
+          const toDelete = items.filter(i => (i.name || '').toLocaleLowerCase('tr') === targetName);
+          toDelete.forEach(i => remove(ref(db, 'AlisverisListesi/' + i.id)));
+        } else {
+          remove(ref(db, 'AlisverisListesi/' + itemToDeleteId));
+        }
       }
       closeModal();
     }
@@ -1120,6 +1234,9 @@
     }
 
     // Register Event Listeners
+    updateListModeButtons();
+    getEl('btnModeMarket')?.addEventListener('click', () => selectListMode('needed'));
+    getEl('btnModeDaily')?.addEventListener('click', () => selectListMode('daily'));
     getEl('toggleAddPanelBtn')?.addEventListener('click', toggleAddPanel);
     getEl('btnAdd')?.addEventListener('click', addItem);
     getEl('btnAdet')?.addEventListener('click', () => selectUnit('Adet'));
