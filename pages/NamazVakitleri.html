@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6B7C5E">
+  <title>Namaz Vakitleri & İmsakiye</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8F5EF;
+      --bg-warm: #F2EDE3;
+      --card: #FFFFFF;
+      --ink: #2B2A26;
+      --muted: #6E6A61;
+      --line: #E6DFD1;
+      --olive: #5E7A57;
+      --olive-dark: #445F42;
+      --olive-soft: #EDF3E9;
+      --gold: #C9A24D;
+      --gold-soft: #FBF5E6;
+      --accent: #8A6A2F;
+      --danger: #B85C5C;
+      --shadow: 0 10px 28px rgba(58, 48, 28, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 50% -100px, #EFE7D6 0%, rgba(239,231,214,0) 70%),
+        linear-gradient(180deg, #FBF8F2 0%, #F5F1E9 100%);
+      line-height: 1.4;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Subtle geometric pattern */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23607A59' stroke-width='0.9'%3E%3Cpath d='M48 0 L96 48 L48 96 L0 48 Z'/%3E%3Ccircle cx='48' cy='48' r='16'/%3E%3Cpath d='M48 14 L82 48 L48 82 L14 48 Z'/%3E%3Ccircle cx='48' cy='48' r='5'/%3E%3Cpath d='M0 0 L24 24 M72 24 L96 0 M96 96 L72 72 M24 72 L0 96'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 96px 96px;
+    }
+    .app {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    .topbar {
+      padding: 14px 8px 20px;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .app-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #6C6A62;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-title::before,
+    .app-title::after {
+      content: "";
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #CDB57A);
+    }
+    .app-title::after {
+      background: linear-gradient(90deg, #CDB57A, transparent);
+    }
+    .card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Location */
+    .location-card {
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FBF9F5 100%);
+    }
+    .location-bottom {
+      margin-top: 18px;
+      margin-bottom: 0;
+      padding: 12px 14px;
+    }
+    .location-bottom .location-name {
+      font-size: 16px;
+    }
+    .location-bottom .location-sub {
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .location-bottom .location-label {
+      margin-bottom: 2px;
+    }
+    .bottom-toggles {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #E5DDD0;
+      flex-wrap: wrap;
+    }
+    .bottom-toggle-btn {
+      flex: 1;
+      min-width: 140px;
+      background: #FBF8F2;
+      color: #5E6B56;
+      border-color: #DDD4C2;
+    }
+    .bottom-toggle-btn.active {
+      background: #EEF3EA;
+      color: var(--olive-dark);
+      border-color: #BFCDB8;
+      box-shadow: inset 0 0 0 1px rgba(95,122,90,0.08);
+    }
+    .ramazan-info {
+      font-size: 13px;
+      color: #6F6A60;
+      margin-bottom: 10px;
+      line-height: 1.5;
+      padding: 2px 2px 0;
+    }
+    .location-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .location-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .location-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .location-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--bg-warm);
+      color: var(--olive-dark);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s ease;
+      min-height: 44px;
+    }
+    .btn:hover { background: #EFE9DE; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--olive);
+      color: #fff;
+      border-color: var(--olive);
+    }
+    .btn-primary:hover { background: var(--olive-dark); }
+    .btn-small {
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .btn-icon {
+      width: 44px;
+      min-width: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .location-picker {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+    }
+    .location-picker.open { display: block; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .select, select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #D9D2C6;
+      border-radius: 10px;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236F6A60' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+    .select:focus, select:focus {
+      border-color: var(--olive);
+      box-shadow: 0 0 0 3px rgba(95,122,90,0.1);
+    }
+    .picker-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .picker-actions .btn { flex: 1; }
+    .status-msg {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+    .status-msg.error { color: var(--danger); }
+
+    /* Hero / countdown */
+    .hero {
+      padding: 26px 18px 20px;
+      margin-bottom: 16px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 220px 120px at 50% 0%, rgba(201,162,77,0.16), transparent 70%),
+        linear-gradient(180deg, #F8F5EC 0%, #FFFFFF 100%);
+      border-color: #E3D9BF;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 54px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 54'%3E%3Cg fill='none' stroke='%23C9A24D' stroke-width='1.2' opacity='0.75'%3E%3Cpath d='M80 6 L86 16 L98 16 L88 23 L92 34 L80 27 L68 34 L72 23 L62 16 L74 16 Z'/%3E%3Cpath d='M20 44 C35 44 42 36 48 28 C54 36 61 44 80 44 C99 44 106 36 112 28 C118 36 125 44 140 44'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      bottom: -50px;
+      left: -30px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(94,122,87,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .countdown-label {
+      position: relative;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #7A766C;
+      margin-bottom: 8px;
+      margin-top: 30px;
+    }
+    .countdown-target {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--olive-dark);
+      margin-bottom: 10px;
+      min-height: 1.2em;
+    }
+    .countdown-time {
+      font-size: 46px;
+      font-weight: 800;
+      color: #2E332C;
+      letter-spacing: -0.5px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    }
+    .countdown-time span {
+      font-size: 13px;
+      font-weight: 700;
+      color: #7B776E;
+      margin-left: 3px;
+      margin-right: 8px;
+      letter-spacing: 0.2px;
+    }
+    .hero-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #7E7A71;
+      display: inline-block;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid #ECE5D7;
+      border-radius: 999px;
+    }
+
+    /* Ramadan card */
+    .ramadan-card {
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #F8F6EE 0%, #FFFFFF 100%);
+      border-color: #E3D9BE;
+    }
+    .ramadan-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ramadan-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #F3ECD8;
+      color: #7A5E1E;
+      border: 1px solid #E6D7A8;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .ramadan-day {
+      font-size: 12px;
+      color: #6F6A60;
+      font-weight: 600;
+    }
+    .ramadan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ramadan-box {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid #EBE3D2;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .ramadan-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7A766C;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    .ramadan-box-time {
+      font-size: 24px;
+      font-weight: 800;
+      color: #3E5A3D;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .ramadan-box-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #7A766C;
+      font-weight: 500;
+    }
+    @media (max-width: 420px) {
+      .ramadan-box-time { font-size: 21px; }
+      .ramadan-box { padding: 12px 8px; }
+    }
+
+    /* Prayer times */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 2px 12px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #34332E;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #D6B35D, #B88E3A);
+      box-shadow: 0 0 0 4px rgba(201,162,77,0.10);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .times-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .time-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%);
+      border: 1px solid #E7E0D2;
+      border-radius: 16px;
+      padding: 16px 14px;
+      box-shadow: 0 4px 12px rgba(60,50,30,0.04);
+      transition: all .15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .time-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(201,162,77,0.0), rgba(201,162,77,0.35), rgba(201,162,77,0.0));
+      opacity: 0.7;
+    }
+    .time-card .name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #757167;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 8px;
+    }
+    .time-card .time {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2F332D;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .time-card.active {
+      background: linear-gradient(180deg, #F2F7F0 0%, #EAF2E7 100%);
+      border-color: #B9CCB3;
+      box-shadow: 0 8px 18px rgba(95,122,90,0.13);
+    }
+    .time-card.active .name { color: var(--olive-dark); }
+    .time-card.active .time { color: #3E5A3D; }
+    .time-card.active::before {
+      content: "Şimdi";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #4E6A4A;
+      background: rgba(255,255,255,0.9);
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid #CFE0C9;
+    }
+    .time-card.next {
+      border-color: #E8D7A6;
+      background: linear-gradient(180deg, #FFFDF6 0%, #FBF5E3 100%);
+      box-shadow: 0 8px 18px rgba(180,140,50,0.10);
+    }
+    .time-card.next::after {
+      background: linear-gradient(90deg, rgba(201,162,77,0.1), rgba(201,162,77,0.75), rgba(201,162,77,0.1));
+      opacity: 1;
+    }
+    .time-card.next::before {
+      content: "Sıradaki";
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #8A6720;
+      background: rgba(255,255,255,0.92);
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid #ECDFAF;
+    }
+
+    /* Imsakiye table */
+    .imsakiye-card { padding: 14px; margin-top: 10px; overflow: hidden; background: linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%); }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -4px;
+      padding: 0 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 11px 6px;
+      text-align: center;
+      border-bottom: 1px solid #EFEAE1;
+      white-space: nowrap;
+    }
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6F6A60;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: #F8F5EE;
+      position: sticky;
+      top: 0;
+    }
+    th:first-child, td:first-child { text-align: left; padding-left: 6px; }
+    td:first-child { font-weight: 600; color: #3E3C37; }
+    td { color: #3E3C37; font-variant-numeric: tabular-nums; }
+    tbody tr:hover td { background: #FCFAF5; }
+    tr.today-row td {
+      background: #F1F6EE;
+      color: #445F42;
+      font-weight: 700;
+    }
+    tr.today-row td:first-child { position: relative; }
+    .imsakiye-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Religious days */
+    .days-card { padding: 16px; margin-top: 10px; overflow: hidden; }
+    .days-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .days-select-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #8A857A;
+    }
+    .days-nav select {
+      width: auto;
+      max-width: 280px;
+      min-width: 0;
+      min-height: 34px;
+      padding: 6px 28px 6px 8px;
+      font-size: 12px;
+      color: #6F6A60;
+      background-color: transparent;
+      border: none;
+      border-radius: 8px;
+      box-shadow: none;
+      text-align: center;
+      text-align-last: center;
+    }
+    .days-nav select:focus {
+      outline: none;
+      border: none;
+      box-shadow: none;
+      background-color: rgba(201,162,77,0.06);
+    }
+    .day-detail {
+      position: relative;
+      background: linear-gradient(180deg, #FCFAF5 0%, #F5F1E8 100%);
+      border: 1px solid #E8DFC8;
+      border-radius: 18px;
+      padding: 24px 52px 18px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .day-side-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      min-width: 36px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 10px;
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 500;
+      color: #A68A4A;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color .15s ease, transform .15s ease, background-color .15s ease;
+    }
+    .day-side-btn:hover {
+      color: #7E6430;
+      background: rgba(201,162,77,0.08);
+    }
+    .day-side-btn:active { transform: translateY(-50%) scale(0.96); }
+    .day-side-prev { left: 6px; }
+    .day-side-next { right: 6px; }
+    .day-detail::before {
+      content: "";
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 90px;
+      background: radial-gradient(ellipse at center, rgba(200,162,74,0.18) 0%, rgba(200,162,74,0.0) 70%);
+      pointer-events: none;
+    }
+    .day-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: var(--gold);
+    }
+    .day-ornament .line {
+      height: 1px;
+      width: 48px;
+      background: linear-gradient(90deg, transparent, #D8C58A);
+    }
+    .day-ornament .line.right {
+      background: linear-gradient(90deg, #D8C58A, transparent);
+    }
+    .day-ornament .icon {
+      font-size: 18px;
+      line-height: 1;
+      color: #C4A24A;
+    }
+    .day-detail .day-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3E3A2F;
+      margin: 0 0 14px;
+      line-height: 1.35;
+      letter-spacing: 0.2px;
+    }
+    .day-meta {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid #ECE5D6;
+      border-radius: 14px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .day-detail .day-date {
+      font-size: 15px;
+      color: var(--olive-dark);
+      font-weight: 700;
+      margin: 0;
+    }
+    .day-detail .day-hijri {
+      font-size: 13px;
+      color: #7A756A;
+      margin: 0;
+    }
+    .day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #FFFDF8;
+      border: 1px solid #E8D9A8;
+      color: #8A6720;
+      box-shadow: 0 2px 6px rgba(160,120,40,0.06);
+      margin-top: 6px;
+    }
+    .day-badge.past { color: #7A766E; background: #F7F5F1; border-color: #E3DDD2; box-shadow: none; }
+    .day-badge.today { color: #fff; background: linear-gradient(180deg, #6A8663, #587352); border-color: #587352; box-shadow: 0 4px 10px rgba(90,120,80,0.18); }
+
+
+    .footer {
+      text-align: center;
+      padding: 26px 10px 8px;
+      font-size: 12px;
+      color: #858074;
+      line-height: 1.8;
+    }
+    .footer a { color: var(--olive-dark); }
+
+    .loading {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 18px 0;
+      text-align: center;
+    }
+    .error-box {
+      background: #FFF8F7;
+      border: 1px solid #F0DADA;
+      color: #8A3F3F;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .retry-btn { margin-top: 10px; }
+
+    @media (min-width: 640px) {
+      .app { padding: 24px 20px 48px; }
+      .times-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .time-card { padding: 16px; }
+      .time-card .time { font-size: 28px; }
+      .countdown-time { font-size: 48px; }
+      .bismillah { font-size: 32px; }
+      .location-name { font-size: 22px; }
+    }
+    @media (max-width: 380px) {
+      .app { padding: 14px 12px 32px; }
+      .time-card { padding: 12px 10px; }
+      .time-card .time { font-size: 24px; }
+      .countdown-time { font-size: 36px; }
+      .location-name { font-size: 18px; }
+      .btn { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <p class="app-title">&bull; Namaz Vakitleri &bull;</p>
+    </header>
+
+    <section class="card hero" id="heroCard">
+      <div class="countdown-label">Sonraki vakte kalan</div>
+      <div class="countdown-target" id="countdownTarget">—</div>
+      <div class="countdown-time" id="countdownTime">--:--:--</div>
+    </section>
+
+    <section class="card ramadan-card" id="ramadanCard" style="display:none;">
+      <div class="ramadan-card-head">
+        <span class="ramadan-badge">Ramazan</span>
+        <span class="ramadan-day" id="ramadanDayLabel"></span>
+      </div>
+      <div class="ramadan-grid">
+        <div class="ramadan-box">
+          <div class="ramadan-box-label">İftara Kalan</div>
+          <div class="ramadan-box-time" id="iftarCountdown">--:--:--</div>
+          <div class="ramadan-box-sub" id="iftarTimeLabel">Akşam —</div>
+        </div>
+        <div class="ramadan-box">
+          <div class="ramadan-box-label">Sahura Kalan</div>
+          <div class="ramadan-box-time" id="sahurCountdown">--:--:--</div>
+          <div class="ramadan-box-sub" id="sahurTimeLabel">İmsak —</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot"></span>Günlük Namaz Vakitleri</h2>
+    </div>
+    <div class="times-grid" id="timesGrid">
+      <div class="loading" style="grid-column:1/-1;">Vakitler yükleniyor...</div>
+    </div>
+
+    <div id="ramazanSection" style="display:none;">
+      <div class="section-head" id="ramazanHead">
+        <h2 class="section-title"><span class="dot"></span>Ramazan İmsakiyesi</h2>
+      </div>
+      <section class="card imsakiye-card" id="imsakiyePanel">
+      <div class="ramazan-info" id="ramazanInfo">Ramazan imsakiyesi yükleniyor...</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gün</th>
+              <th>Tarih</th>
+              <th>İmsak</th>
+              <th>Güneş</th>
+              <th>Öğle</th>
+              <th>İkindi</th>
+              <th>Akşam</th>
+              <th>Yatsı</th>
+            </tr>
+          </thead>
+          <tbody id="imsakiyeBody">
+            <tr><td colspan="8" class="loading">Ramazan imsakiyesi yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="imsakiye-note" id="imsakiyeNote"></div>
+      </section>
+    </div>
+
+    <div id="daysSection" style="display:none;">
+      <div class="section-head" id="daysHead">
+        <h2 class="section-title"><span class="dot"></span>Dini Günler ve Bayramlar</h2>
+      </div>
+      <section class="card days-card" id="daysPanel">
+      <div class="day-detail">
+        <button class="day-side-btn day-side-prev" id="prevDayBtn" type="button" aria-label="Önceki dini gün">&#8249;</button>
+        <button class="day-side-btn day-side-next" id="nextDayBtn" type="button" aria-label="Sonraki dini gün">&#8250;</button>
+        <div class="day-ornament" aria-hidden="true">
+          <span class="line"></span>
+          <span class="icon">☪</span>
+          <span class="line right"></span>
+        </div>
+        <p class="day-name" id="dayName">—</p>
+        <div class="day-meta">
+          <div class="day-date" id="dayDate">—</div>
+          <div class="day-hijri" id="dayHijri">—</div>
+        </div>
+        <div>
+          <div class="day-badge" id="dayBadge">—</div>
+        </div>
+      </div>
+      <div class="days-nav">
+        <label class="days-select-label" for="daySelect">Dini gün seç</label>
+        <select id="daySelect" aria-label="Dini gün seçin"></select>
+      </div>
+      </section>
+    </div>
+
+    <section class="card location-card location-bottom">
+      <div class="location-row">
+        <div>
+          <div class="location-label">Konum</div>
+          <p class="location-name" id="locationName">İstanbul / Bahçelievler</p>
+          <div class="location-sub" id="locationSub">Diyanet vakitleri yükleniyor...</div>
+        </div>
+        <button class="btn btn-small" id="togglePickerBtn" type="button" aria-expanded="false" aria-controls="locationPicker">Değiştir</button>
+      </div>
+      <div class="location-picker" id="locationPicker">
+        <div class="field">
+          <label for="citySelect">Şehir</label>
+          <select id="citySelect" disabled>
+            <option value="">Şehirler yükleniyor...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="districtSelect">İlçe</label>
+          <select id="districtSelect" disabled>
+            <option value="">Önce şehir seçin</option>
+          </select>
+        </div>
+        <div class="picker-actions">
+          <button class="btn" id="cancelPickerBtn" type="button">Vazgeç</button>
+          <button class="btn btn-primary" id="saveLocationBtn" type="button">Kaydet</button>
+        </div>
+        <div class="status-msg" id="pickerStatus"></div>
+      </div>
+      <div class="bottom-toggles">
+        <button class="btn btn-small bottom-toggle-btn" id="bottomToggleRamazan" type="button" aria-expanded="false" aria-controls="ramazanSection">Ramazan İmsakiyesi</button>
+        <button class="btn btn-small bottom-toggle-btn" id="bottomToggleDays" type="button" aria-expanded="false" aria-controls="daysSection">Dini Günler</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Namaz vakitleri: <strong>Diyanet İşleri Başkanlığı</strong> verisi (ezanvakti.emushaf.net üzerinden).</div>
+      <div>Dini günler: 2026 Diyanet takvimi.</div>
+      <div id="lastUpdated"></div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIG & STATE
+    // =========================
+    const API_BASE = 'https://ezanvakti.emushaf.net';
+    const STORAGE_KEY = 'namazvakti_location_v1';
+    const UI_STATE_KEY = 'namazvakti_ui_v1';
+
+    const DEFAULT_LOCATION = {
+      cityId: '539',
+      cityName: 'İSTANBUL',
+      districtId: '9541',
+      districtName: 'İSTANBUL',
+      label: 'İstanbul / Bahçelievler'
+    };
+
+    const PRAYER_DEFS = [
+      { key: 'Imsak',  label: 'İmsak',  icon: '🌙' },
+      { key: 'Gunes',  label: 'Güneş',  icon: '🌅' },
+      { key: 'Ogle',   label: 'Öğle',   icon: '☀️' },
+      { key: 'Ikindi', label: 'İkindi', icon: '🌤️' },
+      { key: 'Aksam',  label: 'Akşam',  icon: '🌇' },
+      { key: 'Yatsi',  label: 'Yatsı',  icon: '🌌' }
+    ];
+
+    // Diyanet dini günler (yıl bazlı)
+    // Kaynak: Diyanet takvimi + kullanıcıdan alınan dini_gunler_2026_2045.xlsx (2029+ için)
+    const RELIGIOUS_DAYS_BY_YEAR = {
+      2026: [
+        { name: 'Miraç Kandili', date: '2026-01-15', hijri: '26 Recep 1447' },
+        { name: 'Berat Kandili', date: '2026-02-02', hijri: '14 Şaban 1447' },
+        { name: 'Ramazan Başlangıcı', date: '2026-02-19', hijri: '1 Ramazan 1447' },
+        { name: 'Kadir Gecesi', date: '2026-03-16', hijri: '26 Ramazan 1447' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2026-03-20', hijri: '1 Şevval 1447' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2026-03-21', hijri: '2 Şevval 1447' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2026-03-22', hijri: '3 Şevval 1447' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2026-05-27', hijri: '10 Zilhicce 1447' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2026-05-28', hijri: '11 Zilhicce 1447' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2026-05-29', hijri: '12 Zilhicce 1447' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2026-05-30', hijri: '13 Zilhicce 1447' },
+        { name: 'Hicri Yılbaşı', date: '2026-06-16', hijri: '1 Muharrem 1448' },
+        { name: 'Aşure Günü', date: '2026-06-25', hijri: '10 Muharrem 1448' },
+        { name: 'Mevlid Kandili', date: '2026-08-24', hijri: '11 Rebiülevvel 1448' },
+        { name: 'Regaib Kandili', date: '2026-12-10', hijri: '1 Recep 1448' },
+      ],
+      2027: [
+        { name: 'Miraç Kandili', date: '2027-01-04', hijri: '26 Recep 1448' },
+        { name: 'Berat Kandili', date: '2027-01-22', hijri: '14 Şaban 1448' },
+        { name: 'Ramazan Başlangıcı', date: '2027-02-08', hijri: '1 Ramazan 1448' },
+        { name: 'Kadir Gecesi', date: '2027-03-05', hijri: '26 Ramazan 1448' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2027-03-09', hijri: '1 Şevval 1448' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2027-03-10', hijri: '2 Şevval 1448' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2027-03-11', hijri: '3 Şevval 1448' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2027-05-16', hijri: '10 Zilhicce 1448' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2027-05-17', hijri: '11 Zilhicce 1448' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2027-05-18', hijri: '12 Zilhicce 1448' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2027-05-19', hijri: '13 Zilhicce 1448' },
+        { name: 'Hicri Yılbaşı', date: '2027-06-06', hijri: '1 Muharrem 1449' },
+        { name: 'Aşure Günü', date: '2027-06-15', hijri: '10 Muharrem 1449' },
+        { name: 'Mevlid Kandili', date: '2027-08-13', hijri: '11 Rebiülevvel 1449' },
+        { name: 'Regaib Kandili', date: '2027-12-02', hijri: '3 Recep 1449' },
+      ],
+      2028: [
+        { name: 'Berat Kandili', date: '2028-01-11', hijri: '14 Şaban 1449' },
+        { name: 'Ramazan Başlangıcı', date: '2028-01-28', hijri: '1 Ramazan 1449' },
+        { name: 'Kadir Gecesi', date: '2028-02-22', hijri: '26 Ramazan 1449' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2028-02-26', hijri: '1 Şevval 1449' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2028-02-27', hijri: '2 Şevval 1449' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2028-02-28', hijri: '3 Şevval 1449' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2028-05-05', hijri: '10 Zilhicce 1449' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2028-05-06', hijri: '11 Zilhicce 1449' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2028-05-07', hijri: '12 Zilhicce 1449' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2028-05-08', hijri: '13 Zilhicce 1449' },
+        { name: 'Hicri Yılbaşı', date: '2028-05-25', hijri: '1 Muharrem 1450' },
+        { name: 'Aşure Günü', date: '2028-06-03', hijri: '10 Muharrem 1450' },
+        { name: 'Mevlid Kandili', date: '2028-08-02', hijri: '11 Rebiülevvel 1450' },
+        { name: 'Regaib Kandili', date: '2028-11-23', hijri: '6 Recep 1450' },
+        { name: 'Miraç Kandili', date: '2028-12-13', hijri: '26 Recep 1450' },
+      ],
+      2029: [
+        { name: 'Ramazan Başlangıcı', date: '2029-01-16', hijri: '1 Ramazan 1450' },
+        { name: 'Kadir Gecesi', date: '2029-02-10', hijri: '26 Ramazan 1450' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2029-02-15', hijri: '1 Şevval 1450' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2029-02-16', hijri: '2 Şevval 1450' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2029-02-17', hijri: '3 Şevval 1450' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2029-04-24', hijri: '10 Zilhicce 1450' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2029-04-25', hijri: '11 Zilhicce 1450' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2029-04-26', hijri: '12 Zilhicce 1450' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2029-04-27', hijri: '13 Zilhicce 1450' },
+        { name: 'Hicri Yılbaşı', date: '2029-05-15', hijri: '1 Muharrem 1451' },
+        { name: 'Aşure Günü', date: '2029-05-24', hijri: '10 Muharrem 1451' },
+        { name: 'Mevlid Kandili', date: '2029-07-23', hijri: '11 Rebiülevvel 1451' },
+        { name: 'Regaib Kandili', date: '2029-11-08', hijri: '1 Recep 1451' },
+        { name: 'Miraç Kandili', date: '2029-12-03', hijri: '26 Recep 1451' },
+        { name: 'Berat Kandili', date: '2029-12-21', hijri: '14 Şaban 1451' },
+      ],
+      2030: [
+        { name: 'Ramazan Başlangıcı', date: '2030-01-06', hijri: '1 Ramazan 1451' },
+        { name: 'Kadir Gecesi', date: '2030-01-31', hijri: '26 Ramazan 1451' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2030-02-05', hijri: '1 Şevval 1451' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2030-02-06', hijri: '2 Şevval 1451' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2030-02-07', hijri: '3 Şevval 1451' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2030-04-14', hijri: '10 Zilhicce 1451' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2030-04-15', hijri: '11 Zilhicce 1451' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2030-04-16', hijri: '12 Zilhicce 1451' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2030-04-17', hijri: '13 Zilhicce 1451' },
+        { name: 'Hicri Yılbaşı', date: '2030-05-04', hijri: '1 Muharrem 1452' },
+        { name: 'Aşure Günü', date: '2030-05-13', hijri: '10 Muharrem 1452' },
+        { name: 'Mevlid Kandili', date: '2030-07-12', hijri: '11 Rebiülevvel 1452' },
+        { name: 'Regaib Kandili', date: '2030-10-31', hijri: '4 Recep 1452' },
+        { name: 'Miraç Kandili', date: '2030-11-22', hijri: '26 Recep 1452' },
+        { name: 'Berat Kandili', date: '2030-12-10', hijri: '14 Şaban 1452' },
+        { name: 'Ramazan Başlangıcı', date: '2030-12-26', hijri: '1 Ramazan 1452' },
+      ],
+      2031: [
+        { name: 'Kadir Gecesi', date: '2031-01-20', hijri: '26 Ramazan 1452' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2031-01-25', hijri: '1 Şevval 1452' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2031-01-26', hijri: '2 Şevval 1452' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2031-01-27', hijri: '3 Şevval 1452' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2031-04-03', hijri: '10 Zilhicce 1452' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2031-04-04', hijri: '11 Zilhicce 1452' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2031-04-05', hijri: '12 Zilhicce 1452' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2031-04-06', hijri: '13 Zilhicce 1452' },
+        { name: 'Hicri Yılbaşı', date: '2031-04-23', hijri: '1 Muharrem 1453' },
+        { name: 'Aşure Günü', date: '2031-05-02', hijri: '10 Muharrem 1453' },
+        { name: 'Mevlid Kandili', date: '2031-07-01', hijri: '11 Rebiülevvel 1453' },
+        { name: 'Regaib Kandili', date: '2031-10-23', hijri: '7 Recep 1453' },
+        { name: 'Miraç Kandili', date: '2031-11-11', hijri: '26 Recep 1453' },
+        { name: 'Berat Kandili', date: '2031-11-29', hijri: '14 Şaban 1453' },
+        { name: 'Ramazan Başlangıcı', date: '2031-12-15', hijri: '1 Ramazan 1453' },
+      ],
+      2032: [
+        { name: 'Kadir Gecesi', date: '2032-01-09', hijri: '26 Ramazan 1453' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2032-01-14', hijri: '1 Şevval 1453' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2032-01-15', hijri: '2 Şevval 1453' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2032-01-16', hijri: '3 Şevval 1453' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2032-03-22', hijri: '10 Zilhicce 1453' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2032-03-23', hijri: '11 Zilhicce 1453' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2032-03-24', hijri: '12 Zilhicce 1453' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2032-03-25', hijri: '13 Zilhicce 1453' },
+        { name: 'Hicri Yılbaşı', date: '2032-04-12', hijri: '1 Muharrem 1454' },
+        { name: 'Aşure Günü', date: '2032-04-21', hijri: '10 Muharrem 1454' },
+        { name: 'Mevlid Kandili', date: '2032-06-20', hijri: '11 Rebiülevvel 1454' },
+        { name: 'Regaib Kandili', date: '2032-10-07', hijri: '2 Recep 1454' },
+        { name: 'Miraç Kandili', date: '2032-10-31', hijri: '26 Recep 1454' },
+        { name: 'Berat Kandili', date: '2032-11-18', hijri: '14 Şaban 1454' },
+        { name: 'Ramazan Başlangıcı', date: '2032-12-04', hijri: '1 Ramazan 1454' },
+        { name: 'Kadir Gecesi', date: '2032-12-29', hijri: '26 Ramazan 1454' },
+      ],
+      2033: [
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2033-01-03', hijri: '1 Şevval 1454' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2033-01-04', hijri: '2 Şevval 1454' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2033-01-05', hijri: '3 Şevval 1454' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2033-03-12', hijri: '10 Zilhicce 1454' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2033-03-13', hijri: '11 Zilhicce 1454' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2033-03-14', hijri: '12 Zilhicce 1454' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2033-03-15', hijri: '13 Zilhicce 1454' },
+        { name: 'Hicri Yılbaşı', date: '2033-04-01', hijri: '1 Muharrem 1455' },
+        { name: 'Aşure Günü', date: '2033-04-10', hijri: '10 Muharrem 1455' },
+        { name: 'Mevlid Kandili', date: '2033-06-09', hijri: '11 Rebiülevvel 1455' },
+        { name: 'Regaib Kandili', date: '2033-09-29', hijri: '5 Recep 1455' },
+        { name: 'Miraç Kandili', date: '2033-10-20', hijri: '26 Recep 1455' },
+        { name: 'Berat Kandili', date: '2033-11-07', hijri: '14 Şaban 1455' },
+        { name: 'Ramazan Başlangıcı', date: '2033-11-23', hijri: '1 Ramazan 1455' },
+        { name: 'Kadir Gecesi', date: '2033-12-18', hijri: '26 Ramazan 1455' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2033-12-23', hijri: '1 Şevval 1455' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2033-12-24', hijri: '2 Şevval 1455' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2033-12-25', hijri: '3 Şevval 1455' },
+      ],
+      2034: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2034-03-01', hijri: '10 Zilhicce 1455' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2034-03-02', hijri: '11 Zilhicce 1455' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2034-03-03', hijri: '12 Zilhicce 1455' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2034-03-04', hijri: '13 Zilhicce 1455' },
+        { name: 'Hicri Yılbaşı', date: '2034-03-21', hijri: '1 Muharrem 1456' },
+        { name: 'Aşure Günü', date: '2034-03-30', hijri: '10 Muharrem 1456' },
+        { name: 'Mevlid Kandili', date: '2034-05-29', hijri: '11 Rebiülevvel 1456' },
+        { name: 'Regaib Kandili', date: '2034-09-14', hijri: '1 Recep 1456' },
+        { name: 'Miraç Kandili', date: '2034-10-09', hijri: '26 Recep 1456' },
+        { name: 'Berat Kandili', date: '2034-10-27', hijri: '14 Şaban 1456' },
+        { name: 'Ramazan Başlangıcı', date: '2034-11-12', hijri: '1 Ramazan 1456' },
+        { name: 'Kadir Gecesi', date: '2034-12-07', hijri: '26 Ramazan 1456' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2034-12-12', hijri: '1 Şevval 1456' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2034-12-13', hijri: '2 Şevval 1456' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2034-12-14', hijri: '3 Şevval 1456' },
+      ],
+      2035: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2035-02-18', hijri: '10 Zilhicce 1456' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2035-02-19', hijri: '11 Zilhicce 1456' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2035-02-20', hijri: '12 Zilhicce 1456' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2035-02-21', hijri: '13 Zilhicce 1456' },
+        { name: 'Hicri Yılbaşı', date: '2035-03-11', hijri: '1 Muharrem 1457' },
+        { name: 'Aşure Günü', date: '2035-03-20', hijri: '10 Muharrem 1457' },
+        { name: 'Mevlid Kandili', date: '2035-05-19', hijri: '11 Rebiülevvel 1457' },
+        { name: 'Regaib Kandili', date: '2035-09-06', hijri: '3 Recep 1457' },
+        { name: 'Miraç Kandili', date: '2035-09-29', hijri: '26 Recep 1457' },
+        { name: 'Berat Kandili', date: '2035-10-17', hijri: '14 Şaban 1457' },
+        { name: 'Ramazan Başlangıcı', date: '2035-11-02', hijri: '1 Ramazan 1457' },
+        { name: 'Kadir Gecesi', date: '2035-11-27', hijri: '26 Ramazan 1457' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2035-12-02', hijri: '1 Şevval 1457' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2035-12-03', hijri: '2 Şevval 1457' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2035-12-04', hijri: '3 Şevval 1457' },
+      ],
+      2036: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2036-02-08', hijri: '10 Zilhicce 1457' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2036-02-09', hijri: '11 Zilhicce 1457' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2036-02-10', hijri: '12 Zilhicce 1457' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2036-02-11', hijri: '13 Zilhicce 1457' },
+        { name: 'Hicri Yılbaşı', date: '2036-02-28', hijri: '1 Muharrem 1458' },
+        { name: 'Aşure Günü', date: '2036-03-08', hijri: '10 Muharrem 1458' },
+        { name: 'Mevlid Kandili', date: '2036-05-07', hijri: '11 Rebiülevvel 1458' },
+        { name: 'Regaib Kandili', date: '2036-08-28', hijri: '6 Recep 1458' },
+        { name: 'Miraç Kandili', date: '2036-09-17', hijri: '26 Recep 1458' },
+        { name: 'Berat Kandili', date: '2036-10-05', hijri: '14 Şaban 1458' },
+        { name: 'Ramazan Başlangıcı', date: '2036-10-21', hijri: '1 Ramazan 1458' },
+        { name: 'Kadir Gecesi', date: '2036-11-15', hijri: '26 Ramazan 1458' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2036-11-20', hijri: '1 Şevval 1458' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2036-11-21', hijri: '2 Şevval 1458' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2036-11-22', hijri: '3 Şevval 1458' },
+      ],
+      2037: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2037-01-27', hijri: '10 Zilhicce 1458' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2037-01-28', hijri: '11 Zilhicce 1458' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2037-01-29', hijri: '12 Zilhicce 1458' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2037-01-30', hijri: '13 Zilhicce 1458' },
+        { name: 'Hicri Yılbaşı', date: '2037-02-17', hijri: '1 Muharrem 1459' },
+        { name: 'Aşure Günü', date: '2037-02-26', hijri: '10 Muharrem 1459' },
+        { name: 'Mevlid Kandili', date: '2037-04-27', hijri: '11 Rebiülevvel 1459' },
+        { name: 'Regaib Kandili', date: '2037-08-13', hijri: '1 Recep 1459' },
+        { name: 'Miraç Kandili', date: '2037-09-07', hijri: '26 Recep 1459' },
+        { name: 'Berat Kandili', date: '2037-09-25', hijri: '14 Şaban 1459' },
+        { name: 'Ramazan Başlangıcı', date: '2037-10-11', hijri: '1 Ramazan 1459' },
+        { name: 'Kadir Gecesi', date: '2037-11-05', hijri: '26 Ramazan 1459' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2037-11-10', hijri: '1 Şevval 1459' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2037-11-11', hijri: '2 Şevval 1459' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2037-11-12', hijri: '3 Şevval 1459' },
+      ],
+      2038: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2038-01-17', hijri: '10 Zilhicce 1459' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2038-01-18', hijri: '11 Zilhicce 1459' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2038-01-19', hijri: '12 Zilhicce 1459' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2038-01-20', hijri: '13 Zilhicce 1459' },
+        { name: 'Hicri Yılbaşı', date: '2038-02-06', hijri: '1 Muharrem 1460' },
+        { name: 'Aşure Günü', date: '2038-02-15', hijri: '10 Muharrem 1460' },
+        { name: 'Mevlid Kandili', date: '2038-04-16', hijri: '11 Rebiülevvel 1460' },
+        { name: 'Regaib Kandili', date: '2038-08-05', hijri: '4 Recep 1460' },
+        { name: 'Miraç Kandili', date: '2038-08-27', hijri: '26 Recep 1460' },
+        { name: 'Berat Kandili', date: '2038-09-14', hijri: '14 Şaban 1460' },
+        { name: 'Ramazan Başlangıcı', date: '2038-09-30', hijri: '1 Ramazan 1460' },
+        { name: 'Kadir Gecesi', date: '2038-10-25', hijri: '26 Ramazan 1460' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2038-10-30', hijri: '1 Şevval 1460' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2038-10-31', hijri: '2 Şevval 1460' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2038-11-01', hijri: '3 Şevval 1460' },
+      ],
+      2039: [
+        { name: 'Kurban Bayramı (1. Gün)', date: '2039-01-06', hijri: '10 Zilhicce 1460' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2039-01-07', hijri: '11 Zilhicce 1460' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2039-01-08', hijri: '12 Zilhicce 1460' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2039-01-09', hijri: '13 Zilhicce 1460' },
+        { name: 'Hicri Yılbaşı', date: '2039-01-26', hijri: '1 Muharrem 1461' },
+        { name: 'Aşure Günü', date: '2039-02-04', hijri: '10 Muharrem 1461' },
+        { name: 'Mevlid Kandili', date: '2039-04-05', hijri: '11 Rebiülevvel 1461' },
+        { name: 'Regaib Kandili', date: '2039-07-28', hijri: '7 Recep 1461' },
+        { name: 'Miraç Kandili', date: '2039-08-16', hijri: '26 Recep 1461' },
+        { name: 'Berat Kandili', date: '2039-09-03', hijri: '14 Şaban 1461' },
+        { name: 'Ramazan Başlangıcı', date: '2039-09-19', hijri: '1 Ramazan 1461' },
+        { name: 'Kadir Gecesi', date: '2039-10-14', hijri: '26 Ramazan 1461' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2039-10-19', hijri: '1 Şevval 1461' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2039-10-20', hijri: '2 Şevval 1461' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2039-10-21', hijri: '3 Şevval 1461' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2039-12-26', hijri: '10 Zilhicce 1461' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2039-12-27', hijri: '11 Zilhicce 1461' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2039-12-28', hijri: '12 Zilhicce 1461' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2039-12-29', hijri: '13 Zilhicce 1461' },
+      ],
+      2040: [
+        { name: 'Hicri Yılbaşı', date: '2040-01-16', hijri: '1 Muharrem 1462' },
+        { name: 'Aşure Günü', date: '2040-01-25', hijri: '10 Muharrem 1462' },
+        { name: 'Mevlid Kandili', date: '2040-03-25', hijri: '11 Rebiülevvel 1462' },
+        { name: 'Regaib Kandili', date: '2040-07-12', hijri: '2 Recep 1462' },
+        { name: 'Miraç Kandili', date: '2040-08-05', hijri: '26 Recep 1462' },
+        { name: 'Berat Kandili', date: '2040-08-23', hijri: '14 Şaban 1462' },
+        { name: 'Ramazan Başlangıcı', date: '2040-09-08', hijri: '1 Ramazan 1462' },
+        { name: 'Kadir Gecesi', date: '2040-10-03', hijri: '26 Ramazan 1462' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2040-10-08', hijri: '1 Şevval 1462' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2040-10-09', hijri: '2 Şevval 1462' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2040-10-10', hijri: '3 Şevval 1462' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2040-12-15', hijri: '10 Zilhicce 1462' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2040-12-16', hijri: '11 Zilhicce 1462' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2040-12-17', hijri: '12 Zilhicce 1462' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2040-12-18', hijri: '13 Zilhicce 1462' },
+      ],
+      2041: [
+        { name: 'Hicri Yılbaşı', date: '2041-01-04', hijri: '1 Muharrem 1463' },
+        { name: 'Aşure Günü', date: '2041-01-13', hijri: '10 Muharrem 1463' },
+        { name: 'Mevlid Kandili', date: '2041-03-14', hijri: '11 Rebiülevvel 1463' },
+        { name: 'Regaib Kandili', date: '2041-07-04', hijri: '5 Recep 1463' },
+        { name: 'Miraç Kandili', date: '2041-07-25', hijri: '26 Recep 1463' },
+        { name: 'Berat Kandili', date: '2041-08-12', hijri: '14 Şaban 1463' },
+        { name: 'Ramazan Başlangıcı', date: '2041-08-28', hijri: '1 Ramazan 1463' },
+        { name: 'Kadir Gecesi', date: '2041-09-22', hijri: '26 Ramazan 1463' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2041-09-27', hijri: '1 Şevval 1463' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2041-09-28', hijri: '2 Şevval 1463' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2041-09-29', hijri: '3 Şevval 1463' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2041-12-04', hijri: '10 Zilhicce 1463' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2041-12-05', hijri: '11 Zilhicce 1463' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2041-12-06', hijri: '12 Zilhicce 1463' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2041-12-07', hijri: '13 Zilhicce 1463' },
+        { name: 'Hicri Yılbaşı', date: '2041-12-24', hijri: '1 Muharrem 1464' },
+      ],
+      2042: [
+        { name: 'Aşure Günü', date: '2042-01-02', hijri: '10 Muharrem 1464' },
+        { name: 'Mevlid Kandili', date: '2042-03-03', hijri: '11 Rebiülevvel 1464' },
+        { name: 'Regaib Kandili', date: '2042-06-19', hijri: '1 Recep 1464' },
+        { name: 'Miraç Kandili', date: '2042-07-14', hijri: '26 Recep 1464' },
+        { name: 'Berat Kandili', date: '2042-08-01', hijri: '14 Şaban 1464' },
+        { name: 'Ramazan Başlangıcı', date: '2042-08-17', hijri: '1 Ramazan 1464' },
+        { name: 'Kadir Gecesi', date: '2042-09-11', hijri: '26 Ramazan 1464' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2042-09-16', hijri: '1 Şevval 1464' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2042-09-17', hijri: '2 Şevval 1464' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2042-09-18', hijri: '3 Şevval 1464' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2042-11-23', hijri: '10 Zilhicce 1464' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2042-11-24', hijri: '11 Zilhicce 1464' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2042-11-25', hijri: '12 Zilhicce 1464' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2042-11-26', hijri: '13 Zilhicce 1464' },
+        { name: 'Hicri Yılbaşı', date: '2042-12-14', hijri: '1 Muharrem 1465' },
+        { name: 'Aşure Günü', date: '2042-12-23', hijri: '10 Muharrem 1465' },
+      ],
+      2043: [
+        { name: 'Mevlid Kandili', date: '2043-02-21', hijri: '11 Rebiülevvel 1465' },
+        { name: 'Regaib Kandili', date: '2043-06-11', hijri: '3 Recep 1465' },
+        { name: 'Miraç Kandili', date: '2043-07-04', hijri: '26 Recep 1465' },
+        { name: 'Berat Kandili', date: '2043-07-22', hijri: '14 Şaban 1465' },
+        { name: 'Ramazan Başlangıcı', date: '2043-08-07', hijri: '1 Ramazan 1465' },
+        { name: 'Kadir Gecesi', date: '2043-09-01', hijri: '26 Ramazan 1465' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2043-09-06', hijri: '1 Şevval 1465' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2043-09-07', hijri: '2 Şevval 1465' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2043-09-08', hijri: '3 Şevval 1465' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2043-11-13', hijri: '10 Zilhicce 1465' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2043-11-14', hijri: '11 Zilhicce 1465' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2043-11-15', hijri: '12 Zilhicce 1465' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2043-11-16', hijri: '13 Zilhicce 1465' },
+        { name: 'Hicri Yılbaşı', date: '2043-12-03', hijri: '1 Muharrem 1466' },
+        { name: 'Aşure Günü', date: '2043-12-12', hijri: '10 Muharrem 1466' },
+      ],
+      2044: [
+        { name: 'Mevlid Kandili', date: '2044-02-10', hijri: '11 Rebiülevvel 1466' },
+        { name: 'Regaib Kandili', date: '2044-06-02', hijri: '6 Recep 1466' },
+        { name: 'Miraç Kandili', date: '2044-06-22', hijri: '26 Recep 1466' },
+        { name: 'Berat Kandili', date: '2044-07-10', hijri: '14 Şaban 1466' },
+        { name: 'Ramazan Başlangıcı', date: '2044-07-26', hijri: '1 Ramazan 1466' },
+        { name: 'Kadir Gecesi', date: '2044-08-20', hijri: '26 Ramazan 1466' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2044-08-25', hijri: '1 Şevval 1466' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2044-08-26', hijri: '2 Şevval 1466' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2044-08-27', hijri: '3 Şevval 1466' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2044-11-01', hijri: '10 Zilhicce 1466' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2044-11-02', hijri: '11 Zilhicce 1466' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2044-11-03', hijri: '12 Zilhicce 1466' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2044-11-04', hijri: '13 Zilhicce 1466' },
+        { name: 'Hicri Yılbaşı', date: '2044-11-22', hijri: '1 Muharrem 1467' },
+        { name: 'Aşure Günü', date: '2044-12-01', hijri: '10 Muharrem 1467' },
+      ],
+      2045: [
+        { name: 'Mevlid Kandili', date: '2045-01-30', hijri: '11 Rebiülevvel 1467' },
+        { name: 'Regaib Kandili', date: '2045-05-18', hijri: '1 Recep 1467' },
+        { name: 'Miraç Kandili', date: '2045-06-12', hijri: '26 Recep 1467' },
+        { name: 'Berat Kandili', date: '2045-06-30', hijri: '14 Şaban 1467' },
+        { name: 'Ramazan Başlangıcı', date: '2045-07-16', hijri: '1 Ramazan 1467' },
+        { name: 'Kadir Gecesi', date: '2045-08-10', hijri: '26 Ramazan 1467' },
+        { name: 'Ramazan Bayramı (1. Gün)', date: '2045-08-15', hijri: '1 Şevval 1467' },
+        { name: 'Ramazan Bayramı (2. Gün)', date: '2045-08-16', hijri: '2 Şevval 1467' },
+        { name: 'Ramazan Bayramı (3. Gün)', date: '2045-08-17', hijri: '3 Şevval 1467' },
+        { name: 'Kurban Bayramı (1. Gün)', date: '2045-10-22', hijri: '10 Zilhicce 1467' },
+        { name: 'Kurban Bayramı (2. Gün)', date: '2045-10-23', hijri: '11 Zilhicce 1467' },
+        { name: 'Kurban Bayramı (3. Gün)', date: '2045-10-24', hijri: '12 Zilhicce 1467' },
+        { name: 'Kurban Bayramı (4. Gün)', date: '2045-10-25', hijri: '13 Zilhicce 1467' },
+      ],
+    };
+
+    function getReligiousDaysForCurrentPeriod() {
+      const today = new Date(); today.setHours(0,0,0,0);
+      const years = Object.keys(RELIGIOUS_DAYS_BY_YEAR).map(Number).sort((a,b)=>a-b);
+      for (const y of years) {
+        const list = RELIGIOUS_DAYS_BY_YEAR[y];
+        const last = new Date(list[list.length - 1].date + 'T00:00:00');
+        if (last >= today) return { year: y, list };
+      }
+      const lastYear = years[years.length - 1];
+      return { year: lastYear, list: RELIGIOUS_DAYS_BY_YEAR[lastYear] };
+    }
+
+    let state = {
+      location: loadLocation(),
+      vakitler: [],
+      today: null,
+      cities: [],
+      districts: []
+    };
+    let countdownTimer = null;
+
+    // =========================
+    // HELPERS
+    // =========================
+    function loadLocation() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_LOCATION };
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.cityId && parsed.districtId) {
+          return {
+            cityId: String(parsed.cityId),
+            cityName: parsed.cityName || '',
+            districtId: String(parsed.districtId),
+            districtName: parsed.districtName || '',
+            label: parsed.label || ''
+          };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_LOCATION };
+    }
+
+    function saveLocation(loc) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(loc));
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function parseApiDate(dateStr) {
+      // "DD.MM.YYYY"
+      const [dd, mm, yyyy] = dateStr.split('.').map(Number);
+      return new Date(yyyy, mm - 1, dd);
+    }
+
+    function formatDateLong(date) {
+      return date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function formatDateShort(dateStr) {
+      // from "DD.MM.YYYY"
+      const d = parseApiDate(dateStr);
+      return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', weekday: 'short' });
+    }
+
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function toTitleCaseTr(str) {
+      if (!str) return '';
+      return str
+        .toLocaleLowerCase('tr-TR')
+        .split(' ')
+        .filter(Boolean)
+        .map(w => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1))
+        .join(' ');
+    }
+
+    function locationLabel(loc) {
+      if (loc.label) return loc.label;
+      const c = toTitleCaseTr(loc.cityName);
+      const d = toTitleCaseTr(loc.districtName);
+      if (!c) return 'Konum seçin';
+      if (!d || c === d) return c;
+      return c + ' / ' + d;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getPrayerDateTime(baseDate, timeStr) {
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), hh, mm, 0, 0);
+      return d;
+    }
+
+    // =========================
+    // API
+    // =========================
+    async function fetchJSON(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('İstek başarısız (' + res.status + ')');
+      return await res.json();
+    }
+
+    async function loadCities() {
+      return await fetchJSON(API_BASE + '/sehirler/2'); // Türkiye
+    }
+
+    async function loadDistricts(cityId) {
+      return await fetchJSON(API_BASE + '/ilceler/' + encodeURIComponent(cityId));
+    }
+
+    async function loadVakitler(districtId) {
+      return await fetchJSON(API_BASE + '/vakitler/' + encodeURIComponent(districtId));
+    }
+
+    // =========================
+    // RENDER
+    // =========================
+    function renderLocation() {
+      document.getElementById('locationName').textContent = locationLabel(state.location);
+      const sub = document.getElementById('locationSub');
+      if (state.today) {
+        sub.textContent = toTitleCaseTr(state.location.cityName) + (state.location.districtName && state.location.cityName !== state.location.districtName ? ' • ' + toTitleCaseTr(state.location.districtName) : '') + ' için vakitler';
+      } else {
+        sub.textContent = 'Diyanet vakitleri yükleniyor...';
+      }
+    }
+
+    function findToday(vakitler) {
+      const now = new Date();
+      return vakitler.find(v => {
+        try { return sameDay(parseApiDate(v.MiladiTarihKisa), now); } catch(e) { return false; }
+      }) || null;
+    }
+
+    function renderHero() {
+      updateCountdown();
+    }
+
+    function getNextPrayerInfo(now) {
+      if (!state.vakitler.length) return null;
+
+      // build list of today's prayer datetimes
+      const todayEntry = findToday(state.vakitler);
+      if (todayEntry) {
+        const base = parseApiDate(todayEntry.MiladiTarihKisa);
+        for (const p of PRAYER_DEFS) {
+          const t = getPrayerDateTime(base, todayEntry[p.key]);
+          if (t > now) {
+            return { name: p.label, time: t, dayLabel: 'Bugün', entry: todayEntry };
+          }
+        }
+      }
+
+      // after yatsi: next is tomorrow imsak
+      // find next day entry
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tomorrowEntry = state.vakitler.find(v => {
+        try { return sameDay(parseApiDate(v.MiladiTarihKisa), tomorrow); } catch(e) { return false; }
+      });
+      if (tomorrowEntry) {
+        const base = parseApiDate(tomorrowEntry.MiladiTarihKisa);
+        return {
+          name: 'İmsak',
+          time: getPrayerDateTime(base, tomorrowEntry.Imsak),
+          dayLabel: 'Yarın',
+          entry: tomorrowEntry
+        };
+      }
+
+      // fallback: first prayer of first available day
+      const first = state.vakitler[0];
+      if (first) {
+        const base = parseApiDate(first.MiladiTarihKisa);
+        return { name: 'İmsak', time: getPrayerDateTime(base, first.Imsak), dayLabel: formatDateShort(first.MiladiTarihKisa), entry: first };
+      }
+      return null;
+    }
+
+    function getCurrentPrayerKey(now) {
+      const todayEntry = findToday(state.vakitler);
+      if (!todayEntry) return null;
+      const base = parseApiDate(todayEntry.MiladiTarihKisa);
+      let current = null;
+      for (const p of PRAYER_DEFS) {
+        const t = getPrayerDateTime(base, todayEntry[p.key]);
+        if (now >= t) current = p.key;
+      }
+      return current; // null means before imsak (after midnight) -> yatsi period of previous day, we keep simple
+    }
+
+    function formatCountdown(diffMs) {
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return pad(h) + ':' + pad(m) + ':' + pad(s);
+    }
+
+    function updateRamadanCard(now) {
+      const card = document.getElementById('ramadanCard');
+      const period = getCurrentRamadan();
+      if (!period) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+
+      const dayNum = getRamadanDayNumber(period);
+      document.getElementById('ramadanDayLabel').textContent = dayNum + '. gün';
+
+      const todayEntry = findToday(state.vakitler);
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tomorrowEntry = state.vakitler.find(v => {
+        try { return sameDay(parseApiDate(v.MiladiTarihKisa), tomorrow); } catch(e) { return false; }
+      });
+
+      // Iftar = today's Aksam
+      if (todayEntry) {
+        const base = parseApiDate(todayEntry.MiladiTarihKisa);
+        const aksam = getPrayerDateTime(base, todayEntry.Aksam);
+        const imsakToday = getPrayerDateTime(base, todayEntry.Imsak);
+        document.getElementById('iftarTimeLabel').textContent = 'Akşam ' + todayEntry.Aksam;
+        document.getElementById('sahurTimeLabel').textContent = 'İmsak ' + (tomorrowEntry ? tomorrowEntry.Imsak : todayEntry.Imsak);
+
+        if (now < aksam) {
+          document.getElementById('iftarCountdown').textContent = formatCountdown(aksam - now);
+        } else {
+          document.getElementById('iftarCountdown').textContent = 'İftar vakti geçti';
+        }
+
+        // Sahur countdown: if before imsak show today's imsak, else show tomorrow imsak
+        if (now < imsakToday) {
+          document.getElementById('sahurCountdown').textContent = formatCountdown(imsakToday - now);
+          document.getElementById('sahurTimeLabel').textContent = 'İmsak ' + todayEntry.Imsak;
+        } else if (tomorrowEntry) {
+          const base2 = parseApiDate(tomorrowEntry.MiladiTarihKisa);
+          const imsakTomorrow = getPrayerDateTime(base2, tomorrowEntry.Imsak);
+          document.getElementById('sahurCountdown').textContent = formatCountdown(imsakTomorrow - now);
+          document.getElementById('sahurTimeLabel').textContent = 'İmsak ' + tomorrowEntry.Imsak;
+        } else {
+          document.getElementById('sahurCountdown').textContent = '--:--:--';
+        }
+      } else {
+        document.getElementById('iftarCountdown').textContent = '--:--:--';
+        document.getElementById('sahurCountdown').textContent = '--:--:--';
+        document.getElementById('iftarTimeLabel').textContent = 'Vakit yükleniyor';
+        document.getElementById('sahurTimeLabel').textContent = 'Vakit yükleniyor';
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const info = getNextPrayerInfo(now);
+      const targetEl = document.getElementById('countdownTarget');
+      const timeEl = document.getElementById('countdownTime');
+
+      if (!info) {
+        targetEl.textContent = 'Vakit bilgisi bulunamadı';
+        timeEl.innerHTML = '--:--:--';
+        updateRamadanCard(now);
+        return;
+      }
+
+      const diff = Math.max(0, info.time - now);
+      const totalSec = Math.floor(diff / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+
+      targetEl.textContent = info.name + ' (' + info.dayLabel + ' ' + pad(info.time.getHours()) + ':' + pad(info.time.getMinutes()) + ')';
+      timeEl.innerHTML = pad(h) + '<span>sa</span>' + pad(m) + '<span>dk</span>' + pad(s) + '<span>sn</span>';
+
+      updateRamadanCard(now);
+      // update active/next states periodically
+      renderTimesGrid();
+    }
+
+    function renderTimesGrid() {
+      const grid = document.getElementById('timesGrid');
+      if (!state.today) {
+        grid.innerHTML = '<div class="loading" style="grid-column:1/-1;">Vakitler yükleniyor...</div>';
+        return;
+      }
+      const now = new Date();
+      const currentKey = getCurrentPrayerKey(now);
+      const nextInfo = getNextPrayerInfo(now);
+      const nextKey = (nextInfo && nextInfo.dayLabel === 'Bugün') ? PRAYER_DEFS.find(p => p.label === nextInfo.name)?.key : (nextInfo && nextInfo.dayLabel === 'Yarın' ? 'Imsak' : null);
+
+      // determine next key more reliably
+      let resolvedNextKey = null;
+      const todayEntry = state.today;
+      const base = parseApiDate(todayEntry.MiladiTarihKisa);
+      for (const p of PRAYER_DEFS) {
+        const t = getPrayerDateTime(base, todayEntry[p.key]);
+        if (t > now) { resolvedNextKey = p.key; break; }
+      }
+      // if none, next is tomorrow's imsak (no "next" highlight for today's cards)
+      // but if before imsak (currentKey null) we can mark imsak as next
+      if (!resolvedNextKey && currentKey === null) resolvedNextKey = 'Imsak';
+
+      grid.innerHTML = PRAYER_DEFS.map(p => {
+        const val = state.today[p.key] || '--:--';
+        const isActive = currentKey === p.key && resolvedNextKey !== p.key;
+        const isNext = resolvedNextKey === p.key;
+        const cls = 'time-card' + (isNext ? ' next' : (isActive ? ' active' : ''));
+        return '<div class="' + cls + '">' +
+          '<div class="name">' + p.label + '</div>' +
+          '<div class="time">' + escapeHtml(val) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // =========================
+    // RELIGIOUS DAYS
+    // =========================
+    let currentReligiousDays = [];
+    let currentReligiousYear = null;
+
+    function initReligiousDays() {
+      const picked = getReligiousDaysForCurrentPeriod();
+      currentReligiousDays = picked.list;
+      currentReligiousYear = picked.year;
+
+      const select = document.getElementById('daySelect');
+      select.innerHTML = currentReligiousDays.map((d, i) => {
+        const dt = new Date(d.date + 'T00:00:00');
+        const label = d.name + ' • ' + dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+        return '<option value="' + i + '">' + escapeHtml(label) + '</option>';
+      }).join('');
+
+      if (!select.dataset.bound) {
+        select.addEventListener('change', () => renderSelectedDay(Number(select.value)));
+        document.getElementById('prevDayBtn').addEventListener('click', () => stepDay(-1));
+        document.getElementById('nextDayBtn').addEventListener('click', () => stepDay(1));
+        select.dataset.bound = '1';
+      }
+
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      let idx = currentReligiousDays.findIndex(d => new Date(d.date + 'T00:00:00') >= today);
+      if (idx === -1) idx = currentReligiousDays.length - 1;
+      select.value = String(idx);
+      renderSelectedDay(idx);
+    }
+
+    function stepDay(delta) {
+      const select = document.getElementById('daySelect');
+      const len = currentReligiousDays.length;
+      if (!len) return;
+      let idx = Number(select.value);
+      idx = (idx + delta + len) % len;
+      select.value = String(idx);
+      renderSelectedDay(idx);
+    }
+
+    function renderSelectedDay(index) {
+      const item = currentReligiousDays[index];
+      if (!item) return;
+      const target = new Date(item.date + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const diffDays = Math.round((target - today) / 86400000);
+
+      document.getElementById('dayName').textContent = item.name;
+      document.getElementById('dayDate').textContent = target.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('dayHijri').textContent = item.hijri;
+
+      const badge = document.getElementById('dayBadge');
+      badge.className = 'day-badge';
+      if (diffDays === 0) {
+        badge.textContent = 'Bugün';
+        badge.classList.add('today');
+      } else if (diffDays > 0) {
+        badge.textContent = diffDays + ' gün kaldı';
+      } else {
+        badge.textContent = Math.abs(diffDays) + ' gün geçti';
+        badge.classList.add('past');
+      }
+    }
+
+    // =========================
+    // LOCATION PICKER
+    // =========================
+    function setupLocationPicker() {
+      const toggleBtn = document.getElementById('togglePickerBtn');
+      const picker = document.getElementById('locationPicker');
+      const cancelBtn = document.getElementById('cancelPickerBtn');
+      const saveBtn = document.getElementById('saveLocationBtn');
+      const citySelect = document.getElementById('citySelect');
+      const districtSelect = document.getElementById('districtSelect');
+
+      toggleBtn.addEventListener('click', async () => {
+        const open = !picker.classList.contains('open');
+        picker.classList.toggle('open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        toggleBtn.textContent = open ? 'Kapat' : 'Değiştir';
+        if (open) {
+          await ensureCitiesLoaded();
+          syncPickerToState();
+        }
+      });
+
+      cancelBtn.addEventListener('click', () => {
+        picker.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.textContent = 'Değiştir';
+        setPickerStatus('');
+      });
+
+      citySelect.addEventListener('change', async () => {
+        const cityId = citySelect.value;
+        if (!cityId) return;
+        await populateDistricts(cityId);
+      });
+
+      saveBtn.addEventListener('click', async () => {
+        const cityId = citySelect.value;
+        const districtId = districtSelect.value;
+        if (!cityId || !districtId) {
+          setPickerStatus('Lütfen şehir ve ilçe seçin.', true);
+          return;
+        }
+        const cityName = citySelect.options[citySelect.selectedIndex]?.dataset.name || citySelect.options[citySelect.selectedIndex]?.textContent || '';
+        const districtName = districtSelect.options[districtSelect.selectedIndex]?.dataset.name || districtSelect.options[districtSelect.selectedIndex]?.textContent || '';
+        const newLoc = {
+          cityId: String(cityId),
+          cityName: String(cityName),
+          districtId: String(districtId),
+          districtName: String(districtName),
+          label: buildLabel(cityName, districtName)
+        };
+        state.location = newLoc;
+        saveLocation(newLoc);
+        renderLocation();
+        picker.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.textContent = 'Değiştir';
+        setPickerStatus('');
+        await loadAndRenderTimes();
+      });
+    }
+
+    function buildLabel(cityName, districtName) {
+      const c = toTitleCaseTr(cityName);
+      const d = toTitleCaseTr(districtName);
+      if (!c) return 'Konum';
+      if (!d || c === d) return c;
+      return c + ' / ' + d;
+    }
+
+    function setPickerStatus(msg, isError) {
+      const el = document.getElementById('pickerStatus');
+      el.textContent = msg;
+      el.className = 'status-msg' + (isError ? ' error' : '');
+    }
+
+    async function ensureCitiesLoaded() {
+      if (state.cities.length) return;
+      const citySelect = document.getElementById('citySelect');
+      setPickerStatus('Şehirler yükleniyor...');
+      try {
+        state.cities = await loadCities();
+        citySelect.innerHTML = '<option value="">Şehir seçin</option>' + state.cities.map(c => {
+          const name = c.SehirAdi;
+          return '<option value="' + escapeHtml(c.SehirID) + '" data-name="' + escapeHtml(name) + '">' + escapeHtml(toTitleCaseTr(name)) + '</option>';
+        }).join('');
+        citySelect.disabled = false;
+        setPickerStatus('');
+      } catch (e) {
+        citySelect.innerHTML = '<option value="">Şehirler yüklenemedi</option>';
+        setPickerStatus('Şehir listesi yüklenemedi. İnternet bağlantınızı kontrol edin.', true);
+      }
+    }
+
+    async function populateDistricts(cityId, selectedDistrictId) {
+      const districtSelect = document.getElementById('districtSelect');
+      districtSelect.disabled = true;
+      districtSelect.innerHTML = '<option value="">İlçeler yükleniyor...</option>';
+      setPickerStatus('İlçeler yükleniyor...');
+      try {
+        const districts = await loadDistricts(cityId);
+        state.districts = districts;
+        districtSelect.innerHTML = '<option value="">İlçe seçin</option>' + districts.map(d => {
+          const name = d.IlceAdi;
+          const sel = String(d.IlceID) === String(selectedDistrictId) ? ' selected' : '';
+          return '<option value="' + escapeHtml(d.IlceID) + '" data-name="' + escapeHtml(name) + '"' + sel + '>' + escapeHtml(toTitleCaseTr(name)) + '</option>';
+        }).join('');
+        districtSelect.disabled = false;
+        setPickerStatus('');
+      } catch (e) {
+        districtSelect.innerHTML = '<option value="">İlçeler yüklenemedi</option>';
+        setPickerStatus('İlçe listesi yüklenemedi. Lütfen tekrar deneyin.', true);
+      }
+    }
+
+    async function syncPickerToState() {
+      const citySelect = document.getElementById('citySelect');
+      if (!state.cities.length) return;
+      // Try to match current city
+      const cityId = state.location.cityId;
+      if (cityId && citySelect.querySelector('option[value="' + CSS.escape(String(cityId)) + '"]')) {
+        citySelect.value = String(cityId);
+        await populateDistricts(cityId, state.location.districtId);
+      } else {
+        // try by name
+        const match = state.cities.find(c => toTitleCaseTr(c.SehirAdi) === toTitleCaseTr(state.location.cityName));
+        if (match) {
+          citySelect.value = String(match.SehirID);
+          await populateDistricts(match.SehirID, state.location.districtId);
+        } else {
+          document.getElementById('districtSelect').innerHTML = '<option value="">Önce şehir seçin</option>';
+          document.getElementById('districtSelect').disabled = true;
+        }
+      }
+    }
+
+    // =========================
+    // RAMADAN IMSAKIYE
+    // =========================
+    const RAMADAN_PERIODS = [
+      { year: 2026, start: '2026-02-19', end: '2026-03-19', label: 'Ramazan 2026 (1447)' },
+      { year: 2027, start: '2027-02-08', end: '2027-03-08', label: 'Ramazan 2027 (1448)' },
+      { year: 2028, start: '2028-01-28', end: '2028-02-26', label: 'Ramazan 2028 (1449)' },
+      { year: 2029, start: '2029-01-16', end: '2029-02-14', label: 'Ramazan 2029 (1450)' }
+    ];
+
+    function getCurrentRamadan() {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      return RAMADAN_PERIODS.find(p => {
+        const s = new Date(p.start + 'T00:00:00');
+        const e = new Date(p.end + 'T00:00:00');
+        return today >= s && today <= e;
+      }) || null;
+    }
+
+    function getRamadanDayNumber(period) {
+      const today = new Date(); today.setHours(0,0,0,0);
+      const start = new Date(period.start + 'T00:00:00');
+      return Math.floor((today - start) / 86400000) + 1;
+    }
+
+    function getUpcomingRamadan() {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      for (const p of RAMADAN_PERIODS) {
+        const end = new Date(p.end + 'T00:00:00');
+        if (end >= today) return p;
+      }
+      return RAMADAN_PERIODS[RAMADAN_PERIODS.length - 1];
+    }
+
+    async function loadRamadanImsakiye() {
+      const period = getUpcomingRamadan();
+      const infoEl = document.getElementById('ramazanInfo');
+      const tbody = document.getElementById('imsakiyeBody');
+      const noteEl = document.getElementById('imsakiyeNote');
+      infoEl.textContent = period.label + ' yükleniyor...';
+      tbody.innerHTML = '<tr><td colspan="8" class="loading">Ramazan imsakiyesi yükleniyor...</td></tr>';
+      noteEl.textContent = '';
+      try {
+        const url = 'https://ezanvakti.imsakiyem.com/api/prayer-times/' + encodeURIComponent(state.location.districtId)
+          + '/range?startDate=' + period.start + '&endDate=' + period.end;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('İstek başarısız (' + res.status + ')');
+        const json = await res.json();
+        const rows = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+        // Filter to Ramadan days if hijri info exists, otherwise keep all
+        const ramadanRows = rows.filter(r => {
+          const name = r?.hijri_date?.month_name || r?.hijri_date?.month_name_en || '';
+          return !name || /ramazan|ramadan/i.test(name);
+        });
+        const finalRows = ramadanRows.length ? ramadanRows : rows;
+        if (!finalRows.length) {
+          infoEl.textContent = period.label;
+          tbody.innerHTML = '<tr><td colspan="8" class="loading">Bu dönem için imsakiyesi henüz yayınlanmadı.</td></tr>';
+          noteEl.textContent = 'Veri yayınlandığında burada görünecektir.';
+          return;
+        }
+
+        const today = new Date(); today.setHours(0,0,0,0);
+        tbody.innerHTML = finalRows.map((r, i) => {
+          const d = new Date(r.date);
+          const dateOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          const isToday = sameDay(dateOnly, new Date());
+          const dateLabel = dateOnly.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          const times = r.times || {};
+          const dayNo = r?.hijri_date?.day ? r.hijri_date.day : (i + 1);
+          return '<tr class="' + (isToday ? 'today-row' : '') + '">' +
+            '<td>' + escapeHtml(String(dayNo)) + '</td>' +
+            '<td>' + escapeHtml(dateLabel) + '</td>' +
+            '<td>' + escapeHtml(times.imsak || '--:--') + '</td>' +
+            '<td>' + escapeHtml(times.gunes || '--:--') + '</td>' +
+            '<td>' + escapeHtml(times.ogle || '--:--') + '</td>' +
+            '<td>' + escapeHtml(times.ikindi || '--:--') + '</td>' +
+            '<td>' + escapeHtml(times.aksam || '--:--') + '</td>' +
+            '<td>' + escapeHtml(times.yatsi || '--:--') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        const startLabel = new Date(period.start + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+        const endLabel = new Date(period.end + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+        infoEl.textContent = period.label + ' • ' + startLabel + ' - ' + endLabel;
+        noteEl.textContent = locationLabel(state.location) + ' için Diyanet kaynaklı Ramazan imsakiyesi.';
+      } catch (e) {
+        console.error(e);
+        infoEl.textContent = period.label;
+        tbody.innerHTML = '<tr><td colspan="8" class="loading">Ramazan imsakiyesi yüklenemedi. İnternet bağlantınızı kontrol edin.</td></tr>';
+        noteEl.textContent = '';
+      }
+    }
+
+    // =========================
+    // LOAD & RENDER TIMES
+    // =========================
+    async function loadAndRenderTimes() {
+      const grid = document.getElementById('timesGrid');
+      grid.innerHTML = '<div class="loading" style="grid-column:1/-1;">Vakitler y?kleniyor...</div>';
+      const tbody = document.getElementById('imsakiyeBody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="loading">Ramazan imsakiyesi y?kleniyor...</td></tr>';
+      document.getElementById('locationSub').textContent = 'Diyanet vakitleri y?kleniyor...';
+      try {
+        const data = await loadVakitler(state.location.districtId);
+        state.vakitler = Array.isArray(data) ? data : [];
+        state.today = findToday(state.vakitler);
+        renderLocation();
+        renderHero();
+        renderTimesGrid();
+document.getElementById('lastUpdated').textContent = 'Son güncelleme: ' + new Date().toLocaleString('tr-TR');
+        if (!state.today) {
+          var _hn=document.getElementById('heroNote'); if(_hn) _hn.textContent='Bugünün vakti listede bulunamadı.';
+        } else {
+          var _hn2=document.getElementById('heroNote'); if(_hn2) _hn2.textContent='Vakitler Diyanet İşleri Başkanlığı verisine göre gösterilir.';
+        }
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = '<div class="error-box" style="grid-column:1/-1;">Vakitler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.<br><button class="btn retry-btn" id="retryBtn" type="button">Tekrar Dene</button></div>';
+        document.getElementById('locationSub').textContent = 'Veri alınamadı';
+        document.getElementById('countdownTarget').textContent = 'Bağlantı hatası';
+        document.getElementById('countdownTime').innerHTML = '--:--:--';
+        const retry = document.getElementById('retryBtn');
+        if (retry) retry.addEventListener('click', loadAndRenderTimes);
+      }
+      // Ramazan imsakiyesi (ayrı kaynak)
+      loadRamadanImsakiye();
+    }
+
+    function startCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      updateCountdown();
+      countdownTimer = setInterval(updateCountdown, 1000);
+    }
+
+    function loadUIState() {
+      try {
+        const raw = localStorage.getItem(UI_STATE_KEY);
+        if (!raw) return { ramazan: false, days: false };
+        const p = JSON.parse(raw);
+        return { ramazan: !!p.ramazan, days: !!p.days };
+      } catch (e) {
+        return { ramazan: false, days: false };
+      }
+    }
+
+    function saveUIState() {
+      const stateUI = {
+        ramazan: document.getElementById('ramazanSection')?.style.display !== 'none',
+        days: document.getElementById('daysSection')?.style.display !== 'none'
+      };
+      localStorage.setItem(UI_STATE_KEY, JSON.stringify(stateUI));
+    }
+
+    function setSectionVisibility(sectionId, open, save) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      section.style.display = open ? 'block' : 'none';
+
+      const bottomBtn = sectionId === 'ramazanSection'
+        ? document.getElementById('bottomToggleRamazan')
+        : document.getElementById('bottomToggleDays');
+      if (bottomBtn) {
+        bottomBtn.classList.toggle('active', open);
+        bottomBtn.setAttribute('aria-expanded', String(open));
+        bottomBtn.textContent = sectionId === 'ramazanSection'
+          ? (open ? 'Ramazan İmsakiyesi: Kapat' : 'Ramazan İmsakiyesi')
+          : (open ? 'Dini Günler: Kapat' : 'Dini Günler');
+      }
+      if (save !== false) saveUIState();
+    }
+
+    function toggleSection(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const isOpen = section.style.display !== 'none';
+      setSectionVisibility(sectionId, !isOpen, true);
+      if (!isOpen) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setupSectionToggles() {
+      document.getElementById('bottomToggleRamazan').addEventListener('click', () => toggleSection('ramazanSection'));
+      document.getElementById('bottomToggleDays').addEventListener('click', () => toggleSection('daysSection'));
+      const ui = loadUIState();
+      setSectionVisibility('ramazanSection', ui.ramazan, false);
+      setSectionVisibility('daysSection', ui.days, false);
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    async function init() {
+      renderLocation();
+      initReligiousDays();
+      setupLocationPicker();
+      setupSectionToggles();
+      startCountdown();
+      await loadAndRenderTimes();
+    }
+
+    init();
+  </script>
+</body>
+</html>
