@@ -1167,13 +1167,12 @@
 
       upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, targetStatus);
 
-      // Günlük listeye eklenen ürünü Market > Evde Var'a da ekle
-      if (listMode === 'daily') {
+      // Tek seferlik değilse, eklenen ürünü diğer listenin Evde Var bölümüne de aynala
+      if (!isOneTime && listMode === 'daily') {
         upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, 'bought');
       }
 
-      // Market listesine eklenen ürünü Günlük > Evde Var'a da ekle
-      if (listMode === 'needed') {
+      if (!isOneTime && listMode === 'needed') {
         upsertItemToStatus(name, qty, selectedUnit, category, isOneTime, 'daily_bought');
       }
 
