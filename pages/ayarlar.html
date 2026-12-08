@@ -163,6 +163,45 @@
             </label>
         </section>
 
+        <!-- NAMAZ VAKTİ -->
+        <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-mosque text-[11px]"></i>
+                </span>
+                <div class="min-w-0 flex-1 text-[11px] font-extrabold">Namaz Vakti</div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input id="namazAcik" class="switch-input" type="checkbox" checked>
+                    <span class="switch-kutu"></span>
+                </label>
+            </div>
+            <div id="namazDetay" class="mt-3 pt-3 border-t border-[var(--border-color)]">
+                <p class="text-[10px] font-bold text-[var(--text-secondary)] mb-2">Hangi vakitler bildirilsin?</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="imsak" class="namaz-vakit-cb accent-[var(--nav-sage)]" checked> 🌙 İmsak</label>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="gunes" class="namaz-vakit-cb accent-[var(--nav-sage)]"> 🌅 Güneş</label>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="ogle" class="namaz-vakit-cb accent-[var(--nav-sage)]" checked> ☀️ Öğle</label>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="ikindi" class="namaz-vakit-cb accent-[var(--nav-sage)]" checked> 🌤️ İkindi</label>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="aksam" class="namaz-vakit-cb accent-[var(--nav-sage)]" checked> 🌇 Akşam</label>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-vakit="yatsi" class="namaz-vakit-cb accent-[var(--nav-sage)]" checked> 🌌 Yatsı</label>
+                </div>
+                <div class="mt-3 flex items-center gap-2">
+                    <span class="text-[11px] font-bold flex-1">Bildirim zamanı</span>
+                    <select id="namazOnce" aria-label="Namaz bildirimi zamanı"
+                        class="bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-2 py-1.5 text-[12px] font-semibold text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--nav-sage)]">
+                        <option value="0">Tam vaktinde</option>
+                        <option value="5">5 dk önce</option>
+                        <option value="10">10 dk önce</option>
+                        <option value="15">15 dk önce</option>
+                    </select>
+                </div>
+                <p class="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">
+                    Konum: <span id="namazKonumYazi" class="font-bold text-[var(--text-primary)]">İstanbul / Bahçelievler</span><br>
+                    Konumu <strong>Namaz Vakti</strong> sayfasından değiştirebilirsin; kaydettiğinde bildirimler de o konuma göre gelir.
+                </p>
+            </div>
+        </section>
+
         <!-- MİNİÇİZ -->
         <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-3 flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
@@ -242,6 +281,7 @@
                     <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="sinema" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Sinema Kutusu</label>
                     <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="televizyon" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Televizyon</label>
                     <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="nobettakip" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Nöbet Takip</label>
+                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="namazvakti" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Namaz Vakti</label>
                 </div>
                 <button type="button" onclick="appGorunumKaydet()" class="mt-4 w-full py-2.5 rounded-2xl bg-[var(--nav-sage)] text-white text-[12px] font-bold shadow-sm">Uygulama Ayarını Kaydet</button>
             </section>
@@ -281,7 +321,12 @@
             etkinlikAcik: true, etkinlikSaati: '10:00',
             minicizAcik: true,
             tekSefer: true,
-            ozetBildirim: true
+            ozetBildirim: true,
+            namazAcik: true,
+            namazVakitleri: ['imsak', 'ogle', 'ikindi', 'aksam', 'yatsi'],
+            namazOnce: 0,
+            namazIlce: '9541',
+            namazKonum: 'İstanbul / Bahçelievler'
         };
 
         const $ = id => document.getElementById(id);
@@ -437,6 +482,29 @@
             }
         }
 
+        // Namaz Vakti sayfasının seçtiği konumu (aynı köken localStorage) oku.
+        function namazKonumOku() {
+            const yedek = { namazIlce: VARSAYILANLAR.namazIlce, namazKonum: VARSAYILANLAR.namazKonum };
+            try {
+                const ham = localStorage.getItem('namazvakti_location_v1');
+                if (!ham) return yedek;
+                const l = JSON.parse(ham);
+                if (!l || !l.districtId) return yedek;
+                const parcalar = [l.cityName, l.districtName].filter(Boolean);
+                return {
+                    namazIlce: String(l.districtId).replace(/[^0-9]/g, '') || yedek.namazIlce,
+                    namazKonum: parcalar.length ? parcalar.join(' / ') : yedek.namazKonum
+                };
+            } catch (e) { return yedek; }
+        }
+
+        function namazDetayGuncelle() {
+            const acik = $('namazAcik').checked;
+            const detay = $('namazDetay');
+            if (detay) detay.classList.toggle('opacity-40', !acik);
+            document.querySelectorAll('.namaz-vakit-cb, #namazOnce').forEach(el => { el.disabled = !acik; });
+        }
+
         function alanlariDoldur(ayarlar) {
             const a = { ...VARSAYILANLAR, ...(ayarlar || {}) };
             $('havaAcik').checked = a.havaAcik !== false;
@@ -448,6 +516,19 @@
             $('minicizAcik').checked = a.minicizAcik !== false;
             $('tekSefer').checked = a.tekSefer !== false;
             $('ozetBildirim').checked = a.ozetBildirim !== false;
+
+            $('namazAcik').checked = a.namazAcik !== false;
+            const secili = Array.isArray(a.namazVakitleri)
+                ? a.namazVakitleri
+                : VARSAYILANLAR.namazVakitleri;
+            document.querySelectorAll('.namaz-vakit-cb').forEach(cb => {
+                cb.checked = secili.includes(cb.getAttribute('data-vakit'));
+            });
+            $('namazOnce').value = String([0, 5, 10, 15].includes(Number(a.namazOnce)) ? Number(a.namazOnce) : 0);
+            if ($('namazKonumYazi')) {
+                $('namazKonumYazi').textContent = a.namazKonum || VARSAYILANLAR.namazKonum;
+            }
+            namazDetayGuncelle();
         }
 
         async function ayarlariYukle() {
@@ -481,7 +562,13 @@
                     etkinlikSaati: $('etkinlikSaati').value || VARSAYILANLAR.etkinlikSaati,
                     minicizAcik: $('minicizAcik').checked,
                     tekSefer: $('tekSefer').checked,
-                    ozetBildirim: $('ozetBildirim').checked
+                    ozetBildirim: $('ozetBildirim').checked,
+                    namazAcik: $('namazAcik').checked,
+                    namazVakitleri: [...document.querySelectorAll('.namaz-vakit-cb')]
+                        .filter(cb => cb.checked)
+                        .map(cb => cb.getAttribute('data-vakit')),
+                    namazOnce: Number($('namazOnce').value) || 0,
+                    ...namazKonumOku()
                 };
                 const guncellendi = new Date().toISOString();
                 // Geneli PATCH ile yaz: /Ayarlar/Profiller düğümünü silme.
@@ -507,6 +594,7 @@
         }
 
         $('pushAcik').addEventListener('change', pushDegistir);
+        $('namazAcik').addEventListener('change', namazDetayGuncelle);
         window.addEventListener('storage', () => {
             profilBasliginiGuncelle();
             ayarlariYukle();
