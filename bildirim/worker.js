@@ -1701,7 +1701,8 @@ export default {
               aday.find((v) => {
                 const vt = veri.vakitler[v.anahtar];
                 return vt.saat * 60 + vt.dakika >= simdiDk;
-              }) || aday[0];
+              }) ||
+              aday[aday.length - 1];
           }
           if (!vakit || !veri.vakitler[vakit.anahtar]) {
             return json({ hata: 'Vakit bulunamadı.' }, 404);
