@@ -631,6 +631,26 @@ const TUR_IKON = {
   'Genel': '📅',
 };
 
+/**
+ * Etkinlik bildirim gövdesi — 2 satır:
+ *   1. "{Bugün|Yarın|N gün sonra} {saat} · {gün ay haftagünü}"
+ *   2. sadece not varsa
+ */
+function etkinlikGovdesi(neZaman, tarihMs, saat, not) {
+  const saatKismi = saat ? ` ${saat}` : '';
+  const satirlar = [`${neZaman}${saatKismi} · ${uzunTarih(tarihMs)}`];
+  const notTemiz = String(not || '').trim();
+  if (notTemiz) satirlar.push(notTemiz.slice(0, 60));
+  return satirlar.join('\n');
+}
+
+/** Bugünden itibaren en yakın gerçekleşme tarihine göre "Bugün / Yarın / N gün sonra" */
+function kalanMetni(kalan) {
+  if (kalan === 0) return 'Bugün';
+  if (kalan === 1) return 'Yarın';
+  return `${kalan} gün sonra`;
+}
+
 async function etkinlikBekleyenler(env, gecmis) {
   const veri = await fbOku(env, '/Etkinlikler');
   if (!veri || typeof veri !== 'object') return [];
@@ -662,8 +682,6 @@ async function etkinlikBekleyenler(env, gecmis) {
 
     const tarihStr = isoGun(tarih);
     const ikon = TUR_IKON[etk.tur] || TUR_IKON.Genel;
-    const notMetni = etk.not ? ` — ${String(etk.not).slice(0, 60)}` : '';
-    const saatMetni = etk.saat ? ` · ${etk.saat}` : '';
 
     for (const once of gunler) {
       // Sadece o hatırlatmanın günündeyiz (10:00 kontrolü günlük çalışır)
@@ -681,7 +699,7 @@ async function etkinlikBekleyenler(env, gecmis) {
         tip: 'etkinlik',
         baslik: `${ikon} ${ad}`,
         kisa: `${ad} (${once === 0 ? 'bugün' : once === 1 ? 'yarın' : once + ' gün'})`,
-        govde: `${neZaman} · ${uzunTarih(tarih)}${saatMetni}${notMetni}`,
+        govde: etkinlikGovdesi(neZaman, tarih, etk.saat, etk.not),
         etiket: `etkinlik-${guvenliAnahtar(id)}-${tarihStr}-hat${once}`,
         url: '/#etkinlikler',
         kalan: once,
@@ -1496,7 +1514,7 @@ export default {
         tmdbVarMi: !!env.TMDB_TOKEN,
         omdbVarMi: !!env.OMDB_KEY,
         sinemaApi: '/api/tmdb/ara?q=...&tip=film  |  /api/tmdb/detay?tip=film&id=...  |  /api/omdb?imdb=tt...',
-        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1',
+        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Etkinlik denemesi: /deneme?token=...&tip=etkinlik&profil=mustafa&gonder=1',
       });
     }
 
@@ -1616,6 +1634,87 @@ export default {
           simdi: trSaati().metin,
           gonderilen: sonuclar.filter((x) => x.basarili).length,
           sonuclar,
+        });
+      }
+      if (yol === '/deneme') {
+        // Tek tip bildirimi tek profile gönder (varsayılan: etkinlik + mustafa).
+        // Geçmişe yazmaz; gerçek gönderimleri etkilemez.
+        const tip = String(url.searchParams.get('tip') || 'etkinlik').toLowerCase();
+        if (tip !== 'etkinlik') {
+          return json({ hata: 'Sadece tip=etkinlik destekli (şimdilik).' }, 400);
+        }
+        const profil = profilAdi(url.searchParams.get('profil') || 'mustafa');
+
+        const veri = (await fbOku(env, '/Etkinlikler')) || {};
+        const bugun = bugunMs();
+        let secilen = null;
+        for (const [id, etk] of Object.entries(veri)) {
+          if (!etk || typeof etk !== 'object') continue;
+          const ad = String(etk.baslik || etk.ad || '').trim();
+          if (!ad || !etk.tarih) continue;
+          const tarih = sonrakiTarih(etk, bugun);
+          if (tarih === null) continue;
+          const bitis = bitisTarihi(etk);
+          if (bitis !== null && tarih > bitis) continue;
+          const kalan = Math.round((tarih - bugun) / GUN_MS);
+          if (kalan < 0) continue;
+          if (!secilen || tarih < secilen.tarih) secilen = { id, etk, ad, tarih, kalan };
+        }
+        if (!secilen) return json({ hata: 'Gelecekte kayıtlı etkinlik yok.' }, 404);
+
+        const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
+        const bildirim = {
+          baslik: `${ikon} ${secilen.ad}`,
+          govde: etkinlikGovdesi(
+            kalanMetni(secilen.kalan),
+            secilen.tarih,
+            secilen.etk.saat,
+            secilen.etk.not
+          ),
+          etiket: `etkinlik-deneme-${guvenliAnahtar(secilen.id)}-${isoGun(secilen.tarih)}`,
+          url: '/#etkinlikler',
+        };
+        const etkinlikOzet = {
+          id: secilen.id,
+          ad: secilen.ad,
+          tarih: isoGun(secilen.tarih),
+          kalan: secilen.kalan,
+        };
+
+        if (url.searchParams.get('gonder') !== '1') {
+          return json({ bildirim, etkinlik: etkinlikOzet, profil, simdi: trSaati().metin });
+        }
+
+        const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
+        const hedefler = Object.entries(abonelikler).filter(
+          ([, a]) =>
+            a && a.endpoint && a.keys && a.keys.p256dh && a.keys.auth && profilAdi(a.profil) === profil
+        );
+        if (!hedefler.length) {
+          return json({ hata: `${profil} profiline kayıtlı cihaz yok.`, bildirim, etkinlik: etkinlikOzet }, 404);
+        }
+
+        const gövde = {
+          ...bildirim,
+          icon: '/assets/ikon-192.png',
+          badge: '/assets/favicon-64.png',
+        };
+        const sonuclar = [];
+        for (const [cihazId, abonelik] of hedefler) {
+          const r = await pushGonder(abonelik, gövde, env);
+          sonuclar.push({ cihaz: cihazId, ...r });
+          if (r.durum === 404 || r.durum === 410) {
+            await fbSil(env, `/PushAbonelikleri/${cihazId}`);
+          }
+        }
+        return json({
+          bildirim,
+          etkinlik: etkinlikOzet,
+          profil,
+          simdi: trSaati().metin,
+          gonderilen: sonuclar.filter((x) => x.basarili).length,
+          sonuclar,
+          gecmiseYazmadi: true,
         });
       }
       if (yol === '/calistir') {
