@@ -840,12 +840,20 @@ async function namazVakitleriGetir(env, ilce) {
   return sonuc;
 }
 
-/** Namaz bildirimi: başlık "🌇 Akşam", gövde "17:43 · İstanbul / Bahçelievler". */
+/** Konumdan sadece ilçeyi al: "İstanbul / Bahçelievler" → "Bahçelievler" */
+function ilceAdi(konum) {
+  const s = String(konum || '').trim();
+  if (!s) return '';
+  return s.split('/').pop().trim() || s;
+}
+
+/** Namaz bildirimi: başlık "🌇 Akşam namazı - Bahçelievler", gövde "17:43". */
 function namazBildirimi(v, vt, konum, once, gun, etiket) {
-  const konumKismi = konum ? ` · ${konum}` : '';
+  const ilce = ilceAdi(konum);
+  const ek = once > 0 ? ` · ${once} dk` : '';
   return {
-    baslik: once > 0 ? `${v.emoji} ${v.ad} · ${once} dk` : `${v.emoji} ${v.ad}`,
-    govde: `${vt.metin}${konumKismi}`,
+    baslik: `${v.emoji} ${v.ad} namazı${ilce ? ` - ${ilce}` : ''}${ek}`,
+    govde: vt.metin,
     kisa: `${v.ad} ${vt.metin}`,
     etiket,
     url: '/#namazvakti',
