@@ -1491,7 +1491,7 @@ export default {
         tmdbVarMi: !!env.TMDB_TOKEN,
         omdbVarMi: !!env.OMDB_KEY,
         sinemaApi: '/api/tmdb/ara?q=...&tip=film  |  /api/tmdb/detay?tip=film&id=...  |  /api/omdb?imdb=tt...',
-        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541',
+        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1',
       });
     }
 
@@ -1574,6 +1574,43 @@ export default {
             secili: secili.includes(v.anahtar),
             saat: (veri.vakitler && veri.vakitler[v.anahtar] && veri.vakitler[v.anahtar].metin) || null,
           })),
+        });
+      }
+      if (yol === '/hava') {
+        // Teşhis/deneme: hava bildirimini tek başına göster (?gonder=1 ile telefonlara yolla).
+        // Geçmişe kayıt yazmaz; gerçek 09:00 gönderimini etkilemez.
+        const hava = await havaBekleyen(env, {});
+        if (!hava) {
+          return json({ hata: 'Favori (kalpli) şehir yok ya da hava verisi alınamadı.' }, 404);
+        }
+        if (url.searchParams.get('gonder') !== '1') {
+          return json({ hava, simdi: trSaati().metin });
+        }
+        const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
+        const cihazlar = Object.entries(abonelikler).filter(
+          ([, a]) => a && a.endpoint && a.keys && a.keys.p256dh && a.keys.auth
+        );
+        const gövde = {
+          baslik: hava.baslik,
+          govde: hava.govde,
+          etiket: hava.etiket,
+          url: hava.url,
+          icon: '/assets/ikon-192.png',
+          badge: '/assets/favicon-64.png',
+        };
+        const sonuclar = [];
+        for (const [cihazId, abonelik] of cihazlar) {
+          const r = await pushGonder(abonelik, gövde, env);
+          sonuclar.push({ cihaz: cihazId, ...r });
+          if (r.durum === 404 || r.durum === 410) {
+            await fbSil(env, `/PushAbonelikleri/${cihazId}`);
+          }
+        }
+        return json({
+          hava,
+          simdi: trSaati().metin,
+          gonderilen: sonuclar.filter((x) => x.basarili).length,
+          sonuclar,
         });
       }
       if (yol === '/calistir') {
