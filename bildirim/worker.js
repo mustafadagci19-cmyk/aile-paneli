@@ -755,7 +755,7 @@ async function havaBekleyen(env, gecmis) {
       : null;
 
   const satirlar = [];
-  if (derece != null) satirlar.push(`${derece}°C`);
+  if (derece != null) satirlar.push(`Şu an ${derece}°`);
   if (min != null && max != null) {
     let gunSatiri = `Bugün ${min}° / ${max}°`;
     if (yagis != null) gunSatiri += ` · Yağış ihtimali %${yagis}`;
