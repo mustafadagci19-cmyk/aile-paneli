@@ -232,20 +232,39 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- Giris / oturum katmani (Firebase isteklerine token ekler) -->
+  <script src="/fb-auth.js"></script>
 
   <script>
-    const firebaseConfig = {
-      databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com"
-    };
+    // Firebase Realtime Database'e REST uzerinden erisiyoruz. fb-auth.js
+    // fetch isteklerine aile hesabinin ID token'ini otomatik ekler.
+    const NOBET_KOK = 'https://dagci-ailesi-default-rtdb.firebaseio.com/NobetListesi';
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
+    async function nobetOku(yol) {
+      const r = await fetch(`${NOBET_KOK}/${yol}.json?ts=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`Okuma hatasi ${yol}: ${r.status}`);
+      return r.json();
     }
 
-    const db = firebase.database().ref('NobetListesi');
+    async function nobetYaz(yol, veri, yontem = 'PUT') {
+      const r = await fetch(`${NOBET_KOK}/${yol}.json`, {
+        method: yontem,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(veri)
+      });
+      if (!r.ok) throw new Error(`Yazma hatasi ${yol}: ${r.status}`);
+      return r.json().catch(() => null);
+    }
+
+    async function nobetSil(yol) {
+      const r = await fetch(`${NOBET_KOK}/${yol}.json`, { method: 'DELETE' });
+      if (!r.ok) throw new Error(`Silme hatasi ${yol}: ${r.status}`);
+    }
+
+    function nobetAnahtar() {
+      // Firebase push anahtari benzeri benzersiz anahtar.
+      return '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
 
     let currentProfile = localStorage.getItem('nobet_active_profile') || 'simay';
     let isLocked = true;
@@ -744,7 +763,9 @@
 
     function selectShift(type) {
       if (!selectedDateKey || isLocked) return;
-      db.child(`shifts/${currentProfile}/${selectedDateKey}`).set(type === 'bos' ? null : type);
+      const yol = `shifts/${currentProfile}/${selectedDateKey}`;
+      const istek = type === 'bos' ? nobetSil(yol) : nobetYaz(yol, type);
+      istek.then(verileriYukle).catch(() => {});
       closeModal();
     }
 
@@ -758,20 +779,27 @@
 
       if (isCommon) {
         const updates = {};
-        const newKeyMustafa = db.child(`notes/mustafa/${selectedDateKey}`).push().key;
-        const newKeySimay = db.child(`notes/simay/${selectedDateKey}`).push().key;
+        updates[`notes/mustafa/${selectedDateKey}/${nobetAnahtar()}`] = noteText;
+        updates[`notes/simay/${selectedDateKey}/${nobetAnahtar()}`] = noteText;
 
-        updates[`notes/mustafa/${selectedDateKey}/${newKeyMustafa}`] = noteText;
-        updates[`notes/simay/${selectedDateKey}/${newKeySimay}`] = noteText;
+        // REST PATCH ile birden fazla yolu tek istekte guncelle.
+        const r = fetch(`${NOBET_KOK}.json`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(updates)
+        }).then((res) => { if (!res.ok) throw new Error('Not yazilamadi: ' + res.status); });
 
-        db.update(updates).then(() => {
+        r.then(() => {
           input.value = '';
           document.getElementById('common-note-checkbox').checked = false;
-        });
+          verileriYukle();
+        }).catch(() => {});
       } else {
-        db.child(`notes/${currentProfile}/${selectedDateKey}`).push().set(noteText).then(() => {
+        const yol = `notes/${currentProfile}/${selectedDateKey}/${nobetAnahtar()}`;
+        nobetYaz(yol, noteText).then(() => {
           input.value = '';
-        });
+          verileriYukle();
+        }).catch(() => {});
       }
     }
 
@@ -814,10 +842,12 @@
 
     function executeDeleteNote() {
       if (!selectedDateKey || !pendingDeleteNoteKey) return;
-      db.child(`notes/${currentProfile}/${selectedDateKey}/${pendingDeleteNoteKey}`).remove().then(() => {
+      const yol = `notes/${currentProfile}/${selectedDateKey}/${pendingDeleteNoteKey}`;
+      nobetSil(yol).then(() => {
         closeDeleteConfirmModal();
         renderModalNotes();
-      });
+        verileriYukle();
+      }).catch(() => {});
     }
 
     function closeModal() {
@@ -832,18 +862,37 @@
       }
     }
 
-    db.child('shifts').on('value', (snapshot) => {
-      shiftData = snapshot.val() || { mustafa: {}, simay: {} };
-      renderContent();
-    });
-
-    db.child('notes').on('value', (snapshot) => {
-      notesData = snapshot.val() || { mustafa: {}, simay: {} };
-      renderContent();
-      if (selectedDateKey) {
-        renderModalNotes();
+    // Giris tamamlandiktan sonra verileri yukle (fb-auth fetch'e token ekler).
+    async function verileriYukle() {
+      try {
+        const [shifts, notes] = await Promise.all([
+          nobetOku('shifts'),
+          nobetOku('notes')
+        ]);
+        shiftData = shifts || { mustafa: {}, simay: {} };
+        notesData = notes || { mustafa: {}, simay: {} };
+        renderContent();
+        if (selectedDateKey) renderModalNotes();
+      } catch (e) {
+        console.error('Nobet verisi yuklenemedi:', e);
       }
-    });
+    }
+
+    function verilereAboneOl() {
+      verileriYukle();
+      // Diger cihazdaki degisiklikleri periyodik olarak al.
+      setInterval(verileriYukle, 20000);
+      window.addEventListener('focus', verileriYukle);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) verileriYukle();
+      });
+    }
+
+    if (window.fbHazir) {
+      window.fbHazir.then(verilereAboneOl);
+    } else {
+      verilereAboneOl();
+    }
 
     window.onload = function() {
       updateTabStyles();

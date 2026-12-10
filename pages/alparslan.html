@@ -7,6 +7,8 @@
     <!-- Firebase SDK (Realtime Database için) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="/fb-auth.js"></script>
     <style>
         * {
             margin: 0;
@@ -1518,7 +1520,10 @@
     <script>
         // Firebase Konfigürasyonu
         const firebaseConfig = {
-            databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com"
+            apiKey: "AIzaSyDnQu-jsNadZqBh8Ez5GOYF9drpaeltbus",
+            authDomain: "dagci-ailesi.firebaseapp.com",
+            databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com",
+            projectId: "dagci-ailesi"
         };
 
         // Firebase Başlatma
@@ -1788,6 +1793,8 @@
         }
 
         // Realtime Subscriptions
+        // Giris tamamlanmadan Firebase dinlemeye baslama.
+        function verilereAboneOl() {
         dbRef.on('value', (snapshot) => {
             const listContainer = document.getElementById('listContainer');
             if (listContainer) listContainer.innerHTML = '';
@@ -1844,6 +1851,13 @@
             rawHerbData = data || {};
             renderHerbs();
         });
+        }
+
+        if (window.fbHazir) {
+            window.fbHazir.then(verilereAboneOl);
+        } else {
+            verilereAboneOl();
+        }
 
         // Sayfa yüklendiğinde doğum tarihi ve verileri senkronize et
         window.addEventListener('DOMContentLoaded', () => {

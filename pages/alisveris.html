@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Alışveriş Listem</title>
+  <script src="/fb-auth.js"></script>
 
   <!-- Google Font: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -733,22 +734,22 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyDGYMkO4wmbUJNkb730G35f6l50C4r-jtg",
+      apiKey: "AIzaSyDnQu-jsNadZqBh8Ez5GOYF9drpaeltbus",
       authDomain: "dagci-ailesi.firebaseapp.com",
       databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com",
       projectId: "dagci-ailesi",
       storageBucket: "dagci-ailesi.firebasestorage.app",
-      messagingSenderId: "657229481071",
-      appId: "1:657229481071:web:7a0284208d7f995706399a"
+      messagingSenderId: "678073970441"
     };
 
     let db;
     try {
-      const app = initializeApp(firebaseConfig);
+      // fb-auth.js varsayilan uygulamayi kurduysa onu kullan.
+      const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
       db = getDatabase(app);
     } catch (e) {
       console.error("Firebase Initialization Error:", e);
@@ -1209,7 +1210,8 @@
       getEl('deleteModal')?.classList.add('active');
     }
 
-    if (itemsRef) {
+    function listeyeAboneOl() {
+      if (!itemsRef) return;
       onValue(itemsRef, (snapshot) => {
         const data = snapshot.val();
         items = data ? Object.keys(data).map(key => {
@@ -1231,6 +1233,10 @@
         console.error("Firebase read error:", error);
       });
     }
+
+    // Giris tamamlanmadan Firebase okumaya calisma (kurallar izin vermez).
+    if (window.fbHazir) window.fbHazir.then(listeyeAboneOl);
+    else listeyeAboneOl();
 
     // Register Event Listeners
     updateListModeButtons();
