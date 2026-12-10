@@ -847,13 +847,13 @@ function ilceAdi(konum) {
   return s.split('/').pop().trim() || s;
 }
 
-/** Namaz bildirimi: başlık "🌇 Akşam namazı - Bahçelievler", gövde "17:43". */
+/** Namaz bildirimi: başlık "🌇 17:43 - Akşam namazı", gövde "Bahçelievler". */
 function namazBildirimi(v, vt, konum, once, gun, etiket) {
   const ilce = ilceAdi(konum);
-  const ek = once > 0 ? ` · ${once} dk` : '';
+  const ek = once > 0 ? ` (${once} dk)` : '';
   return {
-    baslik: `${v.emoji} ${v.ad} namazı${ilce ? ` - ${ilce}` : ''}${ek}`,
-    govde: vt.metin,
+    baslik: `${v.emoji} ${vt.metin} - ${v.ad} namazı${ek}`,
+    govde: ilce,
     kisa: `${v.ad} ${vt.metin}`,
     etiket,
     url: '/#namazvakti',
