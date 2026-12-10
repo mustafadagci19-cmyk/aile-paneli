@@ -632,23 +632,15 @@ const TUR_IKON = {
 };
 
 /**
- * Etkinlik bildirim gövdesi — 2 satır:
- *   1. "{Bugün|Yarın|N gün sonra} {saat} · {gün ay haftagünü}"
+ * Etkinlik bildirim gövdesi — önce tarih, varsa alt satırda not:
+ *   1. "{gün ay haftagünü}"  (örn. "26 Mart Cuma")
  *   2. sadece not varsa
  */
-function etkinlikGovdesi(neZaman, tarihMs, saat, not) {
-  const saatKismi = saat ? ` ${saat}` : '';
-  const satirlar = [`${neZaman}${saatKismi} · ${uzunTarih(tarihMs)}`];
+function etkinlikGovdesi(tarihMs, not) {
+  const satirlar = [uzunTarih(tarihMs)];
   const notTemiz = String(not || '').trim();
   if (notTemiz) satirlar.push(notTemiz.slice(0, 60));
   return satirlar.join('\n');
-}
-
-/** Bugünden itibaren en yakın gerçekleşme tarihine göre "Bugün / Yarın / N gün sonra" */
-function kalanMetni(kalan) {
-  if (kalan === 0) return 'Bugün';
-  if (kalan === 1) return 'Yarın';
-  return `${kalan} gün sonra`;
 }
 
 async function etkinlikBekleyenler(env, gecmis) {
@@ -691,15 +683,12 @@ async function etkinlikBekleyenler(env, gecmis) {
       const anahtar = `${guvenliAnahtar(id)}__${tarihStr}__hat${once}`;
       if (gecmis[anahtar]) continue;
 
-      const neZaman =
-        once === 0 ? 'Bugün' : once === 1 ? 'Yarın' : once === 3 ? '3 gün sonra' : '1 hafta sonra';
-
       liste.push({
         anahtar,
         tip: 'etkinlik',
         baslik: `${ikon} ${ad}`,
         kisa: `${ad} (${once === 0 ? 'bugün' : once === 1 ? 'yarın' : once + ' gün'})`,
-        govde: etkinlikGovdesi(neZaman, tarih, etk.saat, etk.not),
+        govde: etkinlikGovdesi(tarih, etk.not),
         etiket: `etkinlik-${guvenliAnahtar(id)}-${tarihStr}-hat${once}`,
         url: '/#etkinlikler',
         kalan: once,
@@ -1683,12 +1672,7 @@ export default {
         const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
         const bildirim = {
           baslik: `${ikon} ${secilen.ad}`,
-          govde: etkinlikGovdesi(
-            kalanMetni(secilen.kalan),
-            secilen.tarih,
-            secilen.etk.saat,
-            secilen.etk.not
-          ),
+          govde: etkinlikGovdesi(secilen.tarih, secilen.etk.not),
           etiket: `etkinlik-deneme-${guvenliAnahtar(secilen.id)}-${isoGun(secilen.tarih)}`,
           url: '/#etkinlikler',
         };
