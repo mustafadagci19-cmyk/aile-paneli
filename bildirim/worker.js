@@ -698,26 +698,26 @@ async function etkinlikBekleyenler(env, gecmis) {
 // KURAL 3: Hava durumu — her sabah 09:00, kalpli şehir
 // ---------------------------------------------------------------------------
 const HAVA_KODLARI = [
-  [0, 0, 'Açık', '☀️'],
-  [1, 1, 'Az bulutlu', '🌤️'],
-  [2, 2, 'Parçalı bulutlu', '⛅'],
-  [3, 3, 'Kapalı', '☁️'],
-  [45, 48, 'Sisli', '🌫️'],
-  [51, 57, 'Çisenti', '🌦️'],
-  [61, 67, 'Yağmurlu', '🌧️'],
-  [71, 77, 'Karlı', '❄️'],
-  [80, 82, 'Sağanak', '🌧️'],
-  [85, 86, 'Kar sağanağı', '🌨️'],
-  [95, 99, 'Gök gürültülü', '⛈️'],
+  [0, 0, 'Açık', '☀️', 'Açık'],
+  [1, 1, 'Az bulutlu', '🌤️', 'Az bulutlu'],
+  [2, 2, 'Parçalı bulutlu', '⛅', 'Parçalı bulutlu'],
+  [3, 3, 'Kapalı', '☁️', 'Kapalı'],
+  [45, 48, 'Sisli', '🌫️', 'Sisli'],
+  [51, 57, 'Çisenti', '🌦️', 'Çisenti bekleniyor'],
+  [61, 67, 'Yağmurlu', '🌧️', 'Yağmur bekleniyor'],
+  [71, 77, 'Karlı', '❄️', 'Kar bekleniyor'],
+  [80, 82, 'Sağanak', '🌧️', 'Sağanak bekleniyor'],
+  [85, 86, 'Kar sağanağı', '🌨️', 'Kar sağanağı bekleniyor'],
+  [95, 99, 'Gök gürültülü', '⛈️', 'Gök gürültülü sağanak'],
 ];
 
 function havaKoduBilgi(kod) {
   const k = Number(kod);
-  if (!Number.isFinite(k)) return { etiket: 'Bilinmiyor', ikon: '🌡️' };
-  for (const [alt, ust, etiket, ikon] of HAVA_KODLARI) {
-    if (k >= alt && k <= ust) return { etiket, ikon };
+  if (!Number.isFinite(k)) return { etiket: 'Bilinmiyor', ikon: '🌡️', cumle: 'Hava durumu' };
+  for (const [alt, ust, etiket, ikon, cumle] of HAVA_KODLARI) {
+    if (k >= alt && k <= ust) return { etiket, ikon, cumle };
   }
-  return { etiket: 'Bilinmiyor', ikon: '🌡️' };
+  return { etiket: 'Bilinmiyor', ikon: '🌡️', cumle: 'Hava durumu' };
 }
 
 async function havaBekleyen(env, gecmis) {
@@ -754,17 +754,22 @@ async function havaBekleyen(env, gecmis) {
       ? Math.round(gunluk.precipitation_probability_max[0])
       : null;
 
-  const parcalar = [];
-  if (derece != null) parcalar.push(`Şu an ${derece}°`);
-  if (min != null && max != null) parcalar.push(`${min}° / ${max}°`);
-  if (yagis != null && yagis >= 30) parcalar.push(`%${yagis} yağış`);
+  const satirlar = [];
+  if (derece != null) satirlar.push(`${derece}°C`);
+  if (min != null && max != null) {
+    let gunSatiri = `Bugün ${min}° / ${max}°`;
+    if (yagis != null) gunSatiri += ` · Yağış ihtimali %${yagis}`;
+    satirlar.push(gunSatiri);
+  } else if (yagis != null) {
+    satirlar.push(`Yağış ihtimali %${yagis}`);
+  }
 
   return {
     anahtar: bugunStr,
     tip: 'hava',
-    baslik: `${bilgi.ikon} ${ad} — ${bilgi.etiket}`,
+    baslik: `${bilgi.ikon} ${ad} · ${bilgi.cumle}`,
     kisa: `${ad}: ${bilgi.etiket}`,
-    govde: parcalar.join(' · ') || bilgi.etiket,
+    govde: satirlar.join('\n') || bilgi.etiket,
     etiket: `hava-${bugunStr}`,
     url: '/#ana',
     kayit: { gonderildi: new Date().toISOString(), yer: ad, kod, derece, min, max, yagis },
