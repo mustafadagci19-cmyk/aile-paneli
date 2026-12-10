@@ -572,6 +572,25 @@ async function pushGonder(abonelik, mesaj, env) {
 // ---------------------------------------------------------------------------
 // KURAL 1: İlaç SKT — 1 hafta kala 1 bildirim
 // ---------------------------------------------------------------------------
+/** "bugün / yarın / N gün sonra" */
+function kalanEtiketi(kalan) {
+  return kalan <= 0 ? 'bugün' : kalan === 1 ? 'yarın' : `${kalan} gün sonra`;
+}
+
+/**
+ * İlaç bildirim gövdesi: "SKT: 30 Aralık 2026 (20 gün sonra)"
+ * SKT sadece ay-yıl ise (örn. "04.2031") gün yazılmaz: "SKT: Nisan 2031 (…)"
+ */
+function ilacGovdesi(skt, bitisMs, kalan) {
+  const d = new Date(bitisMs);
+  const parcalar = String(skt).trim().split('.');
+  const tarih =
+    parcalar.length === 2
+      ? `${AYLAR[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+      : `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `SKT: ${tarih} (${kalanEtiketi(kalan)})`;
+}
+
 async function ilacBekleyenler(env, gecmis) {
   const veri = await fbOku(env, '/IlacTakip');
   if (!veri || typeof veri !== 'object') return [];
@@ -596,12 +615,7 @@ async function ilacBekleyenler(env, gecmis) {
     const anahtar = `${guvenliAnahtar(id)}__${guvenliAnahtar(skt)}__7gun`;
     if (gecmis[anahtar]) continue; // bu ilaç için zaten gönderildi
 
-    const metin =
-      kalan === 0
-        ? `SKT bugün · ${skt}`
-        : kalan === 1
-          ? `SKT yarın · ${skt}`
-          : `SKT'ye ${kalan} gün kaldı · ${skt}`;
+    const metin = ilacGovdesi(skt, bitis, kalan);
 
     liste.push({
       anahtar,
@@ -637,8 +651,7 @@ const TUR_IKON = {
  *   2. sadece not varsa
  */
 function etkinlikGovdesi(tarihMs, kalan, not) {
-  const kalanEtiketi = kalan <= 0 ? 'bugün' : kalan === 1 ? 'yarın' : `${kalan} gün sonra`;
-  const satirlar = [`${uzunTarih(tarihMs)} (${kalanEtiketi})`];
+  const satirlar = [`${uzunTarih(tarihMs)} (${kalanEtiketi(kalan)})`];
   const notTemiz = String(not || '').trim();
   if (notTemiz) satirlar.push(notTemiz.slice(0, 60));
   return satirlar.join('\n');
@@ -1504,7 +1517,7 @@ export default {
         tmdbVarMi: !!env.TMDB_TOKEN,
         omdbVarMi: !!env.OMDB_KEY,
         sinemaApi: '/api/tmdb/ara?q=...&tip=film  |  /api/tmdb/detay?tip=film&id=...  |  /api/omdb?imdb=tt...',
-        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Etkinlik denemesi: /deneme?token=...&tip=etkinlik&profil=mustafa&gonder=1',
+        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Deneme push: /deneme?token=...&tip=etkinlik|ilac&profil=mustafa&gonder=1',
       });
     }
 
@@ -1629,63 +1642,90 @@ export default {
       if (yol === '/deneme') {
         // Tek tip bildirimi tek profile gönder (varsayılan: etkinlik + mustafa).
         // Geçmişe yazmaz; gerçek gönderimleri etkilemez.
+        //   /deneme?token=...&tip=etkinlik&profil=mustafa&gonder=1
+        //   /deneme?token=...&tip=ilac&profil=mustafa&gonder=1
         const tip = String(url.searchParams.get('tip') || 'etkinlik').toLowerCase();
-        if (tip !== 'etkinlik') {
-          return json({ hata: 'Sadece tip=etkinlik destekli (şimdilik).' }, 400);
-        }
         const profil = profilAdi(url.searchParams.get('profil') || 'mustafa');
-
-        const veri = (await fbOku(env, '/Etkinlikler')) || {};
         const bugun = bugunMs();
-        const adaylar = [];
-        for (const [id, etk] of Object.entries(veri)) {
-          if (!etk || typeof etk !== 'object') continue;
-          const ad = String(etk.baslik || etk.ad || '').trim();
-          if (!ad || !etk.tarih) continue;
-          const tarih = sonrakiTarih(etk, bugun);
-          if (tarih === null) continue;
-          const bitis = bitisTarihi(etk);
-          if (bitis !== null && tarih > bitis) continue;
-          const kalan = Math.round((tarih - bugun) / GUN_MS);
-          if (kalan < 0) continue;
-          adaylar.push({ id, etk, ad, tarih, kalan });
-        }
-        adaylar.sort((a, b) => a.tarih - b.tarih || a.ad.localeCompare(b.ad, 'tr'));
-        if (!adaylar.length) return json({ hata: 'Gelecekte kayıtlı etkinlik yok.' }, 404);
-
-        // Seçim: ?id=... (belirli etkinlik) veya ?sira=1 (0 = en yakın)
         const idParam = String(url.searchParams.get('id') || '').trim();
-        const siraParam = parseInt(url.searchParams.get('sira') || '0', 10);
-        const secilen = idParam
-          ? adaylar.find((a) => a.id === idParam)
-          : adaylar[Number.isInteger(siraParam) && siraParam >= 0 ? siraParam : 0];
+        const siraHam = parseInt(url.searchParams.get('sira') || '0', 10);
+        const sira = Number.isInteger(siraHam) && siraHam >= 0 ? siraHam : 0;
+        const adaylar = [];
+
+        if (tip === 'etkinlik') {
+          const veri = (await fbOku(env, '/Etkinlikler')) || {};
+          for (const [id, etk] of Object.entries(veri)) {
+            if (!etk || typeof etk !== 'object') continue;
+            const ad = String(etk.baslik || etk.ad || '').trim();
+            if (!ad || !etk.tarih) continue;
+            const tarih = sonrakiTarih(etk, bugun);
+            if (tarih === null) continue;
+            const bitis = bitisTarihi(etk);
+            if (bitis !== null && tarih > bitis) continue;
+            const kalan = Math.round((tarih - bugun) / GUN_MS);
+            if (kalan < 0) continue;
+            adaylar.push({ id, ad, tarihMs: tarih, kalan, etk });
+          }
+          adaylar.sort((a, b) => a.tarihMs - b.tarihMs || a.ad.localeCompare(b.ad, 'tr'));
+        } else if (tip === 'ilac') {
+          const veri = (await fbOku(env, '/IlacTakip')) || {};
+          for (const [id, ilac] of Object.entries(veri)) {
+            if (!ilac || typeof ilac !== 'object') continue;
+            const ad =
+              ilac.ad || ilac['ilaç ismi'] || ilac['ilac ismi'] || ilac.name || ilac.ilacAd || ilac.title;
+            const skt = ilac.SKT || ilac.skt || ilac.tarih || ilac.date || ilac.expiry;
+            if (!ad || !skt) continue;
+            const bitis = sktMs(String(skt));
+            if (bitis === null) continue;
+            const kalan = Math.round((bitis - bugun) / GUN_MS);
+            if (kalan < 0) continue;
+            adaylar.push({ id, ad: String(ad), tarihMs: bitis, kalan, skt: String(skt) });
+          }
+          adaylar.sort((a, b) => a.tarihMs - b.tarihMs || a.ad.localeCompare(b.ad, 'tr'));
+        } else {
+          return json({ hata: 'Desteklenen tipler: tip=etkinlik, tip=ilac.' }, 400);
+        }
+
+        if (!adaylar.length) return json({ hata: 'Uygun kayıt bulunamadı.' }, 404);
         const adayOzet = adaylar.map((a, i) => ({
           sira: i,
           id: a.id,
           ad: a.ad,
-          tarih: isoGun(a.tarih),
+          tarih: isoGun(a.tarihMs),
           kalan: a.kalan,
+          ...(a.skt ? { skt: a.skt } : {}),
         }));
+        const secilen = idParam ? adaylar.find((a) => a.id === idParam) : adaylar[sira];
         if (!secilen) {
-          return json({ hata: 'İstenen etkinlik bulunamadı (geçmişte kalmış olabilir).', adaylar: adayOzet }, 404);
+          return json({ hata: 'İstenen kayıt bulunamadı (geçmişte kalmış olabilir).', adaylar: adayOzet }, 404);
         }
 
-        const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
-        const bildirim = {
-          baslik: `${ikon} ${secilen.ad}`,
-          govde: etkinlikGovdesi(secilen.tarih, secilen.kalan, secilen.etk.not),
-          etiket: `etkinlik-deneme-${guvenliAnahtar(secilen.id)}-${isoGun(secilen.tarih)}`,
-          url: '/#etkinlikler',
-        };
-        const etkinlikOzet = {
+        let bildirim;
+        if (tip === 'etkinlik') {
+          const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
+          bildirim = {
+            baslik: `${ikon} ${secilen.ad}`,
+            govde: etkinlikGovdesi(secilen.tarihMs, secilen.kalan, secilen.etk.not),
+            etiket: `etkinlik-deneme-${guvenliAnahtar(secilen.id)}-${isoGun(secilen.tarihMs)}`,
+            url: '/#etkinlikler',
+          };
+        } else {
+          bildirim = {
+            baslik: `💊 ${secilen.ad}`,
+            govde: ilacGovdesi(secilen.skt, secilen.tarihMs, secilen.kalan),
+            etiket: `ilac-deneme-${guvenliAnahtar(secilen.id)}`,
+            url: '/#ecza?filtre=warning',
+          };
+        }
+        const kayitOzet = {
           id: secilen.id,
           ad: secilen.ad,
-          tarih: isoGun(secilen.tarih),
+          tarih: isoGun(secilen.tarihMs),
           kalan: secilen.kalan,
         };
 
         if (url.searchParams.get('gonder') !== '1') {
-          return json({ bildirim, etkinlik: etkinlikOzet, adaylar: adayOzet, profil, simdi: trSaati().metin });
+          return json({ tip, bildirim, kayit: kayitOzet, adaylar: adayOzet, profil, simdi: trSaati().metin });
         }
 
         const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
@@ -1694,7 +1734,7 @@ export default {
             a && a.endpoint && a.keys && a.keys.p256dh && a.keys.auth && profilAdi(a.profil) === profil
         );
         if (!hedefler.length) {
-          return json({ hata: `${profil} profiline kayıtlı cihaz yok.`, bildirim, etkinlik: etkinlikOzet }, 404);
+          return json({ hata: `${profil} profiline kayıtlı cihaz yok.`, tip, bildirim, kayit: kayitOzet }, 404);
         }
 
         const gövde = {
@@ -1711,8 +1751,9 @@ export default {
           }
         }
         return json({
+          tip,
           bildirim,
-          etkinlik: etkinlikOzet,
+          kayit: kayitOzet,
           profil,
           simdi: trSaati().metin,
           gonderilen: sonuclar.filter((x) => x.basarili).length,
