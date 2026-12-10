@@ -767,7 +767,7 @@ async function havaBekleyen(env, gecmis) {
   return {
     anahtar: bugunStr,
     tip: 'hava',
-    baslik: `${bilgi.ikon} ${ad} · ${bilgi.cumle}`,
+    baslik: `${bilgi.ikon} ${bilgi.cumle} · ${ad}`,
     kisa: `${ad}: ${bilgi.etiket}`,
     govde: satirlar.join('\n') || bilgi.etiket,
     etiket: `hava-${bugunStr}`,
