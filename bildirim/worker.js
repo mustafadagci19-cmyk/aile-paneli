@@ -632,12 +632,13 @@ const TUR_IKON = {
 };
 
 /**
- * Etkinlik bildirim gövdesi — önce tarih, varsa alt satırda not:
- *   1. "{gün ay haftagünü}"  (örn. "26 Mart Cuma")
+ * Etkinlik bildirim gövdesi:
+ *   1. "{gün ay haftagünü} ({bugün|yarın|N gün sonra})"  → "26 Mart Cuma (106 gün sonra)"
  *   2. sadece not varsa
  */
-function etkinlikGovdesi(tarihMs, not) {
-  const satirlar = [uzunTarih(tarihMs)];
+function etkinlikGovdesi(tarihMs, kalan, not) {
+  const kalanEtiketi = kalan <= 0 ? 'bugün' : kalan === 1 ? 'yarın' : `${kalan} gün sonra`;
+  const satirlar = [`${uzunTarih(tarihMs)} (${kalanEtiketi})`];
   const notTemiz = String(not || '').trim();
   if (notTemiz) satirlar.push(notTemiz.slice(0, 60));
   return satirlar.join('\n');
@@ -688,7 +689,7 @@ async function etkinlikBekleyenler(env, gecmis) {
         tip: 'etkinlik',
         baslik: `${ikon} ${ad}`,
         kisa: `${ad} (${once === 0 ? 'bugün' : once === 1 ? 'yarın' : once + ' gün'})`,
-        govde: etkinlikGovdesi(tarih, etk.not),
+        govde: etkinlikGovdesi(tarih, kalan, etk.not),
         etiket: `etkinlik-${guvenliAnahtar(id)}-${tarihStr}-hat${once}`,
         url: '/#etkinlikler',
         kalan: once,
@@ -1672,7 +1673,7 @@ export default {
         const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
         const bildirim = {
           baslik: `${ikon} ${secilen.ad}`,
-          govde: etkinlikGovdesi(secilen.tarih, secilen.etk.not),
+          govde: etkinlikGovdesi(secilen.tarih, secilen.kalan, secilen.etk.not),
           etiket: `etkinlik-deneme-${guvenliAnahtar(secilen.id)}-${isoGun(secilen.tarih)}`,
           url: '/#etkinlikler',
         };
