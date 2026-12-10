@@ -840,6 +840,18 @@ async function namazVakitleriGetir(env, ilce) {
   return sonuc;
 }
 
+/** Namaz bildirimi: başlık "🌇 Akşam", gövde "17:43 · İstanbul / Bahçelievler". */
+function namazBildirimi(v, vt, konum, once, gun, etiket) {
+  const konumKismi = konum ? ` · ${konum}` : '';
+  return {
+    baslik: once > 0 ? `${v.emoji} ${v.ad} · ${once} dk` : `${v.emoji} ${v.ad}`,
+    govde: `${vt.metin}${konumKismi}`,
+    kisa: `${v.ad} ${vt.metin}`,
+    etiket,
+    url: '/#namazvakti',
+  };
+}
+
 /** Seçili namaz vakti yaklaştıysa / girdiyse bekleyen bildirimleri üret. */
 async function namazBekleyenler(env, ayarlar, profil, saat, zorla, gecmis) {
   const secili = new Set(
@@ -868,13 +880,7 @@ async function namazBekleyenler(env, ayarlar, profil, saat, zorla, gecmis) {
 
     liste.push({
       anahtar,
-      baslik: once > 0 ? `${v.emoji} ${v.ad} namazına ${once} dakika` : `${v.emoji} ${v.ad} vakti girdi`,
-      govde: once > 0
-        ? `${ayarlar.namazKonum} · ${vt.metin} (${once} dk sonra)`
-        : `${ayarlar.namazKonum} · ${vt.metin}`,
-      kisa: `${v.ad} ${vt.metin}`,
-      etiket: `namaz-${v.anahtar}-${gun}`,
-      url: '/#namazvakti',
+      ...namazBildirimi(v, vt, ayarlar.namazKonum, once, gun, `namaz-${v.anahtar}-${gun}`),
       kayit: { gonderildi: new Date().toISOString(), vakit: v.anahtar, saat: vt.metin, ilce: veri.ilce },
     });
   }
@@ -1154,6 +1160,30 @@ async function testGonder(env) {
     if (r.durum === 404 || r.durum === 410) await fbSil(env, `/PushAbonelikleri/${cihazId}`);
   }
   return { saat: trSaati().metin, sonuclar };
+}
+
+/** /deneme için: tek bildirimi sadece istenen profile yolla (geçmişe yazmaz). */
+async function denemeGonder(env, profil, bildirim) {
+  const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
+  const hedefler = Object.entries(abonelikler).filter(
+    ([, a]) =>
+      a && a.endpoint && a.keys && a.keys.p256dh && a.keys.auth && profilAdi(a.profil) === profil
+  );
+  const sonuclar = [];
+  for (const [cihazId, abonelik] of hedefler) {
+    const r = await pushGonder(
+      abonelik,
+      { ...bildirim, icon: '/assets/ikon-192.png', badge: '/assets/favicon-64.png' },
+      env
+    );
+    sonuclar.push({ cihaz: cihazId, ...r });
+    if (r.durum === 404 || r.durum === 410) await fbSil(env, `/PushAbonelikleri/${cihazId}`);
+  }
+  return {
+    hedef: hedefler.length,
+    gonderilen: sonuclar.filter((x) => x.basarili).length,
+    sonuclar,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1517,7 +1547,7 @@ export default {
         tmdbVarMi: !!env.TMDB_TOKEN,
         omdbVarMi: !!env.OMDB_KEY,
         sinemaApi: '/api/tmdb/ara?q=...&tip=film  |  /api/tmdb/detay?tip=film&id=...  |  /api/omdb?imdb=tt...',
-        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Deneme push: /deneme?token=...&tip=etkinlik|ilac&profil=mustafa&gonder=1',
+        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Deneme push: /deneme?token=...&tip=etkinlik|ilac|namaz&profil=mustafa&gonder=1',
       });
     }
 
@@ -1644,6 +1674,7 @@ export default {
         // Geçmişe yazmaz; gerçek gönderimleri etkilemez.
         //   /deneme?token=...&tip=etkinlik&profil=mustafa&gonder=1
         //   /deneme?token=...&tip=ilac&profil=mustafa&gonder=1
+        //   /deneme?token=...&tip=namaz&profil=mustafa&gonder=1
         const tip = String(url.searchParams.get('tip') || 'etkinlik').toLowerCase();
         const profil = profilAdi(url.searchParams.get('profil') || 'mustafa');
         const bugun = bugunMs();
@@ -1651,6 +1682,68 @@ export default {
         const siraHam = parseInt(url.searchParams.get('sira') || '0', 10);
         const sira = Number.isInteger(siraHam) && siraHam >= 0 ? siraHam : 0;
         const adaylar = [];
+
+        if (tip === 'namaz') {
+          const ayarlar = await ayarlariOku(env, profil);
+          const veri = await namazVakitleriGetir(env, ayarlar.namazIlce);
+          const istenen = new Set(
+            Array.isArray(ayarlar.namazVakitleri) && ayarlar.namazVakitleri.length
+              ? ayarlar.namazVakitleri
+              : NAMAZ_VAKITLERI.map((v) => v.anahtar)
+          );
+          const vakitParam = String(url.searchParams.get('vakit') || '').toLowerCase();
+          const simdi = trSaati();
+          const simdiDk = simdi.saat * 60 + simdi.dakika;
+          let vakit = vakitParam ? NAMAZ_VAKITLERI.find((v) => v.anahtar === vakitParam) : null;
+          if (!vakit) {
+            const aday = NAMAZ_VAKITLERI.filter((v) => istenen.has(v.anahtar) && veri.vakitler[v.anahtar]);
+            vakit =
+              aday.find((v) => {
+                const vt = veri.vakitler[v.anahtar];
+                return vt.saat * 60 + vt.dakika >= simdiDk;
+              }) || aday[0];
+          }
+          if (!vakit || !veri.vakitler[vakit.anahtar]) {
+            return json({ hata: 'Vakit bulunamadı.' }, 404);
+          }
+          const vt = veri.vakitler[vakit.anahtar];
+          const onceHam = parseInt(url.searchParams.get('once'), 10);
+          const once = Number.isInteger(onceHam) && onceHam >= 0 ? onceHam : ayarlar.namazOnce;
+          const bildirim = namazBildirimi(
+            vakit,
+            vt,
+            ayarlar.namazKonum,
+            once,
+            veri.tarih,
+            `namaz-deneme-${vakit.anahtar}-${veri.tarih}`
+          );
+          const kayit = {
+            vakit: vakit.anahtar,
+            ad: vakit.ad,
+            saat: vt.metin,
+            ilce: veri.ilce,
+            konum: ayarlar.namazKonum,
+            once,
+          };
+
+          if (url.searchParams.get('gonder') !== '1') {
+            return json({ tip, bildirim, kayit, profil, simdi: simdi.metin });
+          }
+          const g = await denemeGonder(env, profil, bildirim);
+          if (!g.hedef) {
+            return json({ hata: `${profil} profiline kayıtlı cihaz yok.`, tip, bildirim, kayit }, 404);
+          }
+          return json({
+            tip,
+            bildirim,
+            kayit,
+            profil,
+            simdi: simdi.metin,
+            gonderilen: g.gonderilen,
+            sonuclar: g.sonuclar,
+            gecmiseYazmadi: true,
+          });
+        }
 
         if (tip === 'etkinlik') {
           const veri = (await fbOku(env, '/Etkinlikler')) || {};
@@ -1683,7 +1776,7 @@ export default {
           }
           adaylar.sort((a, b) => a.tarihMs - b.tarihMs || a.ad.localeCompare(b.ad, 'tr'));
         } else {
-          return json({ hata: 'Desteklenen tipler: tip=etkinlik, tip=ilac.' }, 400);
+          return json({ hata: 'Desteklenen tipler: tip=etkinlik, tip=ilac, tip=namaz.' }, 400);
         }
 
         if (!adaylar.length) return json({ hata: 'Uygun kayıt bulunamadı.' }, 404);
