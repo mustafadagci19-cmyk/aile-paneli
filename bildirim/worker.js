@@ -1647,7 +1647,7 @@ export default {
 
         const veri = (await fbOku(env, '/Etkinlikler')) || {};
         const bugun = bugunMs();
-        let secilen = null;
+        const adaylar = [];
         for (const [id, etk] of Object.entries(veri)) {
           if (!etk || typeof etk !== 'object') continue;
           const ad = String(etk.baslik || etk.ad || '').trim();
@@ -1658,9 +1658,27 @@ export default {
           if (bitis !== null && tarih > bitis) continue;
           const kalan = Math.round((tarih - bugun) / GUN_MS);
           if (kalan < 0) continue;
-          if (!secilen || tarih < secilen.tarih) secilen = { id, etk, ad, tarih, kalan };
+          adaylar.push({ id, etk, ad, tarih, kalan });
         }
-        if (!secilen) return json({ hata: 'Gelecekte kayıtlı etkinlik yok.' }, 404);
+        adaylar.sort((a, b) => a.tarih - b.tarih || a.ad.localeCompare(b.ad, 'tr'));
+        if (!adaylar.length) return json({ hata: 'Gelecekte kayıtlı etkinlik yok.' }, 404);
+
+        // Seçim: ?id=... (belirli etkinlik) veya ?sira=1 (0 = en yakın)
+        const idParam = String(url.searchParams.get('id') || '').trim();
+        const siraParam = parseInt(url.searchParams.get('sira') || '0', 10);
+        const secilen = idParam
+          ? adaylar.find((a) => a.id === idParam)
+          : adaylar[Number.isInteger(siraParam) && siraParam >= 0 ? siraParam : 0];
+        const adayOzet = adaylar.map((a, i) => ({
+          sira: i,
+          id: a.id,
+          ad: a.ad,
+          tarih: isoGun(a.tarih),
+          kalan: a.kalan,
+        }));
+        if (!secilen) {
+          return json({ hata: 'İstenen etkinlik bulunamadı (geçmişte kalmış olabilir).', adaylar: adayOzet }, 404);
+        }
 
         const ikon = TUR_IKON[secilen.etk.tur] || TUR_IKON.Genel;
         const bildirim = {
@@ -1682,7 +1700,7 @@ export default {
         };
 
         if (url.searchParams.get('gonder') !== '1') {
-          return json({ bildirim, etkinlik: etkinlikOzet, profil, simdi: trSaati().metin });
+          return json({ bildirim, etkinlik: etkinlikOzet, adaylar: adayOzet, profil, simdi: trSaati().metin });
         }
 
         const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
