@@ -1654,9 +1654,19 @@ export default {
           return json({ hava, simdi: trSaati().metin });
         }
         const abonelikler = (await fbOku(env, '/PushAbonelikleri')) || {};
+        const profilParam = String(url.searchParams.get('profil') || '').trim();
         const cihazlar = Object.entries(abonelikler).filter(
-          ([, a]) => a && a.endpoint && a.keys && a.keys.p256dh && a.keys.auth
+          ([, a]) =>
+            a &&
+            a.endpoint &&
+            a.keys &&
+            a.keys.p256dh &&
+            a.keys.auth &&
+            (!profilParam || profilAdi(a.profil) === profilAdi(profilParam))
         );
+        if (!cihazlar.length) {
+          return json({ hata: `${profilParam || 'Tüm profiller'} için kayıtlı cihaz yok.`, hava }, 404);
+        }
         const gövde = {
           baslik: hava.baslik,
           govde: hava.govde,
