@@ -243,40 +243,6 @@
         <!-- PROFİL -->
         <div id="sekme-profil" class="sekme-panel hidden">
 
-            <!-- BU CİHAZ -->
-            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
-                <div class="flex items-center gap-2 mb-2.5">
-                    <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-mobile-screen-button text-[10px]"></i>
-                    </span>
-                    <div class="text-[12px] font-extrabold">Bu cihaz</div>
-                    <span id="profilBuCihazEtiket" class="ml-auto text-[9px] font-bold text-[var(--nav-sage-dark)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/20 rounded-md px-1.5 py-0.5 hidden">Bu cihaz</span>
-                </div>
-
-                <div class="flex items-center gap-2 mb-2">
-                    <code id="profilBuCihazKod" class="flex-1 min-w-0 truncate bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-[11px] font-bold text-[var(--text-primary)]">—</code>
-                    <button type="button" onclick="cihazKoduKopyala()" class="shrink-0 text-[10px] font-extrabold text-[var(--nav-sage-dark)] bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/25 rounded-xl px-2.5 py-2 active:scale-95 transition-all">
-                        <i class="fa-regular fa-copy mr-1"></i>Kopyala
-                    </button>
-                </div>
-
-                <p id="profilBuCihazDurum" class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium mb-2.5">Yükleniyor…</p>
-
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="buCihaziProfileBagla('mustafa')" class="py-2 rounded-xl text-[10px] font-extrabold bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] border border-[var(--nav-sage)]/25 active:scale-95 transition-all">Mustafa yap</button>
-                    <button type="button" onclick="buCihaziProfileBagla('simay')" class="py-2 rounded-xl text-[10px] font-extrabold bg-[var(--event-terracotta-bg)] text-[var(--event-terracotta)] border border-[var(--event-terracotta)]/25 active:scale-95 transition-all">Simay yap</button>
-                    <button type="button" onclick="buCihaziCikar()" class="py-2 rounded-xl text-[10px] font-extrabold bg-[var(--cal-beige)] text-[var(--text-secondary)] border border-[var(--border-color)] active:scale-95 transition-all">Çıkar</button>
-                </div>
-
-                <button type="button" id="profilBildirimAcBtn" onclick="buCihazBildirimAc()" class="hidden mt-2 w-full py-2.5 rounded-xl text-[11px] font-extrabold bg-[var(--nav-sage)] text-[var(--bg-card)] active:scale-[0.99] transition-all">
-                    <i class="fa-solid fa-bell mr-1"></i>Bu cihazda bildirimi aç
-                </button>
-
-                <p class="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">
-                    Bu cihazı bir profile bağlarsan, o profildeki <strong>eski cihaz otomatik çıkarılır</strong>.
-                </p>
-            </section>
-
             <!-- PROFİLLER -->
             <div class="flex items-center gap-2 mb-2 px-1">
                 <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
@@ -327,7 +293,7 @@
                     <p class="text-[10px] text-[var(--text-secondary)] font-medium">Yükleniyor…</p>
                 </div>
                 <p class="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">
-                    Yeni telefon eklemek için: yeni telefonda uygulamayı aç, yukarıdaki <strong>“Bu cihazda bildirimi aç”</strong> düğmesine bas. Cihaz burada görünür; sonra eski telefonu <strong>Çıkar</strong> ile kaldır.
+                    Yeni telefon: <strong>Bildirimler</strong> sekmesinden bildirimi aç → cihaz burada görünür → yukarıdaki profilin <strong>Kod değiştir</strong> düğmesiyle yeni cihazın kodunu seç. Aynı profildeki eski cihaz <strong>otomatik çıkarılır</strong>.
                 </p>
             </section>
         </div>
@@ -522,103 +488,17 @@
         }
 
         async function cihazlariYukleVeCiz() {
-            const kod = buCihazKodu();
-            const kodEl = $('profilBuCihazKod');
-            const durumEl = $('profilBuCihazDurum');
-            const acBtn = $('profilBildirimAcBtn');
-            if (kodEl) kodEl.textContent = kod || 'henüz kayıtlı değil';
-            if (acBtn) acBtn.classList.toggle('hidden', !!kod);
             try {
                 const cihazlar = await cihazlariOku();
                 sonCihazlar = cihazlar;
                 profilKartiCiz('mustafa', cihazlar);
                 profilKartiCiz('simay', cihazlar);
                 cihazListesiCiz(cihazlar);
-                const benim = kod ? cihazlar[kod] : null;
-                if (!kod) {
-                    if (durumEl) durumEl.textContent = 'Bu cihazda bildirim henüz açılmamış. Aşağıdaki düğmeyle aç.';
-                } else if (!benim) {
-                    if (durumEl) durumEl.textContent = 'Bu cihazın kaydı bulunamadı. Bildirimi kapatıp yeniden açabilirsin.';
-                } else if (!cihazAktifMi(benim)) {
-                    if (durumEl) durumEl.textContent = 'Bu cihaz kaldırılmış; bildirim almıyor.';
-                    if (acBtn) acBtn.classList.remove('hidden');
-                } else {
-                    if (durumEl) durumEl.textContent = 'Bağlı profil: ' + profilEtiketi(yerelProfilAdi(benim.profil)) +
-                        (benim.guncelleme ? ' · ' + tarihKisa(benim.guncelleme) : '');
-                    if (acBtn) acBtn.classList.add('hidden');
-                }
             } catch (e) {
-                if (durumEl) durumEl.textContent = 'Cihaz listesi okunamadı: ' + (e && e.message ? e.message : e);
                 const kap = $('profilCihazListesi');
                 if (kap) kap.innerHTML = '<p class="text-[10px] font-medium text-[var(--event-terracotta)]">Liste okunamadı. Yenile düğmesini dene.</p>';
+                showToast('Cihaz listesi okunamadı: ' + (e && e.message ? e.message : e), true);
             }
-        }
-
-        async function cihazKoduKopyala() {
-            const kod = buCihazKodu();
-            if (!kod) {
-                showToast('Bu cihazın kodu yok. Önce bildirimi aç.', true);
-                return;
-            }
-            try {
-                await navigator.clipboard.writeText(kod);
-                showToast('Cihaz kodu kopyalandı');
-            } catch (e) {
-                window.prompt('Cihaz kodunu kopyala:', kod);
-            }
-        }
-
-        async function buCihazBildirimAc() {
-            try {
-                if (!(window.parent && typeof window.parent.pushAc === 'function')) {
-                    showToast('Bildirim yalnızca uygulama içinden açılabilir.', true);
-                    return;
-                }
-                await window.parent.pushAc();
-            } catch (e) {
-                showToast('Açılamadı: ' + (e && e.message ? e.message : e), true);
-                return;
-            }
-            await new Promise((r) => setTimeout(r, 400));
-            await cihazlariYukleVeCiz();
-            await pushDurumGuncelle();
-            showToast('Bu cihaz kaydedildi ✅');
-        }
-
-        async function buCihaziProfileBagla(profil) {
-            const kod = buCihazKodu();
-            if (!kod) {
-                showToast('Önce bu cihazda bildirimi aç.', true);
-                return;
-            }
-            try {
-                const hepsi = await cihazlariOku();
-                if (!cihazAktifMi(hepsi[kod])) {
-                    showToast('Bu cihaz kayıtlı değil. Önce bildirimi aç.', true);
-                    return;
-                }
-                await profiliTekCihazaBagla(profil, kod, hepsi);
-                try { localStorage.setItem(PROFIL_ANAHTARI, profil); } catch (e) { /* yoksay */ }
-                profilBasliginiGuncelle();
-                try {
-                    if (window.parent && typeof window.parent.pushProfilGuncelle === 'function') {
-                        await window.parent.pushProfilGuncelle();
-                    }
-                } catch (e) { /* yoksay */ }
-                await cihazlariYukleVeCiz();
-                showToast(profilEtiketi(profil) + ' bu cihaza bağlandı ✅');
-            } catch (e) {
-                showToast('Bağlanamadı: ' + (e && e.message ? e.message : e), true);
-            }
-        }
-
-        async function buCihaziCikar() {
-            const kod = buCihazKodu();
-            if (!kod) {
-                showToast('Bu cihaz zaten kayıtlı değil.', true);
-                return;
-            }
-            await cihaziListedenCikar(kod);
         }
 
         async function cihaziListedenCikar(kod) {
@@ -648,9 +528,12 @@
             const mevcut = Object.entries(cihazlar).find(
                 ([, a]) => cihazAktifMi(a) && yerelProfilAdi(a.profil) === profil
             );
+            // Yeni telefonda "Kod değiştir"e basınca kendi kodu hazır gelsin.
+            const benimKod = buCihazKodu();
+            const varsayilan = cihazAktifMi(cihazlar[benimKod]) ? benimKod : (mevcut ? mevcut[0] : '');
             const kod = window.prompt(
                 profilEtiketi(profil) + ' hangi cihaza bağlansın?\n\nCihaz kodunu yaz (örn. cihaz-4ro6rxvm):',
-                mevcut ? mevcut[0] : ''
+                varsayilan
             );
             if (kod === null) return;
             const temiz = kod.trim().toLowerCase();
