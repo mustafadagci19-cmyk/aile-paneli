@@ -89,7 +89,6 @@
         <div class="flex gap-1 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-2xl p-1">
             <button type="button" data-sekme="bildirimler" onclick="sekmeDegistir('bildirimler')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all">Bildirimler</button>
             <button type="button" data-sekme="profil" onclick="sekmeDegistir('profil')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Profil</button>
-            <button type="button" data-sekme="gorunum" onclick="sekmeDegistir('gorunum')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Görünüm</button>
             <button type="button" data-sekme="uygulamalar" onclick="sekmeDegistir('uygulamalar')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Uygulamalar</button>
         </div>
     </div>
@@ -298,52 +297,27 @@
             </section>
         </div>
 
-                <!-- GÖRÜNÜM -->
-        <div id="sekme-gorunum" class="sekme-panel hidden">
-            <section class="bg-[var(--bg-card)] rounded-3xl p-4 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
-                <div class="flex items-center gap-2 mb-2">
-                    <i class="fa-solid fa-eye text-[var(--nav-sage)] text-[11px]"></i>
-                    <span class="text-[11px] font-extrabold">Menüde göster / gizle</span>
-                </div>
-                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] mb-2">Ana Sayfa ve Ayarlar her zaman görünürdür, gizlenemez.</p>
-                <div class="space-y-2" id="menu-gorunum-listesi">
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] opacity-70"><input type="checkbox" data-menu-key="ana" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked disabled> Ana Sayfa <span class="text-[9px] font-bold text-[var(--text-secondary)]">(sabit)</span></label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-menu-key="etkinlikler" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked> Etkinlikler</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-menu-key="miniciz" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked> MiniÇiz</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] opacity-70"><input type="checkbox" data-menu-key="ayarlar" class="menu-gorunum-cb accent-[var(--nav-sage)]" checked disabled> Ayarlar <span class="text-[9px] font-bold text-[var(--text-secondary)]">(sabit)</span></label>
-                </div>
-                <button type="button" onclick="menuGorunumKaydet()" class="mt-4 w-full py-2.5 rounded-2xl bg-[var(--nav-sage)] text-white text-[12px] font-bold shadow-sm">Menü Ayarını Kaydet</button>
-            </section>
-            <section class="bg-[var(--bg-card)] rounded-3xl p-4 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
-                <div class="flex items-center gap-2 mb-2">
-                    <i class="fa-solid fa-grip text-[var(--nav-sage)] text-[11px]"></i>
-                    <span class="text-[11px] font-extrabold">Ana sayfa uygulamaları</span>
-                </div>
-                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] mb-3">Gizlemek istediklerini işaretini kaldır. Değişiklik ana sayfayı yenileyince görünür.</p>
-                <div class="space-y-2" id="app-gorunum-listesi">
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="alisveris" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Alışveriş Listesi</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="alparslan" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Alparslan</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="klinik" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Klinik Monitör</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="ecza" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Ecza Dolabı</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="sinema" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Sinema Kutusu</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="televizyon" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Televizyon</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="nobettakip" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Nöbet Takip</label>
-                    <label class="flex items-center gap-2.5 text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer"><input type="checkbox" data-app-key="namazvakti" class="app-gorunum-cb accent-[var(--nav-sage)]" checked> Namaz Vakti</label>
-                </div>
-                <button type="button" onclick="appGorunumKaydet()" class="mt-4 w-full py-2.5 rounded-2xl bg-[var(--nav-sage)] text-white text-[12px] font-bold shadow-sm">Uygulama Ayarını Kaydet</button>
-            </section>
-        </div>
-
-<!-- UYGULAMALAR -->
+        <!-- UYGULAMALAR -->
         <div id="sekme-uygulamalar" class="sekme-panel hidden">
-            <section class="bg-[var(--bg-card)]/60 rounded-3xl p-4 border border-dashed border-[var(--border-color)] mb-2.5">
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
                 <div class="flex items-center gap-2 mb-1.5">
-                    <i class="fa-solid fa-grip text-[var(--nav-sage)] text-[11px]"></i>
-                    <span class="text-[11px] font-extrabold">Uygulamalar</span>
-                    <span class="text-[9px] font-bold text-[var(--text-secondary)] bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">yakında</span>
+                    <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-table-cells-large text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Uygulama düzeni</div>
                 </div>
-                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">Menü sırası, görünür uygulamalar ve kısayollar buraya gelecek.</p>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium">
+                    Uygulamaları <strong>ana sayfa</strong> ile <strong>sol menü</strong> arasında taşı, sırasını değiştir veya gizle. Değişiklikler anında kaydedilir.
+                </p>
             </section>
+
+            <div id="uygulamaDuzen" class="space-y-2.5">
+                <p class="text-[10px] text-[var(--text-secondary)] font-medium px-1">Yükleniyor…</p>
+            </div>
+
+            <p class="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)] px-1">
+                <strong>Ana Sayfa</strong> ve <strong>Ayarlar</strong> her zaman sol menüde kalır, taşınamaz.
+            </p>
         </div>
 
     </main>
@@ -357,6 +331,7 @@
         </button>
     </div>
 
+    <script src="../uygulama-duzen.js"></script>
     <script>
         const AYARLAR_KOK = 'https://dagci-ailesi-default-rtdb.firebaseio.com/Ayarlar';
         const AYARLAR_URL = AYARLAR_KOK + '.json';
@@ -587,6 +562,7 @@
             const kaydet = $('kaydetCubugu');
             if (kaydet) kaydet.classList.toggle('hidden', ad !== 'bildirimler');
             if (ad === 'profil') cihazlariYukleVeCiz();
+            if (ad === 'uygulamalar') uygulamaDuzeniniCiz();
         }
 
         // Profil bu sayfadan seçilir; ana panel de aynı localStorage değerini okur.
@@ -684,43 +660,135 @@
             history.back();
         }
 
-        function menuGorunumKaydet() {
-            try {
-                const gizli = [];
-                document.querySelectorAll('.menu-gorunum-cb').forEach((cb) => {
-                    if (!cb.checked) {
-                        const k = cb.getAttribute('data-menu-key');
-                        if (k && k !== 'ana' && k !== 'ayarlar') gizli.push(k);
-                    }
-                });
-                localStorage.setItem('menuGizliListesi', JSON.stringify(gizli));
-                showToast('Kaydedildi, yenileniyor...');
-                setTimeout(() => {
-                    try { if (window.parent && window.parent !== window) window.parent.location.reload(); else location.reload(); }
-                    catch (e) { location.reload(); }
-                }, 600);
-            } catch (e) {
-                showToast('Kaydedilemedi: ' + (e && e.message ? e.message : e), true);
-            }
+        // ---- Uygulama düzeni: ana sayfa ↔ sol menü, sıralama, gizleme ----
+        const UYGULAMA_GRUPLARI = [
+            { anahtar: 'ana', baslik: 'Ana Sayfa', ikon: 'fa-house' },
+            { anahtar: 'menu', baslik: 'Sol Menü', ikon: 'fa-bars' },
+            { anahtar: 'gizli', baslik: 'Gizli', ikon: 'fa-eye-slash' }
+        ];
+
+        function uygulamaDuzeniModulu() {
+            return window.AileUygulamaDuzeni || null;
         }
-        function appGorunumKaydet() {
-            try {
-                const gizli = [];
-                document.querySelectorAll('.app-gorunum-cb').forEach((cb) => {
-                    if (!cb.checked) {
-                        const k = cb.getAttribute('data-app-key');
-                        if (k) gizli.push(k);
-                    }
-                });
-                localStorage.setItem('appGizliListesi', JSON.stringify(gizli));
-                showToast('Kaydedildi, yenileniyor...');
-                setTimeout(() => {
-                    try { if (window.parent && window.parent !== window) window.parent.location.reload(); else location.reload(); }
-                    catch (e) { location.reload(); }
-                }, 600);
-            } catch (e) {
-                showToast('Kaydedilemedi: ' + (e && e.message ? e.message : e), true);
+
+        function uygulamaDuzeniniCiz() {
+            const kap = $('uygulamaDuzen');
+            const D = uygulamaDuzeniModulu();
+            if (!kap) return;
+            if (!D) {
+                kap.innerHTML = '<p class="text-[10px] font-medium text-[var(--event-terracotta)]">Düzen modülü yüklenemedi. Sayfayı yenile.</p>';
+                return;
             }
+            const duzen = D.oku();
+            const parcalar = [];
+
+            UYGULAMA_GRUPLARI.forEach((grup) => {
+                const liste = duzen[grup.anahtar] || [];
+                const satirlar = [];
+                // Sol menüde sabitler: Ana Sayfa en üstte, Ayarlar en altta.
+                if (grup.anahtar === 'menu') satirlar.push(sabitUygulamaSatiri('Ana Sayfa', 'fa-house'));
+                liste.forEach((key, i) => {
+                    satirlar.push(uygulamaDuzeniSatiri(D, key, grup.anahtar, i, liste.length));
+                });
+                if (grup.anahtar === 'menu') satirlar.push(sabitUygulamaSatiri('Ayarlar', 'fa-gear'));
+                if (!satirlar.length) return;
+
+                parcalar.push(`
+                    <section class="bg-[var(--bg-card)] rounded-2xl p-3 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-6 h-6 rounded-lg bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${grup.ikon} text-[9px]"></i>
+                            </span>
+                            <div class="text-[11px] font-extrabold">${grup.baslik}</div>
+                            <span class="ml-auto text-[9px] font-bold text-[var(--text-secondary)]">${liste.length}</span>
+                        </div>
+                        <div class="space-y-1.5">${satirlar.join('')}</div>
+                    </section>`);
+            });
+
+            kap.innerHTML = parcalar.length
+                ? parcalar.join('')
+                : '<p class="text-[10px] text-[var(--text-secondary)] font-medium px-1">Henüz uygulama yok.</p>';
+        }
+
+        function sabitUygulamaSatiri(ad, ikon) {
+            return `<div class="flex items-center gap-2 bg-[var(--cal-beige)]/50 border border-[var(--border-color)] rounded-xl px-2.5 py-2 opacity-70">
+                <i class="fa-solid ${ikon} text-[10px] text-[var(--text-secondary)]"></i>
+                <span class="flex-1 min-w-0 truncate text-[11px] font-bold">${esc(ad)}</span>
+                <span class="text-[8px] font-extrabold text-[var(--text-secondary)] bg-[var(--bg-card)] border border-[var(--border-color)] rounded-md px-1.5 py-0.5">sabit</span>
+            </div>`;
+        }
+
+        function uygulamaDuzeniButonu(ikon, ipucu, tikla, pasif) {
+            if (pasif) {
+                return '<span class="w-7 h-7 shrink-0"></span>';
+            }
+            return `<button type="button" title="${ipucu}" onclick="${tikla}" class="w-7 h-7 shrink-0 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] flex items-center justify-center active:scale-95 transition-all">
+                <i class="fa-solid ${ikon} text-[9px]"></i>
+            </button>`;
+        }
+
+        function uygulamaDuzeniSatiri(D, key, grup, i, toplam) {
+            const ad = esc(D.ADLAR[key] || key);
+            const yukari = uygulamaDuzeniButonu('fa-chevron-up', 'Yukarı', `uygulamaKaydir('${key}',-1)`, i === 0);
+            const asagi = uygulamaDuzeniButonu('fa-chevron-down', 'Aşağı', `uygulamaKaydir('${key}',1)`, i === toplam - 1);
+            let eylemler;
+            if (grup === 'gizli') {
+                eylemler = uygulamaDuzeniButonu('fa-house', 'Ana sayfaya al', `uygulamaGeriAl('${key}','ana')`) +
+                    uygulamaDuzeniButonu('fa-bars', 'Menüye al', `uygulamaGeriAl('${key}','menu')`);
+            } else {
+                const hedef = grup === 'ana' ? 'menu' : 'ana';
+                const hedefIkon = grup === 'ana' ? 'fa-bars' : 'fa-house';
+                const hedefIpucu = grup === 'ana' ? 'Menüye taşı' : 'Ana sayfaya taşı';
+                eylemler = uygulamaDuzeniButonu(hedefIkon, hedefIpucu, `uygulamaYerDegistir('${key}')`) +
+                    uygulamaDuzeniButonu('fa-eye-slash', 'Gizle', `uygulamaGizle('${key}')`);
+            }
+            return `<div class="flex items-center gap-1.5 bg-[var(--cal-beige)]/50 border border-[var(--border-color)] rounded-xl px-2 py-1.5">
+                <span class="flex-1 min-w-0 truncate text-[11px] font-bold">${ad}</span>
+                ${yukari}${asagi}${eylemler}
+            </div>`;
+        }
+
+        function uygulamaDuzeniYaz(D, duzen) {
+            D.yaz(duzen);
+            uygulamaDuzeniniCiz();
+            // Ana panel açıksa düzeni yeniden çiz (sayfa yenilemeye gerek yok).
+            try {
+                if (window.parent && window.parent !== window &&
+                    typeof window.parent.uygulamaYerlesiminiUygula === 'function') {
+                    window.parent.uygulamaYerlesiminiUygula();
+                }
+            } catch (e) { /* yoksay */ }
+        }
+
+        function uygulamaKaydir(key, yon) {
+            const D = uygulamaDuzeniModulu();
+            if (!D) return;
+            uygulamaDuzeniYaz(D, D.kaydir(D.oku(), key, yon));
+        }
+
+        function uygulamaYerDegistir(key) {
+            const D = uygulamaDuzeniModulu();
+            if (!D) return;
+            const duzen = D.oku();
+            const grup = D.grupBul(duzen, key);
+            if (grup !== 'ana' && grup !== 'menu') return;
+            uygulamaDuzeniYaz(D, D.tasi(duzen, key, D.digerGrup(grup)));
+            showToast((D.ADLAR[key] || key) + (grup === 'ana' ? ' menüye taşındı' : ' ana sayfaya taşındı'));
+        }
+
+        function uygulamaGizle(key) {
+            const D = uygulamaDuzeniModulu();
+            if (!D) return;
+            uygulamaDuzeniYaz(D, D.tasi(D.oku(), key, 'gizli'));
+            showToast((D.ADLAR[key] || key) + ' gizlendi');
+        }
+
+        function uygulamaGeriAl(key, hedef) {
+            const D = uygulamaDuzeniModulu();
+            if (!D) return;
+            uygulamaDuzeniYaz(D, D.tasi(D.oku(), key, hedef));
+            showToast((D.ADLAR[key] || key) + (hedef === 'menu' ? ' menüye alındı' : ' ana sayfaya alındı'));
         }
 
         // Namaz Vakti sayfasının seçtiği konumu (aynı köken localStorage) oku.
@@ -848,24 +916,7 @@
         pushDurumGuncelle();
         ayarlariYukle();
         cihazlariYukleVeCiz();
-        try {
-            const gizli = JSON.parse(localStorage.getItem('menuGizliListesi') || '[]');
-            if (Array.isArray(gizli)) {
-                document.querySelectorAll('.menu-gorunum-cb').forEach((cb) => {
-                    const k = cb.getAttribute('data-menu-key');
-                    cb.checked = !gizli.includes(k);
-                });
-            }
-        } catch (e) {}
-        try {
-            const gizliApp = JSON.parse(localStorage.getItem('appGizliListesi') || '[]');
-            if (Array.isArray(gizliApp)) {
-                document.querySelectorAll('.app-gorunum-cb').forEach((cb) => {
-                    const k = cb.getAttribute('data-app-key');
-                    cb.checked = !gizliApp.includes(k);
-                });
-            }
-        } catch (e) {}
+        uygulamaDuzeniniCiz();
     </script>
 </body>
 </html>
