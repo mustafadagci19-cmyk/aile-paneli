@@ -1200,6 +1200,11 @@ async function denemeGonder(env, profil, bildirim) {
 // ---------------------------------------------------------------------------
 const MINICIZ_YOL = '/MiniCiz';
 const MINICIZ_MAX_BOYUT = 3000000; // Firebase düğümü + makul güvenlik sınırı
+const MINICIZ_BILDIRIM = {
+  baslik: '🎨 Eşin çizim gönderdi',
+  govde: 'Görmek için dokun',
+  url: '/#miniciz?paylasim=1',
+};
 
 async function minicizGonder(env, istek) {
   let istekVeri;
@@ -1262,10 +1267,8 @@ async function minicizGonder(env, istek) {
   }
 
   const mesaj = {
-    baslik: '🎨 Eşin MiniÇiz gönderdi',
-    govde: 'Çizimi görmek için bildirime dokun.',
+    ...MINICIZ_BILDIRIM,
     etiket: 'miniciz-paylasim', // aynı etiket: yeni gönderim eski bildirimin yerine geçer
-    url: '/#miniciz?paylasim=1',
     icon: '/assets/ikon-192.png',
     badge: '/assets/favicon-64.png',
   };
@@ -1555,7 +1558,7 @@ export default {
         tmdbVarMi: !!env.TMDB_TOKEN,
         omdbVarMi: !!env.OMDB_KEY,
         sinemaApi: '/api/tmdb/ara?q=...&tip=film  |  /api/tmdb/detay?tip=film&id=...  |  /api/omdb?imdb=tt...',
-        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Deneme push: /deneme?token=...&tip=etkinlik|ilac|namaz&profil=mustafa&gonder=1',
+        ipucu: 'MiniÇiz anlık gönderim: POST /miniciz (token yok)  |  Test: /test?token=...  Durum: /durum?token=...  Deneme: /bekleyen?token=...  Namaz: /namaz?token=...&ilce=9541  Hava: /hava?token=...&gonder=1  Deneme push: /deneme?token=...&tip=etkinlik|ilac|namaz|miniciz&profil=mustafa&gonder=1',
       });
     }
 
@@ -1683,6 +1686,7 @@ export default {
         //   /deneme?token=...&tip=etkinlik&profil=mustafa&gonder=1
         //   /deneme?token=...&tip=ilac&profil=mustafa&gonder=1
         //   /deneme?token=...&tip=namaz&profil=mustafa&gonder=1
+        //   /deneme?token=...&tip=miniciz&profil=mustafa&gonder=1
         const tip = String(url.searchParams.get('tip') || 'etkinlik').toLowerCase();
         const profil = profilAdi(url.searchParams.get('profil') || 'mustafa');
         const bugun = bugunMs();
@@ -1690,6 +1694,29 @@ export default {
         const siraHam = parseInt(url.searchParams.get('sira') || '0', 10);
         const sira = Number.isInteger(siraHam) && siraHam >= 0 ? siraHam : 0;
         const adaylar = [];
+
+        if (tip === 'miniciz') {
+          const bildirim = {
+            ...MINICIZ_BILDIRIM,
+            etiket: `miniciz-deneme-${isoGun(bugun)}`,
+          };
+          if (url.searchParams.get('gonder') !== '1') {
+            return json({ tip, bildirim, profil, simdi: trSaati().metin });
+          }
+          const g = await denemeGonder(env, profil, bildirim);
+          if (!g.hedef) {
+            return json({ hata: `${profil} profiline kayıtlı cihaz yok.`, tip, bildirim }, 404);
+          }
+          return json({
+            tip,
+            bildirim,
+            profil,
+            simdi: trSaati().metin,
+            gonderilen: g.gonderilen,
+            sonuclar: g.sonuclar,
+            gecmiseYazmadi: true,
+          });
+        }
 
         if (tip === 'namaz') {
           const ayarlar = await ayarlariOku(env, profil);
@@ -1785,7 +1812,7 @@ export default {
           }
           adaylar.sort((a, b) => a.tarihMs - b.tarihMs || a.ad.localeCompare(b.ad, 'tr'));
         } else {
-          return json({ hata: 'Desteklenen tipler: tip=etkinlik, tip=ilac, tip=namaz.' }, 400);
+          return json({ hata: 'Desteklenen tipler: tip=etkinlik, tip=ilac, tip=namaz, tip=miniciz.' }, 400);
         }
 
         if (!adaylar.length) return json({ hata: 'Uygun kayıt bulunamadı.' }, 404);
