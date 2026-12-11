@@ -181,13 +181,7 @@
       '#fbGirisKatmani .fbg-yukle p{margin:0;font-size:13.5px;}',
       '#fbGirisKatmani .fbg-spin{width:26px;height:26px;margin:2px auto 12px;border:2.5px solid #E3EAE2;',
       'border-top-color:#8A9A86;border-radius:50%;animation:fbgDon 1s linear infinite;}',
-      '@keyframes fbgDon{to{transform:rotate(360deg)}}',
-      '#fbCikisBtn{position:fixed;right:10px;bottom:10px;z-index:9998;width:38px;height:38px;border-radius:50%;',
-      'border:1px solid rgba(74,59,50,.14);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);',
-      'backdrop-filter:blur(8px);color:#8C7A6B;display:none;align-items:center;justify-content:center;cursor:pointer;',
-      'box-shadow:0 4px 14px rgba(74,59,50,.14);opacity:.5;transition:opacity .15s,background .15s;padding:0;}',
-      '#fbCikisBtn:hover{opacity:1;background:#FFFFFF;}',
-      '#fbCikisBtn svg{width:17px;height:17px;}'
+      '@keyframes fbgDon{to{transform:rotate(360deg)}}'
     ].join('');
     document.head.appendChild(stil);
   }
@@ -260,8 +254,6 @@
       baslat();
     });
 
-    cikisButonuEkle();
-
     if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
       try { sifreGirdi.focus(); } catch (e) {}
     }
@@ -296,26 +288,6 @@
     var g = document.getElementById('fbgGovde');
     if (y) y.style.display = 'none';
     if (g) g.style.display = 'block';
-  }
-
-  function cikisButonuEkle() {
-    if (!document.body || document.getElementById('fbCikisBtn')) return;
-    var cikis = document.createElement('button');
-    cikis.id = 'fbCikisBtn';
-    cikis.type = 'button';
-    cikis.title = 'Oturumu kapat';
-    cikis.setAttribute('aria-label', 'Oturumu kapat');
-    cikis.innerHTML = kilitIkonu(17);
-    cikis.addEventListener('click', function () {
-      if (window.confirm('Oturumu kapatmak istiyor musun?')) window.fbCikis();
-    });
-    document.body.appendChild(cikis);
-    oturumGoster(!!window.fbKullanici);
-  }
-
-  function oturumGoster(acik) {
-    var btn = document.getElementById('fbCikisBtn');
-    if (btn) btn.style.display = acik ? 'flex' : 'none';
   }
 
   function mesgulAyarla(deger, metin) {
@@ -388,11 +360,9 @@
     if (kullanici) {
       window.fbKullanici = kullanici;
       girisEkrani(false);
-      oturumGoster(true);
       oturumHazir(kullanici);
     } else {
       window.fbKullanici = null;
-      oturumGoster(false);
       girisEkrani(true);
       girisFormuGoster();
       mesgulAyarla(false);
@@ -477,8 +447,6 @@
     if (document.body && katman && katman.parentNode !== document.body) {
       document.body.appendChild(katman);
     }
-    cikisButonuEkle();
-    oturumGoster(!!window.fbKullanici);
   }
 
   // Giris ekranini hemen kur ve Firebase'i hemen yuklemeye basla.

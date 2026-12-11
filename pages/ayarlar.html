@@ -295,6 +295,16 @@
                     Yeni telefon: <strong>Bildirimler</strong> sekmesinden bildirimi aç → cihaz burada görünür → yukarıdaki profilin <strong>Kod değiştir</strong> düğmesiyle yeni cihazın kodunu seç. Aynı profildeki eski cihaz <strong>otomatik çıkarılır</strong>.
                 </p>
             </section>
+
+            <!-- OTURUM -->
+            <section class="mt-3">
+                <button type="button" onclick="oturumKapat()" class="w-full py-3 rounded-2xl text-[11px] font-extrabold text-[var(--event-terracotta)] bg-[var(--event-terracotta-bg)] border border-[var(--event-terracotta)]/25 active:scale-[0.99] transition-all">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Oturumu kapat
+                </button>
+                <p class="mt-1.5 text-[9px] text-center text-[var(--text-secondary)] font-medium">
+                    Panelden çıkmak için. Tekrar girmek için aile şifresi gerekir.
+                </p>
+            </section>
         </div>
 
         <!-- UYGULAMALAR -->
@@ -648,6 +658,22 @@
                 t.classList.remove('translate-y-0', 'opacity-100');
                 t.classList.add('-translate-y-16', 'opacity-0');
             }, 2500);
+        }
+
+        // Panelden çıkış: gerçek oturumu ana pencere kapatır (tüm sayfalar yenilenir).
+        function oturumKapat() {
+            if (!window.confirm('Oturumu kapatmak istiyor musun?')) return;
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.fbCikis === 'function') {
+                    window.parent.fbCikis();
+                    return;
+                }
+            } catch (e) { /* iframe değilse */ }
+            if (typeof window.fbCikis === 'function') {
+                window.fbCikis();
+            } else {
+                showToast('Çıkış yapılamadı. Sayfayı yenile.', true);
+            }
         }
 
         function anaSayfayaDon() {
