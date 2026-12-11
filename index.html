@@ -1073,6 +1073,18 @@
             abonelik = null;
           }
           pushAbonelikVar = !!abonelik && Notification.permission === 'granted';
+          if (pushAbonelikVar) {
+            // Cihaz panelden çıkarıldıysa (silindi işareti) bildirim kapalı görünsün.
+            try {
+              const mevcut = await fetch(`${PUSH_DEPO_URL}/${pushCihazId()}.json`, { cache: 'no-store' })
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null);
+              if (mevcut && mevcut.silindi) {
+                pushAbonelikVar = false;
+                ipucu = 'Bu cihazın bildirimi kaldırılmış. Yeniden açmak için düğmeye dokun.';
+              }
+            } catch (e) { /* yoksay */ }
+          }
           if (!pushAbonelikVar && pushIosMu && !pushKuruluMu) {
             ipucu = 'Önce Paylaş → "Ana Ekrana Ekle" ile ekleyin.';
           }
@@ -1124,7 +1136,13 @@
         try {
           const kayit = await navigator.serviceWorker.ready;
           const abonelik = await kayit.pushManager.getSubscription();
-          if (abonelik) await pushAbonelikKaydet(abonelik);
+          if (!abonelik) return;
+          // Panelden çıkarılmış cihaz, profil değişince kendini geri eklemesin.
+          const mevcut = await fetch(`${PUSH_DEPO_URL}/${pushCihazId()}.json`, { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+          if (mevcut && mevcut.silindi) return;
+          await pushAbonelikKaydet(abonelik);
         } catch (e) { /* yoksay */ }
       };
       pushDurumYenile();
