@@ -608,6 +608,13 @@
                     updateDbStatus(false);
                     showToast(`Firebase Hata Kodu: ${res.status}. Kuralları kontrol edin!`, true);
                 }
+                try {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(noteText)
+                    });
+                } catch (e2) { /* yoksay */ }
             } catch (e) {
                 updateDbStatus(false);
                 showToast('Firebase sunucusuna ulaşılamadı.', true);
@@ -627,6 +634,13 @@
                 } else {
                     updateDbStatus(false);
                 }
+                try {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(noteText)
+                    });
+                } catch (e2) { /* yoksay */ }
             } catch (e) { 
                 updateDbStatus(false); 
             }
@@ -650,6 +664,13 @@
                     updateDbStatus(false);
                     return false;
                 }
+                try {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(noteText)
+                    });
+                } catch (e2) { /* yoksay */ }
             } catch (e) { 
                 updateDbStatus(false);
                 return false; 
@@ -1690,6 +1711,13 @@
                     updateDbStatus(false);
                     showToast('Kaydederken bir hata oluştu.', true);
                 }
+                try {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(noteText)
+                    });
+                } catch (e2) { /* yoksay */ }
             } catch (e) {
                 updateDbStatus(false);
                 showToast('Sunucuya ulaşılamadı.', true);
