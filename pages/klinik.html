@@ -813,16 +813,24 @@
                 const d = document.createElement('div');
                 d.className = 'px-3 py-2 text-xs sm:text-sm hover:bg-[var(--cal-beige)] text-[var(--text-primary)] cursor-pointer font-medium border-b border-[var(--border-color)] last:border-b-0';
                 d.innerText = x;
-                d.onclick = () => { input.value = x; box.classList.add('hidden'); pick(input); };
+                d.onclick = () => { box.classList.add('hidden'); pick(input, x); };
                 box.appendChild(d);
             });
         }
 
-        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ILAC_LISTESI, () => {});
-        const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, el => { autoResizeTextarea(el); refreshWrapper(el); });
-        const onBeslenmeNotInput = input => showSuggestions(input, '.beslenme-not-suggestions', AYAR_LISTELERI.beslenmeNot, el => { autoResizeTextarea(el); refreshWrapper(el); });
-        const onBasiYarasiInput = input => showSuggestions(input, '.basi-yarasi-suggestions', AYAR_LISTELERI.basiYarasi, el => { autoResizeTextarea(el); refreshWrapper(el); });
-        const onHikayeInput = input => showSuggestions(input, '.hikaye-suggestions', AYAR_LISTELERI.hikayeler, el => { autoResizeTextarea(el); refreshWrapper(el); });
+        const onIlacInput = input => showSuggestions(input, '.ilac-suggestions', ILAC_LISTESI, (el, val) => {
+            const row = el.closest('.flex.items-center.space-x-2');
+            if (row) {
+                const inputs = row.querySelectorAll('input');
+                if (inputs[1]) { inputs[1].value = val; refreshWrapper(inputs[1]); }
+            }
+            el.value = '';
+            setDirty(true);
+        });
+        const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
+        const onBeslenmeNotInput = input => showSuggestions(input, '.beslenme-not-suggestions', AYAR_LISTELERI.beslenmeNot, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
+        const onBasiYarasiInput = input => showSuggestions(input, '.basi-yarasi-suggestions', AYAR_LISTELERI.basiYarasi, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
+        const onHikayeInput = input => showSuggestions(input, '.hikaye-suggestions', AYAR_LISTELERI.hikayeler, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
 
         // Klinik Ayarları sayfasındaki listeleri Firebase'den çek; yoksa varsayılanlar kalır.
         async function ayarlariFirebaseDenYukle() {
