@@ -609,7 +609,7 @@
                     showToast(`Firebase Hata Kodu: ${res.status}. Kuralları kontrol edin!`, true);
                 }
                 try {
-                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monitor-not.json', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(noteText)
@@ -635,7 +635,7 @@
                     updateDbStatus(false);
                 }
                 try {
-                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monitor-not.json', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(noteText)
@@ -665,7 +665,7 @@
                     return false;
                 }
                 try {
-                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monitor-not.json', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(noteText)
@@ -1712,7 +1712,7 @@
                     showToast('Kaydederken bir hata oluştu.', true);
                 }
                 try {
-                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monit%C3%B6r-not.json', {
+                    await fetch('https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app/klinik-monitor-not.json', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(noteText)
