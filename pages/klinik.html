@@ -830,7 +830,7 @@
         });
         const onSolunumNoteInput = input => showSuggestions(input, '.solunum-suggestions', SOLUNUM_ONERILERI, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
         const onBeslenmeNotInput = input => showSuggestions(input, '.beslenme-not-suggestions', AYAR_LISTELERI.beslenmeNot, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
-        const onBasiYarasiInput = input => showSuggestions(input, '.basi-yarasi-suggestions', AYAR_LISTELERI.basiYarasi, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
+        const onBasiYarasiInput = input => showSuggestions(input, '.basi-yarasi-suggestions', AYAR_LISTELERI.basiYarasi, (el, val) => { el.value = val + ' '; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e) {} });
         const onHikayeInput = input => showSuggestions(input, '.hikaye-suggestions', AYAR_LISTELERI.hikayeler, (el, val) => { el.value = val; autoResizeTextarea(el); refreshWrapper(el); setDirty(true); });
 
         // Klinik Ayarları sayfasındaki listeleri Firebase'den çek; yoksa varsayılanlar kalır.
