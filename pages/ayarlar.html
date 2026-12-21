@@ -90,6 +90,7 @@
             <button type="button" data-sekme="bildirimler" onclick="sekmeDegistir('bildirimler')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all">Bildirimler</button>
             <button type="button" data-sekme="profil" onclick="sekmeDegistir('profil')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Profil</button>
             <button type="button" data-sekme="uygulamalar" onclick="sekmeDegistir('uygulamalar')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Uygulamalar</button>
+            <button type="button" data-sekme="sistem" onclick="sekmeDegistir('sistem')" class="sekme-btn flex-1 rounded-xl px-2 py-2 text-[11px] font-extrabold transition-all text-[var(--text-secondary)]">Sistem</button>
         </div>
     </div>
 
@@ -328,6 +329,99 @@
             <p class="mt-2 text-[10px] leading-relaxed text-[var(--text-secondary)] px-1">
                 <strong>Ana Sayfa</strong> ve <strong>Ayarlar</strong> her zaman sol menüde kalır, taşınamaz.
             </p>
+        </div>
+
+        <!-- SİSTEM -->
+        <div id="sekme-sistem" class="sekme-panel hidden">
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-xl bg-[var(--nav-sage-light)] text-[var(--nav-sage-dark)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-link text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Bağlantılar</div>
+                </div>
+                <div class="space-y-2 text-[10px]">
+                    <div class="bg-[var(--cal-beige)]/60 border border-[var(--border-color)] rounded-xl px-3 py-2">
+                        <div class="font-extrabold text-[var(--text-primary)]">Site</div>
+                        <div class="text-[var(--text-secondary)] font-medium break-all">https://aile-paneli.vercel.app</div>
+                    </div>
+                    <div class="bg-[var(--cal-beige)]/60 border border-[var(--border-color)] rounded-xl px-3 py-2">
+                        <div class="font-extrabold text-[var(--text-primary)]">GitHub</div>
+                        <div class="text-[var(--text-secondary)] font-medium break-all">mustafadagci19-cmyk/aile-paneli (main)</div>
+                    </div>
+                    <div class="bg-[var(--cal-beige)]/60 border border-[var(--border-color)] rounded-xl px-3 py-2">
+                        <div class="font-extrabold text-[var(--text-primary)]">Firebase (ana)</div>
+                        <div class="text-[var(--text-secondary)] font-medium break-all">dagci-ailesi · https://dagci-ailesi-default-rtdb.firebaseio.com</div>
+                    </div>
+                    <div class="bg-[var(--cal-beige)]/60 border border-[var(--border-color)] rounded-xl px-3 py-2">
+                        <div class="font-extrabold text-[var(--text-primary)]">Firebase (ikinci)</div>
+                        <div class="text-[var(--text-secondary)] font-medium break-all">aile-paneli-1959 · https://aile-paneli-1959-default-rtdb.europe-west1.firebasedatabase.app</div>
+                    </div>
+                    <div class="bg-[var(--cal-beige)]/60 border border-[var(--border-color)] rounded-xl px-3 py-2">
+                        <div class="font-extrabold text-[var(--text-primary)]">Bildirim Worker</div>
+                        <div class="text-[var(--text-secondary)] font-medium break-all">https://aile-paneli-bildirim.mustafadagci19.workers.dev</div>
+                    </div>
+                </div>
+                <p class="mt-2 text-[9px] leading-relaxed text-[var(--text-secondary)] font-medium">Not: Şifre/token değerleri burada saklanmaz.</p>
+            </section>
+
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Bildirim testi</div>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium mb-2">Worker test uç noktasına deneme bildirimi gönderir. Test anahtarını sorar (yalnızca bu cihazda saklanır).</p>
+                <div class="flex gap-2">
+                    <input id="sistemTestToken" type="password" placeholder="Test anahtarı" class="flex-1 min-w-0 bg-[var(--cal-beige)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-[11px] font-medium outline-none">
+                    <button type="button" onclick="sistemTestBildirim()" class="px-3 py-2 rounded-xl bg-[var(--nav-sage)] text-white text-[10px] font-extrabold active:scale-95 transition-all shrink-0">Test gönder</button>
+                </div>
+                <p id="sistemTestSonuc" class="mt-2 text-[9px] text-[var(--text-secondary)] font-medium"></p>
+            </section>
+
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-copy text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Yedek / dışa aktar</div>
+                </div>
+                <p class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium mb-2">Bu profilin bildirim ayarlarını panoya kopyalar.</p>
+                <button type="button" onclick="ayarJsonKopyala()" class="w-full py-2.5 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-[11px] font-extrabold text-[var(--text-primary)] active:scale-[0.99] transition-all">
+                    <i class="fa-regular fa-copy mr-1.5"></i>Ayarları JSON olarak kopyala
+                </button>
+            </section>
+
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)] mb-2.5">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-screwdriver-wrench text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Bakım notları</div>
+                </div>
+                <ul class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium space-y-1.5 list-disc pl-4">
+                    <li><strong>Teslim notu (son gönderilen):</strong> <span class="break-all">HastaTakip/rooms/Not.json</span></li>
+                    <li><strong>İkinci teslim notu kopyası:</strong> <span class="break-all">aile-paneli-1959 ... /klinik-monitor-not.json</span></li>
+                    <li><strong>Bat dosyası:</strong> masaüstündeki <span class="font-semibold">son-notu-al.bat</span> ikinci kopyayı panoya alır.</li>
+                    <li><strong>Kural yedeği:</strong> <span class="font-semibold">yedek/firebase-rules-yeni.json</span></li>
+                    <li><strong>Sorun olursa:</strong> önce sayfayı kapat-aç; bildirim için Profil’de cihaz bağlı mı kontrol et.</li>
+                </ul>
+            </section>
+
+            <section class="bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-[var(--shadow-card)]">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-7 h-7 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-circle-info text-[10px]"></i>
+                    </span>
+                    <div class="text-[12px] font-extrabold">Hakkında</div>
+                </div>
+                <div class="text-[10px] leading-relaxed text-[var(--text-secondary)] font-medium space-y-1">
+                    <div><strong>Panel:</strong> Aile Paneli</div>
+                    <div><strong>Yayın:</strong> Vercel (GitHub main → otomatik deploy)</div>
+                    <div><strong>Bildirim:</strong> Cloudflare Worker + Web Push</div>
+                </div>
+            </section>
         </div>
 
     </main>
@@ -686,6 +780,52 @@
             history.back();
         }
 
+        // ---- Sistem sekmesi ----
+        const SISTEM_TEST_TOKEN_KEY = 'ailePaneliWorkerTestToken';
+
+        function sistemTestTokenOku() {
+            try { return localStorage.getItem(SISTEM_TEST_TOKEN_KEY) || ''; } catch (e) { return ''; }
+        }
+        function sistemTestTokenYaz(v) {
+            try { localStorage.setItem(SISTEM_TEST_TOKEN_KEY, v); } catch (e) {}
+        }
+
+        async function sistemTestBildirim() {
+            const input = $('sistemTestToken');
+            const sonuc = $('sistemTestSonuc');
+            const token = (input ? input.value : '').trim() || sistemTestTokenOku();
+            if (!token) {
+                if (sonuc) sonuc.textContent = 'Test anahtarı gerekli.';
+                return;
+            }
+            sistemTestTokenYaz(token);
+            if (sonuc) sonuc.textContent = 'Gönderiliyor...';
+            try {
+                const r = await fetch('https://aile-paneli-bildirim.mustafadagci19.workers.dev/test?token=' + encodeURIComponent(token), { method: 'POST' });
+                const metin = await r.text();
+                if (sonuc) sonuc.textContent = r.ok ? ('Tamam: ' + metin.slice(0, 120)) : ('Hata ' + r.status + ': ' + metin.slice(0, 120));
+            } catch (e) {
+                if (sonuc) sonuc.textContent = 'Hata: ' + (e && e.message ? e.message : e);
+            }
+        }
+
+        async function ayarJsonKopyala() {
+            try {
+                const metin = JSON.stringify(sonYuklenenAyarlar || VARSAYILANLAR, null, 2);
+                await navigator.clipboard.writeText(metin);
+                showToast('Ayarlar JSON kopyalandı');
+            } catch (e) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = JSON.stringify(sonYuklenenAyarlar || VARSAYILANLAR, null, 2);
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+                    showToast('Ayarlar JSON kopyalandı');
+                } catch (e2) {
+                    showToast('Kopyalanamadı', true);
+                }
+            }
+        }
+
         // ---- Uygulama düzeni: ana sayfa ↔ sol menü, sıralama, gizleme ----
         const UYGULAMA_GRUPLARI = [
             { anahtar: 'ana', baslik: 'Ana Sayfa', ikon: 'fa-house' },
@@ -943,6 +1083,8 @@
         ayarlariYukle();
         cihazlariYukleVeCiz();
         uygulamaDuzeniniCiz();
+        const _sistemTok = $('sistemTestToken');
+        if (_sistemTok) _sistemTok.value = sistemTestTokenOku();
     </script>
 </body>
 </html>
