@@ -52,6 +52,14 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 109, 81, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(200, 109, 81, 0); }
+    }
+    .mic-listening {
+      animation: pulse-ring 1.4s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -72,6 +80,10 @@
 
       <!-- Sağ Butonlar -->
       <div class="flex gap-1.5 shrink-0">
+        <button onclick="openVoiceModal()" id="voice-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Sesli / Toplu Nöbet Girişi">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+
         <button onclick="toggleStrike()" id="strike-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Geçmiş Çizgilerini Aç/Kapat">
           <i class="fa-solid fa-eye"></i>
         </button>
@@ -149,9 +161,75 @@
     <div id="work-hours-summary" class="hidden text-[10px] text-[var(--text-secondary)] text-center font-medium pt-1"></div>
   </div>
 
-  <!-- Kilitli Uyarı Toast (Belirginleştirildi) -->
-  <div id="lock-toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-[var(--text-primary)] text-[var(--bg-card)] py-3 px-5 rounded-2xl text-xs font-semibold z-20 shadow-2xl text-center pointer-events-none transition-opacity duration-300 border border-[var(--border-color)]">
-    <i class="fa-solid fa-lock mr-1.5 text-[var(--alert-pale-yellow)]"></i> Düzenleme kilitli! Kilidi açmak için üstteki kilit ikonuna basın.
+  <!-- Uyarı / Bildirim Toast -->
+  <div id="lock-toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-[var(--text-primary)] text-[var(--bg-card)] py-3 px-5 rounded-2xl text-xs font-semibold z-[70] shadow-2xl text-center pointer-events-none transition-opacity duration-300 border border-[var(--border-color)] max-w-[90vw]">
+    <i id="toast-icon" class="fa-solid fa-lock mr-1.5 text-[var(--alert-pale-yellow)]"></i>
+    <span id="toast-text">Düzenleme kilitli! Kilidi açmak için üstteki kilit ikonuna basın.</span>
+  </div>
+
+  <!-- Sesli / Toplu Nöbet Girişi Modalı -->
+  <div id="voice-modal" onclick="handleVoiceBackdropClick(event)" class="hidden fixed inset-0 bg-[var(--text-primary)]/45 backdrop-blur-sm z-50 justify-center items-center p-3 box-border">
+    <div class="bg-[var(--bg-card)] w-full max-w-sm rounded-3xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto border border-[var(--border-color)] flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div id="voice-modal-title" class="font-bold text-sm text-[var(--text-primary)]">Sesli / Toplu Giriş</div>
+          <div id="voice-modal-subtitle" class="text-[11px] text-[var(--text-secondary)] truncate">---</div>
+        </div>
+        <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:bg-[var(--border-color)] flex items-center justify-center shrink-0" title="Kapat">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Başlangıç Günü -->
+      <div class="flex items-center justify-between gap-2 bg-[var(--cal-beige)] px-3 py-2 rounded-2xl border border-[var(--border-color)]">
+        <label for="voice-start-date" class="text-xs font-semibold text-[var(--text-secondary)] shrink-0">Başlangıç:</label>
+        <select id="voice-start-date" onchange="updateVoicePreview()" class="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-semibold py-1.5 px-2.5 rounded-xl border border-[var(--border-color)] outline-none focus:border-[var(--nav-sage)]"></select>
+      </div>
+
+      <!-- Mikrofon Kontrolü -->
+      <div class="flex flex-col gap-1.5">
+        <button onclick="toggleVoiceRecording()" id="voice-record-btn" class="w-full py-3 px-4 rounded-2xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
+          <i id="voice-record-icon" class="fa-solid fa-microphone"></i>
+          <span id="voice-record-label">Dinlemeyi Başlat</span>
+        </button>
+        <div id="voice-status" class="text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug">
+          Sırayla söyleyin: "gündüz gece 2 boş tatil..."
+        </div>
+      </div>
+
+      <!-- Metin Kutusu (Canlı + Elle Düzeltme + iPhone Klavye Diktesi) -->
+      <div class="flex flex-col gap-1.5">
+        <textarea id="voice-transcript" oninput="onVoiceTextareaInput()" rows="2" placeholder="Söyledikleriniz buraya gelir veya iPhone klavye mikrofonuyla / yazarak girebilirsiniz..." class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/65 outline-none focus:border-[var(--nav-sage)] transition-all resize-none"></textarea>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="appendVoiceToken('gündüz')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] border border-[var(--shift-gunduz-border)] text-[11px] font-semibold hover:brightness-95">+ Gündüz</button>
+          <button onclick="appendVoiceToken('gece')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] border border-[var(--shift-gece-border)] text-[11px] font-semibold hover:brightness-95">+ Gece</button>
+          <button onclick="appendVoiceToken('boş')" class="px-2.5 py-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--cal-beige)]">+ Boş</button>
+          <button onclick="appendVoiceToken('tatil')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] border border-[var(--shift-tatil-border)] text-[11px] font-semibold hover:brightness-95">+ Tatil</button>
+          <button onclick="appendVoiceToken('atla')" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]">Atla</button>
+          <button onclick="undoLastVoiceToken()" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]">Geri Al</button>
+          <button onclick="clearVoiceInput()" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--event-terracotta)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]">Temizle</button>
+        </div>
+      </div>
+
+      <!-- Anlaşılmayan Kelime Uyarısı -->
+      <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
+
+      <!-- Özet Bilgisi -->
+      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5">
+        <span>0 gün hazır</span>
+        <span id="voice-next-day"></span>
+      </div>
+
+      <!-- Karşılaştırmalı Önizleme Listesi -->
+      <div id="voice-preview-list" class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5"></div>
+
+      <!-- Kaydet / İptal -->
+      <div class="flex gap-2 pt-1">
+        <button onclick="applyVoiceChanges()" id="voice-save-btn" disabled class="flex-1 py-2.5 rounded-2xl bg-[var(--nav-sage)] text-[var(--bg-card)] font-bold text-xs shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed">Kaydet</button>
+        <button onclick="closeVoiceModal()" class="px-4 py-2.5 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold text-xs hover:bg-[var(--border-color)] transition-all">İptal</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal / Vardiya ve Not Yönetim Menüsü -->
@@ -232,39 +310,25 @@
     </div>
   </div>
 
-  <!-- Giris / oturum katmani (Firebase isteklerine token ekler) -->
-  <script src="/fb-auth.js"></script>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <script>
-    // Firebase Realtime Database'e REST uzerinden erisiyoruz. fb-auth.js
-    // fetch isteklerine aile hesabinin ID token'ini otomatik ekler.
-    const NOBET_KOK = 'https://dagci-ailesi-default-rtdb.firebaseio.com/NobetListesi';
+    const firebaseConfig = {
+      databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com"
+    };
 
-    async function nobetOku(yol) {
-      const r = await fetch(`${NOBET_KOK}/${yol}.json?ts=${Date.now()}`, { cache: 'no-store' });
-      if (!r.ok) throw new Error(`Okuma hatasi ${yol}: ${r.status}`);
-      return r.json();
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
     }
 
-    async function nobetYaz(yol, veri, yontem = 'PUT') {
-      const r = await fetch(`${NOBET_KOK}/${yol}.json`, {
-        method: yontem,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(veri)
-      });
-      if (!r.ok) throw new Error(`Yazma hatasi ${yol}: ${r.status}`);
-      return r.json().catch(() => null);
-    }
+    const db = firebase.database().ref('NobetListesi');
 
-    async function nobetSil(yol) {
-      const r = await fetch(`${NOBET_KOK}/${yol}.json`, { method: 'DELETE' });
-      if (!r.ok) throw new Error(`Silme hatasi ${yol}: ${r.status}`);
-    }
-
-    function nobetAnahtar() {
-      // Firebase push anahtari benzeri benzersiz anahtar.
-      return '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-    }
+    const MONTHS_SHORT = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    const MONTHS_LONG = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    const DAYS_SHORT = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    const DAYS_LONG = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
     let currentProfile = localStorage.getItem('nobet_active_profile') || 'simay';
     let isLocked = true;
@@ -278,14 +342,13 @@
     let pendingDeleteNoteKey = null;
 
     let simayAnchorDate = new Date();
-    if (simayAnchorDate.getDate() < 20) {
+    if (simayAnchorDate.getDate() < 21) {
       simayAnchorDate.setMonth(simayAnchorDate.getMonth() - 1);
     }
-    simayAnchorDate.setDate(20);
+    simayAnchorDate.setDate(21);
 
     let mustafaDate = new Date();
 
-    // Ana sayfadaki nöbet kartıyla aynı dil: aynı ikonlar, tema renkleri
     const shiftTypes = {
       gunduz: { label: 'Gündüz', renk: 'text-[var(--shift-gunduz-text)]' },
       gece: { label: 'Gece', renk: 'text-[var(--shift-gece-text)]' },
@@ -318,8 +381,16 @@
       return (vardiyaIkonlari[tip] || vardiyaIkonlari.bos)(boyut);
     }
 
-    function showLockedToast() {
+    function showToast(message, iconType = 'lock') {
       const toast = document.getElementById('lock-toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+      if (iconType === 'check') {
+        icon.className = 'fa-solid fa-check mr-1.5 text-[var(--cal-soft-green)]';
+      } else {
+        icon.className = 'fa-solid fa-lock mr-1.5 text-[var(--alert-pale-yellow)]';
+      }
+      text.textContent = message;
       toast.classList.remove('hidden');
       toast.style.opacity = '1';
       if (toastTimer) clearTimeout(toastTimer);
@@ -329,15 +400,16 @@
       }, 3000);
     }
 
-    // Ana paneldeki onay penceresini kullan (yoksa tarayıcı onayına düş)
+    function showLockedToast() {
+      showToast('Düzenleme kilitli! Kilidi açmak için üstteki kilit ikonuna basın.', 'lock');
+    }
+
     function onayIste(mesaj, baslik) {
       try {
         if (window.parent && window.parent !== window && typeof window.parent.onayIste === 'function') {
           return window.parent.onayIste(mesaj, baslik);
         }
-      } catch (err) {
-        // farklı kaynak (cross-origin) ise sessizce devam et
-      }
+      } catch (err) {}
       return Promise.resolve(typeof window.confirm === 'function' ? window.confirm(mesaj || 'Silmek istediğine emin misin?') : true);
     }
 
@@ -399,10 +471,16 @@
       return holidays;
     }
 
+    function getHolidayForKey(dateKey, cache) {
+      const y = Number(dateKey.slice(0, 4));
+      if (!cache[y]) cache[y] = getHolidays(y);
+      return cache[y][dateKey];
+    }
+
     function toggleLock() {
       isLocked = !isLocked;
       const lockBtn = document.getElementById('lock-btn');
-      lockBtn.innerHTML = isLocked ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open text-[var(--nav-sage-dark)]"></i>';
+      lockBtn.innerHTML = isLocked ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-lock-open text-[var(--alert-pale-yellow)]"></i>';
     }
 
     function toggleStrike() {
@@ -431,8 +509,11 @@
       btnMustafa.className = `flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm ${currentProfile === 'mustafa' ? activeClasses : inactiveClasses}`;
       btnBirlikte.className = `w-11 h-11 rounded-2xl font-semibold transition-all shadow-sm flex items-center justify-center flex-shrink-0 ${currentProfile === 'birlikte' ? activeClasses : inactiveClasses}`;
 
-      document.getElementById('weekday-header').style.display = (currentProfile === 'birlikte') ? 'none' : 'grid';
-      document.getElementById('period-nav-container').style.display = (currentProfile === 'birlikte') ? 'none' : 'flex';
+      const isBirlikte = currentProfile === 'birlikte';
+      document.getElementById('weekday-header').style.display = isBirlikte ? 'none' : 'grid';
+      document.getElementById('period-nav-container').style.display = isBirlikte ? 'none' : 'flex';
+      document.getElementById('voice-btn').style.display = isBirlikte ? 'none' : 'flex';
+      document.getElementById('work-hours-summary').classList.toggle('hidden', currentProfile !== 'mustafa');
     }
 
     function changePeriod(direction) {
@@ -445,25 +526,39 @@
     }
 
     function getDateRange() {
-      const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
       let startDate, endDate, displayTitle;
 
       if (currentProfile === 'simay') {
         startDate = new Date(simayAnchorDate);
         endDate = new Date(simayAnchorDate);
         endDate.setMonth(endDate.getMonth() + 1);
-        endDate.setDate(19);
-        displayTitle = `${startDate.getDate()} ${monthNames[startDate.getMonth()]} - ${endDate.getDate()} ${monthNames[endDate.getMonth()]} ${endDate.getFullYear()}`;
+        endDate.setDate(20);
+        displayTitle = `${startDate.getDate()} ${MONTHS_LONG[startDate.getMonth()]} - ${endDate.getDate()} ${MONTHS_LONG[endDate.getMonth()]} ${endDate.getFullYear()}`;
       } else {
         const year = mustafaDate.getFullYear();
         const month = mustafaDate.getMonth();
         startDate = new Date(year, month, 1);
         endDate = new Date(year, month + 1, 0);
-        displayTitle = `${monthNames[month]} ${year}`;
+        displayTitle = `${MONTHS_LONG[month]} ${year}`;
       }
 
       document.getElementById('period-title').innerText = displayTitle;
-      return { startDate, endDate };
+      return { startDate, endDate, displayTitle };
+    }
+
+    function getPeriodDays() {
+      const { startDate, endDate, displayTitle } = getDateRange();
+      const days = [];
+      const temp = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+      const endOnly = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+      while (temp <= endOnly) {
+        days.push({
+          dateKey: getLocalDateKey(temp),
+          dateObj: new Date(temp)
+        });
+        temp.setDate(temp.getDate() + 1);
+      }
+      return { days, displayTitle };
     }
 
     function renderContent() {
@@ -484,11 +579,7 @@
       let endDate = new Date();
       endDate.setDate(endDate.getDate() + 30);
 
-      const year = new Date().getFullYear();
-      const holidays = getHolidays(year);
-      const daysLong = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-      const monthsLong = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-
+      const holidayCache = {};
       let tempDate = new Date(startDate);
       let matchedDays = [];
 
@@ -496,9 +587,9 @@
         const dateKey = getLocalDateKey(tempDate);
         const sShift = shiftData['simay']?.[dateKey] || 'bos';
         const mShift = shiftData['mustafa']?.[dateKey] || 'bos';
-        const holidayObj = holidays[dateKey];
+        const holidayObj = getHolidayForKey(dateKey, holidayCache);
 
-        const isBothHoliday = (sShift === 'tatil' && mShift === 'tatil') || (holidayObj && sShift === 'tatil' && mShift === 'tatil');
+        const isBothHoliday = (sShift === 'tatil' && mShift === 'tatil');
         const isBothGunduz = (sShift === 'gunduz' && mShift === 'gunduz');
         const isBothGece = (sShift === 'gece' && mShift === 'gece');
         const isBothBos = (sShift === 'bos' && mShift === 'bos');
@@ -508,7 +599,6 @@
           if (isBothGunduz) matchType = 'gunduz';
           else if (isBothGece) matchType = 'gece';
           else if (isBothHoliday) matchType = 'tatil';
-          else if (isBothBos) matchType = 'bos';
 
           matchedDays.push({ dateKey, fullDateObj: new Date(tempDate), matchType, holidayObj });
         }
@@ -526,9 +616,8 @@
 
       matchedDays.forEach(item => {
         const d = item.fullDateObj;
-        const dateStr = `${d.getDate()} ${monthsLong[d.getMonth()]} ${d.getFullYear()} ${daysLong[d.getDay()]}`;
+        const dateStr = `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()} ${DAYS_LONG[d.getDay()]}`;
 
-        // Ana sayfa nöbet kartındaki renk dili
         const tipBilgi = {
           bos: {
             kart: 'bg-[var(--bg-card)] border-[var(--border-color)]',
@@ -634,8 +723,7 @@
       container.innerHTML = '';
 
       const weeks = getWeeks();
-      const year = (currentProfile === 'mustafa') ? mustafaDate.getFullYear() : simayAnchorDate.getFullYear();
-      const holidays = getHolidays(year);
+      const holidayCache = {};
       const todayKey = getTodayKey();
 
       const daysGrid = document.createElement('div');
@@ -643,14 +731,13 @@
 
       let mustafaGunduzCount = 0;
       let mustafaGeceCount = 0;
-      const { startDate, endDate } = getDateRange();
 
       weeks.forEach((week) => {
         const weekRow = document.createElement('div');
         weekRow.className = "grid grid-cols-7 gap-1.5";
 
         week.forEach(day => {
-          const holidayObj = holidays[day.dateKey];
+          const holidayObj = getHolidayForKey(day.dateKey, holidayCache);
           const dayCell = document.createElement('div');
           const opacityStyle = day.inRange ? 'opacity-100' : 'opacity-25';
 
@@ -666,7 +753,6 @@
           const dayNotes = notesData[currentProfile]?.[day.dateKey] || {};
           const hasNotes = Object.keys(dayNotes).length > 0;
 
-          // Seçilen vardiyaya göre renk tonu (boş hariç), bugün adaçayı kenarlıkla ayrılır
           const hucreTint = {
             gunduz: 'bg-[var(--shift-gunduz)]',
             gece: 'bg-[var(--shift-gece)]',
@@ -728,9 +814,7 @@
 
       const hoursSummaryEl = document.getElementById('work-hours-summary');
       if (currentProfile === 'mustafa') {
-        const totalGunduzHours = mustafaGunduzCount * 8;
-        const totalGeceHours = mustafaGeceCount * 16;
-        const totalHours = totalGunduzHours + totalGeceHours;
+        const totalHours = (mustafaGunduzCount * 8) + (mustafaGeceCount * 16);
         hoursSummaryEl.innerText = `Toplam Mesai: ${totalHours} saat`;
         hoursSummaryEl.classList.remove('hidden');
       } else {
@@ -738,12 +822,484 @@
       }
     }
 
-    function openModalForDate(day, holidayObj) {
-      const monthsLong = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-      const daysLong = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-      const dObj = day.fullDateObj;
+    // ==================== SESLİ / TOPLU GİRİŞ ====================
+    const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let voiceRecognition = null;
+    let voiceIsListening = false;
+    let voiceShouldRestart = false;
+    let voiceRestartTimer = null;
+    let voiceBaseText = '';
+    let voicePeriodDays = [];
+    let voicePendingUpdates = {};
+    let voiceRapidEndCount = 0;
+    let voiceLastStartAt = 0;
 
-      document.getElementById('modal-date-title').innerText = `${dObj.getDate()} ${monthsLong[dObj.getMonth()]} ${dObj.getFullYear()} ${daysLong[dObj.getDay()]}`;
+    function foldTurkish(str) {
+      return str
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u')
+        .replace(/ş/g, 's')
+        .replace(/ı/g, 'i')
+        .replace(/ö/g, 'o')
+        .replace(/ç/g, 'c');
+    }
+
+    const VOICE_NUMBER_WORDS = {
+      bir: 1, iki: 2, uc: 3, dort: 4, bes: 5,
+      alti: 6, yedi: 7, sekiz: 8, dokuz: 9,
+      on: 10, onbir: 11, oniki: 12, onuc: 13, ondort: 14, onbes: 15,
+      yirmi: 20, otuz: 30
+    };
+
+    const VOICE_SHIFT_WORDS = {
+      gunduz: 'gunduz', gunduzler: 'gunduz', gunduzu: 'gunduz', gunduzcu: 'gunduz', sabah: 'gunduz',
+      gece: 'gece', geceler: 'gece', geceyi: 'gece', gececi: 'gece', aksam: 'gece', nobet: 'gece',
+      tatil: 'tatil', tatili: 'tatil', yillik: 'tatil', rapor: 'tatil', raporlu: 'tatil', bayram: 'tatil',
+      bos: 'bos', bosgun: 'bos', izin: 'bos', izinli: 'bos', yok: 'bos', off: 'bos', temiz: 'bos', temizle: 'bos', sifirla: 'bos',
+      atla: 'atla', gec: 'atla', dokunma: 'atla', ayni: 'atla'
+    };
+
+    const VOICE_FILLER_WORDS = new Set(['ve', 'sonra', 'ertesi', 'gun', 'olarak', 'ile', 'de', 'da', 'tane', 'adet']);
+
+    function parseVoiceInput(rawText) {
+      if (!rawText || !rawText.trim()) {
+        return { actions: [], unknownTokens: [] };
+      }
+
+      let normalized = foldTurkish(rawText)
+        .replace(/[,.;:!?/\\\-–—()\n\r\t]+/g, ' ')
+        .replace(/\bgun\s+duz\b/g, 'gunduz')
+        .replace(/\bgun\s+yuz\b/g, 'gunduz')
+        .replace(/\bgec\s+e\b/g, 'gece')
+        .replace(/\bbos\s+gun\b/g, 'bos')
+        .replace(/\byillik\s+izin\b/g, 'tatil')
+        .replace(/\bresmi\s+tatil\b/g, 'tatil')
+        .trim();
+
+      const rawTokens = normalized.split(/\s+/).filter(Boolean);
+      const actions = [];
+      const unknownTokens = [];
+      let pendingCount = null;
+
+      for (let i = 0; i < rawTokens.length; i++) {
+        const tok = rawTokens[i];
+
+        if (/^\d+$/.test(tok)) {
+          pendingCount = Math.max(1, Math.min(31, parseInt(tok, 10)));
+          continue;
+        }
+
+        if (VOICE_NUMBER_WORDS[tok] !== undefined) {
+          const n = VOICE_NUMBER_WORDS[tok];
+          if ((n === 10 || n === 20 || n === 30) && i + 1 < rawTokens.length) {
+            const nextN = VOICE_NUMBER_WORDS[rawTokens[i + 1]];
+            if (nextN !== undefined && nextN >= 1 && nextN <= 9) {
+              pendingCount = Math.min(31, n + nextN);
+              i++;
+              continue;
+            }
+          }
+          pendingCount = n;
+          continue;
+        }
+
+        if (VOICE_SHIFT_WORDS[tok]) {
+          const shift = VOICE_SHIFT_WORDS[tok];
+          const count = pendingCount || 1;
+          for (let c = 0; c < count; c++) {
+            actions.push(shift);
+          }
+          pendingCount = null;
+          continue;
+        }
+
+        if (VOICE_FILLER_WORDS.has(tok)) {
+          continue;
+        }
+
+        unknownTokens.push(tok);
+      }
+
+      return { actions, unknownTokens };
+    }
+
+    function openVoiceModal() {
+      if (currentProfile === 'birlikte') return;
+      if (isLocked) {
+        showLockedToast();
+        return;
+      }
+
+      const { days, displayTitle } = getPeriodDays();
+      voicePeriodDays = days;
+
+      const profileLabel = currentProfile === 'simay' ? 'Simay' : 'Mustafa';
+      document.getElementById('voice-modal-title').textContent = `Sesli / Toplu Giriş • ${profileLabel}`;
+      document.getElementById('voice-modal-subtitle').textContent = displayTitle;
+
+      const select = document.getElementById('voice-start-date');
+      select.innerHTML = '';
+      days.forEach((d, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        const dt = d.dateObj;
+        opt.textContent = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
+        select.appendChild(opt);
+      });
+      select.value = '0';
+
+      document.getElementById('voice-transcript').value = '';
+      voiceBaseText = '';
+      voicePendingUpdates = {};
+      voiceRapidEndCount = 0;
+
+      updateVoiceButtonUI();
+      if (SpeechRecClass) {
+        setVoiceStatus('Başlatıp sırayla söyleyin: "gündüz gece 2 boş tatil..."');
+      } else {
+        setVoiceStatus('Bu tarayıcıda canlı mikrofon yok; metin kutusundan yazabilir veya iPhone klavye diktesini kullanabilirsiniz.');
+      }
+
+      updateVoicePreview();
+      const modal = document.getElementById('voice-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeVoiceModal() {
+      stopVoiceRecording();
+      const modal = document.getElementById('voice-modal');
+      modal.style.display = 'none';
+      modal.classList.add('hidden');
+    }
+
+    function handleVoiceBackdropClick(event) {
+      if (event.target.id === 'voice-modal') {
+        closeVoiceModal();
+      }
+    }
+
+    function setVoiceStatus(msg, isError = false) {
+      const el = document.getElementById('voice-status');
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-[11px] text-[var(--event-terracotta)] font-semibold text-center min-h-[16px] leading-snug'
+        : 'text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug';
+    }
+
+    function updateVoiceButtonUI() {
+      const btn = document.getElementById('voice-record-btn');
+      const icon = document.getElementById('voice-record-icon');
+      const label = document.getElementById('voice-record-label');
+
+      if (!SpeechRecClass) {
+        btn.disabled = true;
+        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-secondary)] font-bold text-xs flex items-center justify-center gap-2 border border-[var(--border-color)] cursor-not-allowed opacity-70';
+        icon.className = 'fa-solid fa-microphone-slash';
+        label.textContent = 'Canlı Mikrofon Desteklenmiyor';
+        return;
+      }
+
+      btn.disabled = false;
+      if (voiceIsListening) {
+        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--event-terracotta)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm mic-listening';
+        icon.className = 'fa-solid fa-stop';
+        label.textContent = 'Dinleniyor... (Durdur)';
+      } else {
+        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm';
+        icon.className = 'fa-solid fa-microphone';
+        label.textContent = 'Dinlemeyi Başlat';
+      }
+    }
+
+    function startVoiceRecognitionSession() {
+      if (!SpeechRecClass) return;
+
+      const textarea = document.getElementById('voice-transcript');
+      voiceBaseText = textarea.value.trim();
+
+      try {
+        voiceRecognition = new SpeechRecClass();
+      } catch (e) {
+        voiceShouldRestart = false;
+        voiceIsListening = false;
+        updateVoiceButtonUI();
+        setVoiceStatus('Mikrofon başlatılamadı. Klavye diktesini kullanabilirsiniz.', true);
+        return;
+      }
+
+      voiceRecognition.lang = 'tr-TR';
+      voiceRecognition.interimResults = true;
+      voiceRecognition.maxAlternatives = 1;
+      try { voiceRecognition.continuous = true; } catch (e) {}
+
+      voiceLastStartAt = Date.now();
+
+      voiceRecognition.onstart = () => {
+        voiceIsListening = true;
+        updateVoiceButtonUI();
+        setVoiceStatus('Dinliyorum... Sırayla söyleyin.');
+      };
+
+      voiceRecognition.onresult = (event) => {
+        voiceRapidEndCount = 0;
+        let sessionFinal = '';
+        let sessionInterim = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+          if (!text) continue;
+          if (res.isFinal) {
+            sessionFinal += (sessionFinal ? ' ' : '') + text;
+          } else {
+            sessionInterim += (sessionInterim ? ' ' : '') + text;
+          }
+        }
+        const combined = [voiceBaseText, sessionFinal].filter(Boolean).join(' ');
+        if (textarea.value !== combined) {
+          textarea.value = combined;
+          updateVoicePreview();
+        }
+        if (sessionInterim) {
+          setVoiceStatus(`Duyuluyor: "${sessionInterim}"`);
+        } else {
+          setVoiceStatus('Dinliyorum... Sırayla söyleyin.');
+        }
+      };
+
+      voiceRecognition.onerror = (event) => {
+        const err = event.error || 'unknown';
+        if (err === 'no-speech') {
+          setVoiceStatus('Ses algılanmadı, konuşmaya devam edebilirsiniz.');
+          return;
+        }
+        if (err === 'aborted') {
+          return;
+        }
+        voiceShouldRestart = false;
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          setVoiceStatus('Mikrofon izni reddedildi veya bu görünümde engelli. Metin kutusundan yazabilir/dikte edebilirsiniz.', true);
+        } else if (err === 'audio-capture') {
+          setVoiceStatus('Mikrofon bulunamadı.', true);
+        } else if (err === 'network') {
+          setVoiceStatus('Ses tanıma servisine ulaşılamadı (internet bağlantısı gerekir).', true);
+        } else {
+          setVoiceStatus(`Mikrofon hatası (${err}). Metin kutusundan devam edebilirsiniz.`, true);
+        }
+      };
+
+      voiceRecognition.onend = () => {
+        voiceIsListening = false;
+        const elapsed = Date.now() - voiceLastStartAt;
+        if (voiceShouldRestart) {
+          if (elapsed < 700) {
+            voiceRapidEndCount++;
+          } else {
+            voiceRapidEndCount = 0;
+          }
+          if (voiceRapidEndCount >= 3) {
+            voiceShouldRestart = false;
+            updateVoiceButtonUI();
+            setVoiceStatus('Mikrofon bu tarayıcıda sürekli açık kalamadı. Klavye diktesini kullanabilirsiniz.', true);
+            return;
+          }
+          voiceRestartTimer = setTimeout(() => {
+            if (voiceShouldRestart) startVoiceRecognitionSession();
+          }, 250);
+          return;
+        }
+        updateVoiceButtonUI();
+      };
+
+      try {
+        voiceRecognition.start();
+        voiceIsListening = true;
+        updateVoiceButtonUI();
+      } catch (e) {
+        voiceShouldRestart = false;
+        voiceIsListening = false;
+        updateVoiceButtonUI();
+        setVoiceStatus('Mikrofon başlatılamadı. Tekrar deneyin veya klavye diktesini kullanın.', true);
+      }
+    }
+
+    function stopVoiceRecording() {
+      voiceShouldRestart = false;
+      if (voiceRestartTimer) {
+        clearTimeout(voiceRestartTimer);
+        voiceRestartTimer = null;
+      }
+      if (voiceRecognition) {
+        try { voiceRecognition.stop(); } catch (e) {}
+        voiceRecognition = null;
+      }
+      voiceIsListening = false;
+      updateVoiceButtonUI();
+    }
+
+    function toggleVoiceRecording() {
+      if (!SpeechRecClass) return;
+      if (voiceIsListening || voiceShouldRestart) {
+        stopVoiceRecording();
+        setVoiceStatus('Dinleme durduruldu. Kontrol edip kaydedebilirsiniz.');
+      } else {
+        voiceShouldRestart = true;
+        voiceRapidEndCount = 0;
+        startVoiceRecognitionSession();
+      }
+    }
+
+    function onVoiceTextareaInput() {
+      if (voiceIsListening) stopVoiceRecording();
+      updateVoicePreview();
+    }
+
+    function appendVoiceToken(word) {
+      if (voiceIsListening) stopVoiceRecording();
+      const textarea = document.getElementById('voice-transcript');
+      const cur = textarea.value.trim();
+      textarea.value = cur ? `${cur} ${word}` : word;
+      updateVoicePreview();
+    }
+
+    function undoLastVoiceToken() {
+      if (voiceIsListening) stopVoiceRecording();
+      const textarea = document.getElementById('voice-transcript');
+      const parts = textarea.value.trim().split(/\s+/).filter(Boolean);
+      parts.pop();
+      textarea.value = parts.join(' ');
+      updateVoicePreview();
+    }
+
+    function clearVoiceInput() {
+      if (voiceIsListening) stopVoiceRecording();
+      document.getElementById('voice-transcript').value = '';
+      setVoiceStatus(SpeechRecClass ? 'Temizlendi. Tekrar başlatabilirsiniz.' : 'Temizlendi.');
+      updateVoicePreview();
+    }
+
+    function updateVoicePreview() {
+      const startIndex = parseInt(document.getElementById('voice-start-date').value, 10) || 0;
+      const rawText = document.getElementById('voice-transcript').value;
+      const { actions, unknownTokens } = parseVoiceInput(rawText);
+
+      const unknownEl = document.getElementById('voice-unknown-warning');
+      if (unknownTokens.length > 0) {
+        const shown = unknownTokens.slice(0, 6).map(t => `"${t}"`).join(', ');
+        unknownEl.textContent = `Anlaşılmayan kelime: ${shown}. Günlerin kaymaması için lütfen kontrol edin.`;
+        unknownEl.classList.remove('hidden');
+      } else {
+        unknownEl.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('voice-preview-list');
+      listEl.innerHTML = '';
+      voicePendingUpdates = {};
+
+      const maxSlots = Math.max(0, voicePeriodDays.length - startIndex);
+      const overflowCount = Math.max(0, actions.length - maxSlots);
+      const effectiveCount = Math.min(actions.length, maxSlots);
+
+      let newCount = 0;
+      let changedCount = 0;
+      let sameCount = 0;
+
+      for (let i = 0; i < effectiveCount; i++) {
+        const day = voicePeriodDays[startIndex + i];
+        const newShift = actions[i];
+        const oldShift = shiftData[currentProfile]?.[day.dateKey] || 'bos';
+        const dt = day.dateObj;
+        const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
+        const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
+
+        const row = document.createElement('div');
+
+        if (newShift === 'atla') {
+          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 border border-[var(--border-color)] text-[11px] opacity-70';
+          row.innerHTML = `
+            <span class="font-semibold text-[var(--text-secondary)]">${dateLabel}</span>
+            <span class="text-[var(--text-secondary)] font-medium">Atlandı</span>
+          `;
+        } else if (newShift === oldShift) {
+          sameCount++;
+          const label = shiftTypes[oldShift]?.label || 'Boş';
+          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[11px] opacity-70';
+          row.innerHTML = `
+            <span class="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">${dateLabel}${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not korunur"></span>' : ''}</span>
+            <span class="text-[var(--text-secondary)] font-medium">${label} (aynı)</span>
+          `;
+        } else {
+          voicePendingUpdates[day.dateKey] = newShift;
+          const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
+          const newLabel = shiftTypes[newShift]?.label || 'Boş';
+          const isNewFromEmpty = oldShift === 'bos';
+          if (isNewFromEmpty) newCount++;
+          else changedCount++;
+
+          row.className = isNewFromEmpty
+            ? 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/40 text-[11px]'
+            : 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--event-terracotta-bg)] border border-[var(--event-terracotta)]/35 text-[11px]';
+
+          row.innerHTML = `
+            <span class="font-bold text-[var(--text-primary)] flex items-center gap-1.5">${dateLabel}${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not korunur"></span>' : ''}</span>
+            <span class="font-bold ${isNewFromEmpty ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--event-terracotta)]'}">${oldLabel} → ${newLabel}</span>
+          `;
+        }
+
+        listEl.appendChild(row);
+      }
+
+      if (effectiveCount === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-[var(--text-secondary)] text-center py-3 bg-[var(--cal-beige)]/50 rounded-2xl border border-dashed border-[var(--border-color)]">Henüz gün eşleşmedi. Konuşun veya alttaki butonlara dokunun.</div>`;
+      } else if (overflowCount > 0) {
+        const note = document.createElement('div');
+        note.className = 'text-[11px] text-[var(--event-terracotta)] text-center py-1 font-semibold';
+        note.textContent = `Dönem sonu aşıldı (${overflowCount} fazla giriş yok sayıldı).`;
+        listEl.appendChild(note);
+      }
+
+      const totalChanges = newCount + changedCount;
+      const summaryEl = document.getElementById('voice-summary');
+      const nextDayIndex = startIndex + actions.length;
+      const nextDayText = nextDayIndex < voicePeriodDays.length
+        ? `Sıradaki: ${voicePeriodDays[nextDayIndex].dateObj.getDate()} ${MONTHS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getMonth()]} ${DAYS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getDay()]}`
+        : 'Dönem tamamlandı';
+
+      const parts = [`${effectiveCount}/${maxSlots} gün`];
+      if (newCount > 0) parts.push(`${newCount} yeni`);
+      if (changedCount > 0) parts.push(`${changedCount} değişecek`);
+      if (sameCount > 0) parts.push(`${sameCount} aynı`);
+
+      summaryEl.innerHTML = `<span>${parts.join(' • ')}</span><span class="text-[var(--nav-sage-dark)]">${nextDayText}</span>`;
+
+      const saveBtn = document.getElementById('voice-save-btn');
+      saveBtn.disabled = totalChanges === 0;
+      saveBtn.textContent = totalChanges > 0 ? `Kaydet (${totalChanges} gün)` : 'Kaydet';
+    }
+
+    function applyVoiceChanges() {
+      const keys = Object.keys(voicePendingUpdates);
+      if (keys.length === 0) return;
+
+      const updates = {};
+      keys.forEach(dateKey => {
+        const val = voicePendingUpdates[dateKey];
+        updates[`shifts/${currentProfile}/${dateKey}`] = val === 'bos' ? null : val;
+      });
+
+      db.update(updates).then(() => {
+        closeVoiceModal();
+        showToast(`${keys.length} gün güncellendi.`, 'check');
+      }).catch(() => {
+        setVoiceStatus('Kaydetme başarısız oldu. İnternet bağlantınızı kontrol edin.', true);
+      });
+    }
+
+    // ==================== GÜN MODALI & NOTLAR ====================
+    function openModalForDate(day, holidayObj) {
+      const dObj = day.fullDateObj;
+      document.getElementById('modal-date-title').innerText = `${dObj.getDate()} ${MONTHS_LONG[dObj.getMonth()]} ${dObj.getFullYear()} ${DAYS_LONG[dObj.getDay()]}`;
 
       const holidaySubtitle = document.getElementById('modal-holiday-subtitle');
       if (holidayObj) {
@@ -763,9 +1319,7 @@
 
     function selectShift(type) {
       if (!selectedDateKey || isLocked) return;
-      const yol = `shifts/${currentProfile}/${selectedDateKey}`;
-      const istek = type === 'bos' ? nobetSil(yol) : nobetYaz(yol, type);
-      istek.then(verileriYukle).catch(() => {});
+      db.child(`shifts/${currentProfile}/${selectedDateKey}`).set(type === 'bos' ? null : type);
       closeModal();
     }
 
@@ -779,27 +1333,20 @@
 
       if (isCommon) {
         const updates = {};
-        updates[`notes/mustafa/${selectedDateKey}/${nobetAnahtar()}`] = noteText;
-        updates[`notes/simay/${selectedDateKey}/${nobetAnahtar()}`] = noteText;
+        const newKeyMustafa = db.child(`notes/mustafa/${selectedDateKey}`).push().key;
+        const newKeySimay = db.child(`notes/simay/${selectedDateKey}`).push().key;
 
-        // REST PATCH ile birden fazla yolu tek istekte guncelle.
-        const r = fetch(`${NOBET_KOK}.json`, {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(updates)
-        }).then((res) => { if (!res.ok) throw new Error('Not yazilamadi: ' + res.status); });
+        updates[`notes/mustafa/${selectedDateKey}/${newKeyMustafa}`] = noteText;
+        updates[`notes/simay/${selectedDateKey}/${newKeySimay}`] = noteText;
 
-        r.then(() => {
+        db.update(updates).then(() => {
           input.value = '';
           document.getElementById('common-note-checkbox').checked = false;
-          verileriYukle();
-        }).catch(() => {});
+        });
       } else {
-        const yol = `notes/${currentProfile}/${selectedDateKey}/${nobetAnahtar()}`;
-        nobetYaz(yol, noteText).then(() => {
+        db.child(`notes/${currentProfile}/${selectedDateKey}`).push().set(noteText).then(() => {
           input.value = '';
-          verileriYukle();
-        }).catch(() => {});
+        });
       }
     }
 
@@ -820,10 +1367,18 @@
         const text = dayNotes[noteId];
         const noteItem = document.createElement('div');
         noteItem.className = "flex justify-between items-center bg-[var(--cal-beige)] py-2 px-3 rounded-2xl text-xs border border-[var(--border-color)]";
-        noteItem.innerHTML = `
-          <span class="text-[var(--text-primary)] break-all flex-1 mr-2">${text}</span>
-          <button onclick="confirmDeleteNote('${noteId}')" class="bg-transparent border-none text-[var(--event-terracotta)] font-bold hover:opacity-80 cursor-pointer p-1">Sil</button>
-        `;
+
+        const span = document.createElement('span');
+        span.className = "text-[var(--text-primary)] break-all flex-1 mr-2";
+        span.textContent = text;
+
+        const btn = document.createElement('button');
+        btn.className = "bg-transparent border-none text-[var(--event-terracotta)] font-bold hover:opacity-80 cursor-pointer p-1";
+        btn.textContent = "Sil";
+        btn.onclick = () => confirmDeleteNote(noteId);
+
+        noteItem.appendChild(span);
+        noteItem.appendChild(btn);
         container.appendChild(noteItem);
       });
     }
@@ -842,12 +1397,10 @@
 
     function executeDeleteNote() {
       if (!selectedDateKey || !pendingDeleteNoteKey) return;
-      const yol = `notes/${currentProfile}/${selectedDateKey}/${pendingDeleteNoteKey}`;
-      nobetSil(yol).then(() => {
+      db.child(`notes/${currentProfile}/${selectedDateKey}/${pendingDeleteNoteKey}`).remove().then(() => {
         closeDeleteConfirmModal();
         renderModalNotes();
-        verileriYukle();
-      }).catch(() => {});
+      });
     }
 
     function closeModal() {
@@ -862,37 +1415,18 @@
       }
     }
 
-    // Giris tamamlandiktan sonra verileri yukle (fb-auth fetch'e token ekler).
-    async function verileriYukle() {
-      try {
-        const [shifts, notes] = await Promise.all([
-          nobetOku('shifts'),
-          nobetOku('notes')
-        ]);
-        shiftData = shifts || { mustafa: {}, simay: {} };
-        notesData = notes || { mustafa: {}, simay: {} };
-        renderContent();
-        if (selectedDateKey) renderModalNotes();
-      } catch (e) {
-        console.error('Nobet verisi yuklenemedi:', e);
+    db.child('shifts').on('value', (snapshot) => {
+      shiftData = snapshot.val() || { mustafa: {}, simay: {} };
+      renderContent();
+    });
+
+    db.child('notes').on('value', (snapshot) => {
+      notesData = snapshot.val() || { mustafa: {}, simay: {} };
+      renderContent();
+      if (selectedDateKey) {
+        renderModalNotes();
       }
-    }
-
-    function verilereAboneOl() {
-      verileriYukle();
-      // Diger cihazdaki degisiklikleri periyodik olarak al.
-      setInterval(verileriYukle, 20000);
-      window.addEventListener('focus', verileriYukle);
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) verileriYukle();
-      });
-    }
-
-    if (window.fbHazir) {
-      window.fbHazir.then(verilereAboneOl);
-    } else {
-      verilereAboneOl();
-    }
+    });
 
     window.onload = function() {
       updateTabStyles();
