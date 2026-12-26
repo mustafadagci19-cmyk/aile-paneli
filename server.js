@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { probeStream, DEFAULT_UA } from './lib/probe.mjs';
+import { probeStream, safeFetch, UnsafeUrlError, DEFAULT_UA } from './lib/probe.mjs';
 import { parseM3U, toChannels } from './lib/m3u.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -12,13 +12,28 @@ const HOST = process.env.HOST || '0.0.0.0';
 app.disable('x-powered-by');
 app.use(express.json({ limit: '12mb' }));
 
-// Statik dosyalar
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/data', express.static(path.join(__dirname, 'data')));
-// hls.js'i CDN yerine yerelden sun (internet olmadan da calisir)
-app.use('/vendor/hls', express.static(path.join(__dirname, 'node_modules/hls.js/dist')));
+// Yerel gelistirmede tum paneli ve /tv/ altini sun (sunucu dosyalarini gizle)
+if (!process.env.VERCEL) {
+  const BLOCKED_LOCAL = /^\/(?:api|lib|scripts|bildirim|node_modules)(?:\/|$)|^\/(?:server\.js|package(?:-lock)?\.json|baslat\.bat|README\.md|\.(?:gitignore|vercelignore))$/i;
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    if (BLOCKED_LOCAL.test(req.path)) return res.status(404).send('Not found');
+    next();
+  });
+  app.use(express.static(__dirname));
+  app.use('/tv/vendor/hls', express.static(path.join(__dirname, 'node_modules/hls.js/dist')));
+}
 
 const PROXY = '/api/proxy';
+const ALLOWED_ORIGIN_RE = /^https:\/\/aile-paneli\.vercel\.app$|^https:\/\/aile-paneli-tv\.onrender\.com$|^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;
+
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && ALLOWED_ORIGIN_RE.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+}
 
 /* ---------------------------- yardimcilar ---------------------------- */
 
@@ -69,9 +84,9 @@ function rewritePlaylist(text, base, h) {
 const M3U8_RE = /https?:\/\/[^\s"'`<>\\)]+?\.m3u8[^\s"'`<>\\)]*/gi;
 
 async function resolvePage(pageUrl) {
-  const r = await fetch(pageUrl, {
+  const r = await safeFetch(pageUrl, {
     headers: { 'User-Agent': DEFAULT_UA, 'Accept-Language': 'tr,en;q=0.8', Accept: 'text/html,*/*' },
-    redirect: 'follow',
+    timeoutMs: 15000,
   });
   const html = await r.text();
   const found = [...html.matchAll(M3U8_RE)].map((m) => m[0].replace(/&amp;/g, '&'));
@@ -109,7 +124,8 @@ app.get('/api/proxy', async (req, res) => {
     try {
       raw = await resolvePage(pageParam);
     } catch (e) {
-      return res.status(502).type('text/plain').send('Sayfa cozulemedi: ' + (e?.message || e));
+      const status = e instanceof UnsafeUrlError ? 403 : 502;
+      return res.status(status).type('text/plain').send('Sayfa cozulemedi: ' + (e?.message || e));
     }
     if (!raw) return res.status(502).type('text/plain').send('Sayfada yayin adresi bulunamadi');
   }
@@ -138,14 +154,14 @@ app.get('/api/proxy', async (req, res) => {
   if (req.headers.range) headers.Range = req.headers.range;
 
   try {
-    let upstream = await fetch(target, { headers, redirect: 'follow' });
+    let upstream = await safeFetch(target.toString(), { headers, timeoutMs: 25000 });
 
     // 401/403 -> kaynagin kendi adresini Referer/Origin yaparak tekrar dene
     if ((upstream.status === 401 || upstream.status === 403) && !extra.Referer && !extra.referer) {
-      const o = target.origin;
-      upstream = await fetch(target, {
+      const o = new URL(upstream.url || target.toString()).origin;
+      upstream = await safeFetch(target.toString(), {
         headers: { ...headers, Referer: o + '/', Origin: o },
-        redirect: 'follow',
+        timeoutMs: 25000,
       });
     }
 
@@ -154,7 +170,7 @@ app.get('/api/proxy', async (req, res) => {
     const looksPlaylist =
       ct.includes('mpegurl') || /\.m3u8?(\?|#|$)/i.test(finalUrl) || /\.m3u8?$/i.test(target.pathname);
 
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    applyCors(req, res);
     res.setHeader('Cache-Control', 'no-store');
 
     if (looksPlaylist) {
@@ -181,8 +197,9 @@ app.get('/api/proxy', async (req, res) => {
     }
     res.end(Buffer.from(await upstream.arrayBuffer()));
   } catch (err) {
+    const status = err instanceof UnsafeUrlError ? 403 : 502;
     res
-      .status(502)
+      .status(status)
       .type('text/plain')
       .send('Proxy hatasi: ' + (err && err.message ? err.message : String(err)));
   }
@@ -201,7 +218,8 @@ app.get('/api/resolve', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, url });
   } catch (e) {
-    res.status(502).json({ ok: false, text: 'Sayfa cozulemedi: ' + (e?.message || e) });
+    const status = e instanceof UnsafeUrlError ? 403 : 502;
+    res.status(status).json({ ok: false, text: 'Sayfa cozulemedi: ' + (e?.message || e) });
   }
 });
 
@@ -213,7 +231,8 @@ app.get('/api/probe', async (req, res) => {
   if (pageParam && /^https?:\/\//i.test(pageParam)) {
     try {
       raw = await resolvePage(pageParam);
-    } catch {
+    } catch (e) {
+      if (e instanceof UnsafeUrlError) return res.status(403).json({ ok: false, reason: 'blocked', text: e.message });
       raw = null;
     }
     if (!raw) return res.json({ ok: false, reason: 'notfound', text: 'Sayfada yayin adresi bulunamadi.' });
@@ -229,7 +248,12 @@ app.post('/api/probe-batch', async (req, res) => {
   const results = await mapPool(items, 8, async (it) => {
     let url = it.url;
     if (it.resolve && /^https?:\/\//i.test(it.resolve)) {
-      try { url = await resolvePage(it.resolve); } catch { url = null; }
+      try {
+        url = await resolvePage(it.resolve);
+      } catch (e) {
+        if (e instanceof UnsafeUrlError) return { id: it.id, ok: false, reason: 'blocked', text: e.message };
+        url = null;
+      }
     }
     const r = url
       ? await probeStream(url, { headers: it.headers || {}, timeoutMs: 25000 })
@@ -250,14 +274,15 @@ async function loadPlaylist(req, res) {
     if (typeof content === 'string' && content.includes('#EXTM3U')) {
       text = content;
     } else if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
-      const r = await fetch(url, { headers: { 'User-Agent': DEFAULT_UA, Accept: '*/*' }, redirect: 'follow' });
+      const r = await safeFetch(url, { headers: { Accept: '*/*' }, timeoutMs: 20000 });
       if (!r.ok) return res.status(502).json({ error: `Liste indirilemedi (HTTP ${r.status}).` });
       text = await r.text();
     } else {
       return res.status(400).json({ error: 'Bir liste URL\u2019si veya m3u icerigi gerekli.' });
     }
   } catch (e) {
-    return res.status(502).json({ error: 'Liste alinamadi: ' + (e?.message || e) });
+    const status = e instanceof UnsafeUrlError ? 403 : 502;
+    return res.status(status).json({ error: 'Liste alinamadi: ' + (e?.message || e) });
   }
 
   if (!text.includes('#EXTM3U')) return res.status(400).json({ error: 'Gecerli bir m3u listesi degil.' });
