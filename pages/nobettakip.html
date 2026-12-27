@@ -215,14 +215,19 @@
       <div class="flex flex-col gap-1.5">
         <textarea id="voice-transcript" oninput="onVoiceTextareaInput()" rows="2" placeholder="Söyledikleriniz buraya gelir veya iPhone klavye mikrofonuyla / yazarak girebilirsiniz..." class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/65 outline-none focus:border-[var(--nav-sage)] transition-all resize-none"></textarea>
 
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="appendVoiceToken('gündüz')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] border border-[var(--shift-gunduz-border)] text-[11px] font-semibold hover:brightness-95">+ Gündüz</button>
-          <button onclick="appendVoiceToken('gece')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] border border-[var(--shift-gece-border)] text-[11px] font-semibold hover:brightness-95">+ Gece</button>
-          <button onclick="appendVoiceToken('boş')" class="px-2.5 py-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--cal-beige)]">+ Boş</button>
-          <button onclick="appendVoiceToken('tatil')" class="px-2.5 py-1.5 rounded-xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] border border-[var(--shift-tatil-border)] text-[11px] font-semibold hover:brightness-95">+ Tatil</button>
-          <button onclick="appendVoiceToken('atla')" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]">Atla</button>
-          <button onclick="undoLastVoiceToken()" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]">Geri Al</button>
-          <button onclick="clearVoiceInput()" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--event-terracotta)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]">Temizle</button>
+        <!-- 1. satır: vardiya ekleme -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="appendVoiceToken('gündüz')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] border border-[var(--shift-gunduz-border)] text-[11px] font-semibold hover:brightness-95">+ Gündüz</button>
+          <button onclick="appendVoiceToken('gece')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] border border-[var(--shift-gece-border)] text-[11px] font-semibold hover:brightness-95">+ Gece</button>
+          <button onclick="appendVoiceToken('boş')" class="px-1.5 py-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--cal-beige)]">+ Boş</button>
+          <button onclick="appendVoiceToken('tatil')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] border border-[var(--shift-tatil-border)] text-[11px] font-semibold hover:brightness-95">+ Tatil</button>
+        </div>
+
+        <!-- 2. satır: islem butonlari (ayri grup) -->
+        <div class="grid grid-cols-3 gap-1.5 border-t border-[var(--border-color)] pt-2 mt-0.5">
+          <button onclick="appendVoiceToken('atla')" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-forward mr-1 text-[9px]"></i>Atla</button>
+          <button onclick="undoLastVoiceToken()" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-primary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-rotate-left mr-1 text-[9px]"></i>Geri Al</button>
+          <button onclick="clearVoiceInput()" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--event-terracotta)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]"><i class="fa-solid fa-trash-can mr-1 text-[9px]"></i>Temizle</button>
         </div>
       </div>
 
