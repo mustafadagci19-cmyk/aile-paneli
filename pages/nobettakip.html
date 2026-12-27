@@ -1559,6 +1559,7 @@
       shiftsRef.on('value', (snapshot) => {
         shiftData = snapshot.val() || { mustafa: {}, simay: {} };
         renderContent();
+        if (document.getElementById('voice-modal')?.style.display === 'flex') updateVoicePreview();
       }, (err) => {
         console.error('Firebase vardiya okuma hatası:', err);
       });
