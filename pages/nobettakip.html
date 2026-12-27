@@ -199,7 +199,7 @@
         <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-[var(--text-secondary)] px-0.5">
           <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
         </div>
-        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(64px, auto);"></div>
+        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(58px, auto);"></div>
       </div>
 
       <!-- Özet Bilgisi -->
@@ -1247,20 +1247,33 @@
       };
       const durumYazi = { yeni: 'yeni', degis: 'değiş', ayni: 'aynı', atla: 'atla' };
 
-      if (effectiveCount > 0) {
-        // Takvim hizalamasi: ilk gunun gercek hafta gunune bos hucreler ekle (Pzt=0)
-        const ilkHaftaGunu = (voicePeriodDays[startIndex].dateObj.getDay() + 6) % 7;
-        for (let b = 0; b < ilkHaftaGunu; b++) {
-          const bosluk = document.createElement('div');
-          listEl.appendChild(bosluk);
-        }
-      }
+      // Secilen baslangic tarihinden donem sonuna kadar tam takvim ciz (Pzt=0 hizalamasi)
+      const ilkHaftaGunu = maxSlots > 0 ? (voicePeriodDays[startIndex].dateObj.getDay() + 6) % 7 : 0;
+      const toplamGun = ilkHaftaGunu + maxSlots;
+      const toplamHucre = Math.ceil(toplamGun / 7) * 7;
 
-      for (let i = 0; i < effectiveCount; i++) {
+      for (let k = 0; k < toplamHucre; k++) {
+        if (k < ilkHaftaGunu || k >= toplamGun) {
+          listEl.appendChild(document.createElement('div'));
+          continue;
+        }
+
+        const i = k - ilkHaftaGunu;
         const day = voicePeriodDays[startIndex + i];
+        const dt = day.dateObj;
+
+        if (i >= effectiveCount) {
+          // Eklenmemis gun: bos takvim hucresi
+          const bosHucre = document.createElement('div');
+          bosHucre.className = 'relative rounded-xl p-1 text-center h-[58px] box-border border border-dashed border-[var(--border-color)] bg-[var(--cal-beige)]/30 opacity-55';
+          bosHucre.title = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}: ek yok`;
+          bosHucre.innerHTML = `<div class="flex justify-end leading-none"><span class="text-[11px] font-bold text-[var(--text-secondary)]">${dt.getDate()}</span></div>`;
+          listEl.appendChild(bosHucre);
+          continue;
+        }
+
         const newShift = actions[i];
         const oldShift = shiftData[currentProfile]?.[day.dateKey] || 'bos';
-        const dt = day.dateObj;
         const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
         const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
         const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
@@ -1281,7 +1294,7 @@
         const gosterilecek = newShift === 'atla' ? oldShift : newShift;
         const shiftBilgisi = shiftTypes[gosterilecek] || shiftTypes.bos;
         const hucre = document.createElement('div');
-        hucre.className = `relative rounded-xl p-1 text-center flex flex-col justify-between h-[64px] box-border overflow-hidden border ${hucreTint[newShift] || hucreTint.bos}`;
+        hucre.className = `relative rounded-xl p-1 text-center flex flex-col justify-between h-[58px] box-border overflow-hidden border ${hucreTint[newShift] || hucreTint.bos}`;
         hucre.title = newShift === 'atla'
           ? `${dateLabel}: Atlandı (${oldLabel} korunur)`
           : `${dateLabel}: ${oldLabel} → ${newLabel}${hasNotes ? ' • Not korunur' : ''}`;
@@ -1299,7 +1312,7 @@
             <span class="text-[11px] font-bold ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-primary)]'}">${dt.getDate()}</span>
           </div>
           <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 ${gosterilecek === 'bos' ? 'opacity-50' : ''}">
-            ${vardiyaIkonu(gosterilecek, 16)}
+            ${vardiyaIkonu(gosterilecek, 15)}
             <span class="text-[8px] ${shiftBilgisi.renk} font-bold tracking-tighter leading-none truncate max-w-full">${newShift === 'atla' ? 'Atla' : shiftBilgisi.label}</span>
           </div>
           <span class="text-[7px] font-bold leading-none truncate ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : durum === 'degis' ? 'text-[var(--event-terracotta)]' : 'text-[var(--text-secondary)]'}">${durumYazi[durum]}</span>
@@ -1308,9 +1321,7 @@
         listEl.appendChild(hucre);
       }
 
-      if (effectiveCount === 0) {
-        listEl.innerHTML = `<div class="col-span-7 text-[11px] text-[var(--text-secondary)] text-center py-3 bg-[var(--cal-beige)]/50 rounded-2xl border border-dashed border-[var(--border-color)]">Henüz gün eşleşmedi. Konuşun veya alttaki butonlara dokunun.</div>`;
-      } else if (overflowCount > 0) {
+      if (overflowCount > 0) {
         const note = document.createElement('div');
         note.className = 'col-span-7 text-[11px] text-[var(--event-terracotta)] text-center py-1 font-semibold';
         note.textContent = `Dönem sonu aşıldı (${overflowCount} fazla giriş yok sayıldı).`;
