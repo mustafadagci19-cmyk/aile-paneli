@@ -45,6 +45,8 @@
   const FB_ROOT = 'https://dagci-ailesi-default-rtdb.firebaseio.com/TVKanallari';
   const FB_LIST = FB_ROOT + '.json';
   const fbItem = (id) => FB_ROOT + '/' + encodeURIComponent(id) + '.json';
+  // Yayin/proxy istekleri Render Free'ye gider; sayfa ve Firebase oturumu Vercel'de kalir.
+  const API = 'https://aile-paneli-tv.onrender.com';
 
   const state = {
     base: [],
@@ -68,8 +70,8 @@
 
   function proxyUrl(ch) {
     let u = ch.resolve
-      ? '/api/proxy?page=' + encodeURIComponent(ch.resolve)
-      : '/api/proxy?url=' + encodeURIComponent(ch.url);
+      ? API + '/api/proxy?page=' + encodeURIComponent(ch.resolve)
+      : API + '/api/proxy?url=' + encodeURIComponent(ch.url);
     if (ch.headers && Object.keys(ch.headers).length) u += '&h=' + b64url(JSON.stringify(ch.headers));
     return u;
   }
@@ -372,9 +374,9 @@
     // Token'li sayfalarda (orn. NOW) her denemede yeni adres cikar.
     if (ch.resolve) {
       try {
-        const r = await fetch('/api/resolve?page=' + encodeURIComponent(ch.resolve));
+        const r = await fetch(API + '/api/resolve?page=' + encodeURIComponent(ch.resolve));
         const d = await r.json();
-        if (d.ok && d.url) return '/api/proxy?url=' + encodeURIComponent(d.url) + headerSuffix(ch);
+        if (d.ok && d.url) return API + '/api/proxy?url=' + encodeURIComponent(d.url) + headerSuffix(ch);
       } catch {
         /* proxy yine de sayfayi cozecek */
       }
@@ -383,7 +385,7 @@
     // Yedek adres listesi varsa siradakine gec.
     if (Array.isArray(ch.urls) && ch.urls.length > 1) {
       ch._urlIdx = ((ch._urlIdx || 0) + 1) % ch.urls.length;
-      return '/api/proxy?url=' + encodeURIComponent(ch.urls[ch._urlIdx]) + headerSuffix(ch);
+      return API + '/api/proxy?url=' + encodeURIComponent(ch.urls[ch._urlIdx]) + headerSuffix(ch);
     }
     // Ayni adresi cache-bust ile tekrar dene.
     return proxyUrl(ch) + '&r=' + Date.now().toString(36);
@@ -537,8 +539,8 @@
         return;
       }
       let u = ch.resolve
-        ? '/api/probe?page=' + encodeURIComponent(ch.resolve)
-        : '/api/probe?url=' + encodeURIComponent(ch.url);
+        ? API + '/api/probe?page=' + encodeURIComponent(ch.resolve)
+        : API + '/api/probe?url=' + encodeURIComponent(ch.url);
       if (ch.headers && Object.keys(ch.headers).length) u += '&h=' + b64url(JSON.stringify(ch.headers));
       const r = await fetch(u);
       const d = await r.json();
@@ -596,7 +598,7 @@
   /** Tek kanal ekler; yayın doğrulanır, sonra kullanıcıya kanal adı sorulur. */
   async function addSingle(url, givenName) {
     if (!/^https?:\/\//i.test(url)) throw new Error('Adres http/https ile başlamalı.');
-    const pr = await fetch('/api/probe?url=' + encodeURIComponent(url));
+    const pr = await fetch(API + '/api/probe?url=' + encodeURIComponent(url));
     const result = await pr.json();
     if (!result.ok) throw new Error('Yayın çalışmıyor: ' + (result.text || 'bilinmeyen hata'));
 
@@ -624,7 +626,7 @@
   }
 
   async function importList(body) {
-    const res = await fetch('/api/playlist', {
+    const res = await fetch(API + '/api/playlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -710,7 +712,7 @@
       const items = channels
         .filter((c) => !c.youtube)
         .map((c) => ({ id: c.id, url: c.url, resolve: c.resolve, headers: c.headers }));
-      const res = await fetch('/api/probe-batch', {
+      const res = await fetch(API + '/api/probe-batch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items }),

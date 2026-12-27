@@ -31,9 +31,19 @@ function applyCors(req, res) {
   const origin = req.headers.origin;
   if (typeof origin === 'string' && ALLOWED_ORIGIN_RE.test(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Expose-Headers', 'content-length, content-range, accept-ranges, etag, last-modified');
     res.setHeader('Vary', 'Origin');
   }
 }
+
+// Vercel'deki TV sayfasi Render'a cross-origin istek atar: tum /api yollarinda CORS.
+app.use('/api', applyCors);
+app.options('/api/*', (req, res) => {
+  applyCors(req, res);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range');
+  res.status(204).end();
+});
 
 /* ---------------------------- yardimcilar ---------------------------- */
 
@@ -170,7 +180,6 @@ app.get('/api/proxy', async (req, res) => {
     const looksPlaylist =
       ct.includes('mpegurl') || /\.m3u8?(\?|#|$)/i.test(finalUrl) || /\.m3u8?$/i.test(target.pathname);
 
-    applyCors(req, res);
     res.setHeader('Cache-Control', 'no-store');
 
     if (looksPlaylist) {

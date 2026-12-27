@@ -2640,10 +2640,10 @@
       // Yeni uygulama eklemek: pages/ klasörüne html koy,
       // aşağıdaki UYGULAMALAR listesine { ad, baslik, dosya } ekle.
       // ===========================================================
-      // TV artık Render Free'de (Vercel Fast Origin Transfer sınırını aşmasın diye)
-      const TV_ADRESI = 'https://aile-paneli-tv.onrender.com/tv/';
+      // TV sayfası Vercel'de kalır (Firebase oturumu aynı domain'de, şifre sormaz);
+      // ağır yayın/proxy istekleri Render Free'ye gider.
       // Panel açılır açılmaz Render'ı sessizce uyandır; TV'ye tıklayana kadar hazır olsun.
-      fetch(TV_ADRESI, { mode: 'no-cors' }).catch(() => {});
+      fetch('https://aile-paneli-tv.onrender.com/tv/', { mode: 'no-cors' }).catch(() => {});
 
       const UYGULAMALAR = {
         'Alışveriş Listesi': { ad: 'alisveris', baslik: 'Alışveriş Listesi', dosya: 'pages/alisveris.html' },
@@ -2652,7 +2652,7 @@
         'Klinik Ayarlar':    { ad: 'klinikayarlar', baslik: 'Klinik Ayarlar', dosya: 'pages/klinikayarlar.html' },
         'Ecza Dolabı':       { ad: 'ecza',      baslik: 'Ecza Dolabı',       dosya: 'pages/ecza.html' },
         'Sinema Kutusu':     { ad: 'sinema',    baslik: 'Sinema Kutusu',     dosya: 'pages/sinema.html' },
-        'Televizyon':        { ad: 'televizyon',baslik: 'Televizyon',        dosya: TV_ADRESI },
+        'Televizyon':        { ad: 'televizyon',baslik: 'Televizyon',        dosya: 'tv/' },
         'Nöbet Takip':       { ad: 'nobettakip',baslik: 'Nöbet Takip',       dosya: 'pages/nobettakip.html' },
         'Namaz Vakti':       { ad: 'namazvakti',baslik: 'Namaz Vakti',       dosya: 'pages/NamazVakitleri.html' },
         'Etkinlikler':       { ad: 'etkinlikler',baslik: 'Etkinlikler',      dosya: 'pages/etkinlikler.html' },
