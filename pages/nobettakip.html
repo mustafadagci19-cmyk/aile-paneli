@@ -180,22 +180,36 @@
         </button>
       </div>
 
-      <!-- Başlangıç Günü -->
-      <div class="flex items-center justify-between gap-2 bg-[var(--cal-beige)] px-3 py-2 rounded-2xl border border-[var(--border-color)]">
+      <!-- Başlangıç Günü + Dinle Butonu (tarihin sağı) -->
+      <div class="flex items-center justify-between gap-1.5 bg-[var(--cal-beige)] px-2.5 py-2 rounded-2xl border border-[var(--border-color)]">
         <label for="voice-start-date" class="text-xs font-semibold text-[var(--text-secondary)] shrink-0">Başlangıç:</label>
-        <select id="voice-start-date" onchange="updateVoicePreview()" class="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-semibold py-1.5 px-2.5 rounded-xl border border-[var(--border-color)] outline-none focus:border-[var(--nav-sage)]"></select>
+        <select id="voice-start-date" onchange="updateVoicePreview()" class="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-semibold py-1.5 px-2 rounded-xl border border-[var(--border-color)] outline-none focus:border-[var(--nav-sage)]"></select>
+        <button onclick="toggleVoiceRecording()" id="voice-record-btn" class="px-2.5 py-1.5 rounded-xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all shadow-sm">
+          <i id="voice-record-icon" class="fa-solid fa-microphone"></i>
+          <span id="voice-record-label">Dinle</span>
+        </button>
       </div>
 
-      <!-- Mikrofon Kontrolü -->
-      <div class="flex flex-col gap-1.5">
-        <button onclick="toggleVoiceRecording()" id="voice-record-btn" class="w-full py-3 px-4 rounded-2xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm">
-          <i id="voice-record-icon" class="fa-solid fa-microphone"></i>
-          <span id="voice-record-label">Dinlemeyi Başlat</span>
-        </button>
-        <div id="voice-status" class="text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug">
-          Sırayla söyleyin: "gündüz gece 2 boş tatil..."
-        </div>
+      <div id="voice-status" class="text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug">
+        Sırayla söyleyin: "gündüz gece 2 boş tatil..."
       </div>
+
+      <!-- Eşleşen Günler (tarihin altında, takvim gibi 7'li ızgara) -->
+      <div class="flex flex-col gap-1.5">
+        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-[var(--text-secondary)] px-0.5">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(64px, auto);"></div>
+      </div>
+
+      <!-- Özet Bilgisi -->
+      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5">
+        <span>0 gün hazır</span>
+        <span id="voice-next-day"></span>
+      </div>
+
+      <!-- Anlaşılmayan Kelime Uyarısı -->
+      <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
 
       <!-- Metin Kutusu (Canlı + Elle Düzeltme + iPhone Klavye Diktesi) -->
       <div class="flex flex-col gap-1.5">
@@ -211,18 +225,6 @@
           <button onclick="clearVoiceInput()" class="px-2.5 py-1.5 rounded-xl bg-[var(--cal-beige)] text-[var(--event-terracotta)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]">Temizle</button>
         </div>
       </div>
-
-      <!-- Anlaşılmayan Kelime Uyarısı -->
-      <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
-
-      <!-- Özet Bilgisi -->
-      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5">
-        <span>0 gün hazır</span>
-        <span id="voice-next-day"></span>
-      </div>
-
-      <!-- Karşılaştırmalı Önizleme Listesi -->
-      <div id="voice-preview-list" class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5"></div>
 
       <!-- Kaydet / İptal -->
       <div class="flex gap-2 pt-1">
@@ -1011,24 +1013,25 @@
       const btn = document.getElementById('voice-record-btn');
       const icon = document.getElementById('voice-record-icon');
       const label = document.getElementById('voice-record-label');
+      const taban = 'px-2.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all';
 
       if (!SpeechRecClass) {
         btn.disabled = true;
-        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-secondary)] font-bold text-xs flex items-center justify-center gap-2 border border-[var(--border-color)] cursor-not-allowed opacity-70';
+        btn.className = `${taban} bg-[var(--cal-beige)] text-[var(--text-secondary)] border border-[var(--border-color)] cursor-not-allowed opacity-70`;
         icon.className = 'fa-solid fa-microphone-slash';
-        label.textContent = 'Canlı Mikrofon Desteklenmiyor';
+        label.textContent = 'Mikrofon Yok';
         return;
       }
 
       btn.disabled = false;
       if (voiceIsListening) {
-        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--event-terracotta)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm mic-listening';
+        btn.className = `${taban} bg-[var(--event-terracotta)] text-[var(--bg-card)] shadow-sm mic-listening`;
         icon.className = 'fa-solid fa-stop';
-        label.textContent = 'Dinleniyor... (Durdur)';
+        label.textContent = 'Durdur';
       } else {
-        btn.className = 'w-full py-3 px-4 rounded-2xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm';
+        btn.className = `${taban} bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] shadow-sm`;
         icon.className = 'fa-solid fa-microphone';
-        label.textContent = 'Dinlemeyi Başlat';
+        label.textContent = 'Dinle';
       }
     }
 
@@ -1224,6 +1227,30 @@
       let changedCount = 0;
       let sameCount = 0;
 
+      const hucreTint = {
+        gunduz: 'bg-[var(--shift-gunduz)] border-[var(--shift-gunduz-border)]',
+        gece: 'bg-[var(--shift-gece)] border-[var(--shift-gece-border)]',
+        tatil: 'bg-[var(--shift-tatil)] border-[var(--shift-tatil-border)]',
+        bos: 'bg-[var(--bg-card)] border-[var(--border-color)]',
+        atla: 'bg-[var(--cal-beige)]/60 border-[var(--border-color)] opacity-70'
+      };
+      const durumRenk = {
+        yeni: 'bg-[var(--nav-sage)]',
+        degis: 'bg-[var(--event-terracotta)]',
+        ayni: 'bg-[var(--border-color)]',
+        atla: 'bg-[var(--border-color)]'
+      };
+      const durumYazi = { yeni: 'yeni', degis: 'değiş', ayni: 'aynı', atla: 'atla' };
+
+      if (effectiveCount > 0) {
+        // Takvim hizalamasi: ilk gunun gercek hafta gunune bos hucreler ekle (Pzt=0)
+        const ilkHaftaGunu = (voicePeriodDays[startIndex].dateObj.getDay() + 6) % 7;
+        for (let b = 0; b < ilkHaftaGunu; b++) {
+          const bosluk = document.createElement('div');
+          listEl.appendChild(bosluk);
+        }
+      }
+
       for (let i = 0; i < effectiveCount; i++) {
         const day = voicePeriodDays[startIndex + i];
         const newShift = actions[i];
@@ -1231,49 +1258,56 @@
         const dt = day.dateObj;
         const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
         const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
+        const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
+        const newLabel = shiftTypes[newShift]?.label || 'Boş';
 
-        const row = document.createElement('div');
-
+        let durum = 'ayni';
         if (newShift === 'atla') {
-          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 border border-[var(--border-color)] text-[11px] opacity-70';
-          row.innerHTML = `
-            <span class="font-semibold text-[var(--text-secondary)]">${dateLabel}</span>
-            <span class="text-[var(--text-secondary)] font-medium">Atlandı</span>
-          `;
+          durum = 'atla';
         } else if (newShift === oldShift) {
           sameCount++;
-          const label = shiftTypes[oldShift]?.label || 'Boş';
-          row.className = 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-[11px] opacity-70';
-          row.innerHTML = `
-            <span class="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">${dateLabel}${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not korunur"></span>' : ''}</span>
-            <span class="text-[var(--text-secondary)] font-medium">${label} (aynı)</span>
-          `;
         } else {
+          durum = oldShift === 'bos' ? 'yeni' : 'degis';
           voicePendingUpdates[day.dateKey] = newShift;
-          const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
-          const newLabel = shiftTypes[newShift]?.label || 'Boş';
-          const isNewFromEmpty = oldShift === 'bos';
-          if (isNewFromEmpty) newCount++;
+          if (durum === 'yeni') newCount++;
           else changedCount++;
-
-          row.className = isNewFromEmpty
-            ? 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--nav-sage-light)] border border-[var(--nav-sage)]/40 text-[11px]'
-            : 'flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[var(--event-terracotta-bg)] border border-[var(--event-terracotta)]/35 text-[11px]';
-
-          row.innerHTML = `
-            <span class="font-bold text-[var(--text-primary)] flex items-center gap-1.5">${dateLabel}${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not korunur"></span>' : ''}</span>
-            <span class="font-bold ${isNewFromEmpty ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--event-terracotta)]'}">${oldLabel} → ${newLabel}</span>
-          `;
         }
 
-        listEl.appendChild(row);
+        const gosterilecek = newShift === 'atla' ? oldShift : newShift;
+        const shiftBilgisi = shiftTypes[gosterilecek] || shiftTypes.bos;
+        const hucre = document.createElement('div');
+        hucre.className = `relative rounded-xl p-1 text-center flex flex-col justify-between h-[64px] box-border overflow-hidden border ${hucreTint[newShift] || hucreTint.bos}`;
+        hucre.title = newShift === 'atla'
+          ? `${dateLabel}: Atlandı (${oldLabel} korunur)`
+          : `${dateLabel}: ${oldLabel} → ${newLabel}${hasNotes ? ' • Not korunur' : ''}`;
+
+        const isaretler = durum === 'atla'
+          ? ''
+          : `<span class="w-1.5 h-1.5 rounded-full ${durumRenk[durum]}" title="${durumYazi[durum]}"></span>`;
+
+        hucre.innerHTML = `
+          <div class="flex items-start justify-between leading-none gap-0.5">
+            <span class="flex items-center gap-0.5">
+              ${isaretler}
+              ${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not var"></span>' : ''}
+            </span>
+            <span class="text-[11px] font-bold ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-primary)]'}">${dt.getDate()}</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 ${gosterilecek === 'bos' ? 'opacity-50' : ''}">
+            ${vardiyaIkonu(gosterilecek, 16)}
+            <span class="text-[8px] ${shiftBilgisi.renk} font-bold tracking-tighter leading-none truncate max-w-full">${newShift === 'atla' ? 'Atla' : shiftBilgisi.label}</span>
+          </div>
+          <span class="text-[7px] font-bold leading-none truncate ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : durum === 'degis' ? 'text-[var(--event-terracotta)]' : 'text-[var(--text-secondary)]'}">${durumYazi[durum]}</span>
+        `;
+
+        listEl.appendChild(hucre);
       }
 
       if (effectiveCount === 0) {
-        listEl.innerHTML = `<div class="text-[11px] text-[var(--text-secondary)] text-center py-3 bg-[var(--cal-beige)]/50 rounded-2xl border border-dashed border-[var(--border-color)]">Henüz gün eşleşmedi. Konuşun veya alttaki butonlara dokunun.</div>`;
+        listEl.innerHTML = `<div class="col-span-7 text-[11px] text-[var(--text-secondary)] text-center py-3 bg-[var(--cal-beige)]/50 rounded-2xl border border-dashed border-[var(--border-color)]">Henüz gün eşleşmedi. Konuşun veya alttaki butonlara dokunun.</div>`;
       } else if (overflowCount > 0) {
         const note = document.createElement('div');
-        note.className = 'text-[11px] text-[var(--event-terracotta)] text-center py-1 font-semibold';
+        note.className = 'col-span-7 text-[11px] text-[var(--event-terracotta)] text-center py-1 font-semibold';
         note.textContent = `Dönem sonu aşıldı (${overflowCount} fazla giriş yok sayıldı).`;
         listEl.appendChild(note);
       }
