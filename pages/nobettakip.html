@@ -314,36 +314,15 @@
     </div>
   </div>
 
-  <!-- Firebase Giriş Modalı -->
-  <div id="auth-modal" onclick="handleAuthBackdropClick(event)" class="hidden fixed inset-0 bg-[var(--text-primary)]/45 backdrop-blur-sm z-[80] justify-center items-center p-4 box-border">
-    <form onsubmit="submitAuthLogin(event)" class="bg-[var(--bg-card)] w-full max-w-xs rounded-3xl p-5 shadow-2xl border border-[var(--border-color)] flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="font-bold text-sm text-[var(--text-primary)]">Firebase Girişi</div>
-        <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:bg-[var(--border-color)] flex items-center justify-center shrink-0" title="Kapat">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div id="auth-reason" class="text-[11px] text-[var(--text-secondary)] leading-snug">
-        Kaydetmek ve güncellemek için aile Firebase hesabınızla bir kez giriş yapın. Oturum bu cihazda hatırlanır.
-      </div>
-      <input type="email" id="auth-email" autocomplete="email" required placeholder="E-posta" class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 outline-none focus:border-[var(--nav-sage)] transition-all">
-      <input type="password" id="auth-password" autocomplete="current-password" required placeholder="Şifre" class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/60 outline-none focus:border-[var(--nav-sage)] transition-all">
-      <div id="auth-error" class="hidden text-[11px] font-semibold text-[var(--event-terracotta)] bg-[var(--event-terracotta-bg)] px-3 py-2 rounded-xl border border-[var(--event-terracotta)]/25"></div>
-      <div class="flex gap-2 pt-1">
-        <button type="submit" id="auth-submit-btn" class="flex-1 py-2.5 rounded-2xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs shadow-sm transition-all">Giriş Yap</button>
-        <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold text-xs hover:bg-[var(--border-color)] transition-all">İptal</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK + panelin merkezi oturumu (otomatik giris) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="/fb-auth.js"></script>
 
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyDGYMkO4wmbUJNkb730G35f6l50C4r-jtg",
+      apiKey: "AIzaSyDnQu-jsNadZqBh8Ez5GOYF9drpaeltbus",
       authDomain: "dagci-ailesi.firebaseapp.com",
       databaseURL: "https://dagci-ailesi-default-rtdb.firebaseio.com",
       projectId: "dagci-ailesi",
@@ -357,10 +336,7 @@
     }
 
     const db = firebase.database().ref('NobetListesi');
-    const auth = firebase.auth();
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-
-    let pendingAfterAuth = null;
+    // Oturum /fb-auth.js tarafindan otomatik yonetilir; burada ayri giris penceresi yok.
     let dbListenersAttached = false;
     let shiftsRef = null;
     let notesRef = null;
@@ -384,95 +360,15 @@
       }
     }
 
-    function openAuthModal(reasonText, retryFn = null) {
-      pendingAfterAuth = typeof retryFn === 'function' ? retryFn : null;
-      const reasonEl = document.getElementById('auth-reason');
-      if (reasonText) {
-        reasonEl.textContent = reasonText;
-      } else {
-        reasonEl.textContent = 'Kaydetmek ve güncellemek için aile Firebase hesabınızla bir kez giriş yapın. Oturum bu cihazda hatırlanır.';
-      }
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-      errEl.textContent = '';
-      const modal = document.getElementById('auth-modal');
-      modal.classList.remove('hidden');
-      modal.style.display = 'flex';
-      setTimeout(() => {
-        const emailEl = document.getElementById('auth-email');
-        if (emailEl && !emailEl.value) emailEl.focus();
-        else document.getElementById('auth-password')?.focus();
-      }, 50);
-    }
-
-    function closeAuthModal() {
-      const modal = document.getElementById('auth-modal');
-      modal.style.display = 'none';
-      modal.classList.add('hidden');
-    }
-
-    function handleAuthBackdropClick(event) {
-      if (event.target.id === 'auth-modal') {
-        pendingAfterAuth = null;
-        closeAuthModal();
-      }
-    }
-
     function openAuthOrSignOut() {
-      if (auth.currentUser) {
-        const email = auth.currentUser.email || 'Firebase hesabı';
-        onayIste(`${email} oturumundan çıkış yapılsın mı?`, 'Çıkış Yap').then((ok) => {
-          if (ok) {
-            auth.signOut().then(() => {
-              showToast('Oturum kapatıldı.', 'lock');
-            });
-          }
+      const kullanici = window.fbKullanici;
+      if (kullanici) {
+        onayIste(`${kullanici.email || 'Firebase hesabı'} oturumundan çıkış yapılsın mı?`, 'Çıkış Yap').then((ok) => {
+          if (ok) window.fbCikis();
         });
       } else {
-        openAuthModal();
+        showToast('Oturum hazırlanıyor, biraz bekle...', 'lock');
       }
-    }
-
-    function submitAuthLogin(event) {
-      event.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const errEl = document.getElementById('auth-error');
-      const btn = document.getElementById('auth-submit-btn');
-
-      if (!email || !password) return;
-
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Giriş yapılıyor...';
-
-      auth.signInWithEmailAndPassword(email, password).then(() => {
-        document.getElementById('auth-password').value = '';
-        btn.disabled = false;
-        btn.textContent = 'Giriş Yap';
-        closeAuthModal();
-        showToast('Giriş yapıldı.', 'check');
-        detachDbListeners();
-        attachDbListeners();
-        const retry = pendingAfterAuth;
-        pendingAfterAuth = null;
-        if (retry) retry();
-      }).catch((err) => {
-        console.error('Firebase giriş hatası:', err);
-        btn.disabled = false;
-        btn.textContent = 'Giriş Yap';
-        const code = err && err.code ? err.code : '';
-        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-          errEl.textContent = 'E-posta veya şifre hatalı.';
-        } else if (code === 'auth/invalid-email') {
-          errEl.textContent = 'Geçerli bir e-posta adresi girin.';
-        } else if (code === 'auth/too-many-requests') {
-          errEl.textContent = 'Çok fazla hatalı deneme. Biraz sonra tekrar deneyin.';
-        } else {
-          errEl.textContent = `Giriş başarısız: ${code || (err && err.message) || 'Hata'}`;
-        }
-        errEl.classList.remove('hidden');
-      });
     }
 
     const MONTHS_SHORT = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -1453,9 +1349,9 @@
         saveBtn.disabled = false;
         saveBtn.textContent = `Kaydet (${keys.length} gün)`;
         if (isPermissionError(err)) {
-          if (!auth.currentUser) {
-            setVoiceStatus('Kaydetmek için Firebase girişi gerekiyor.', true);
-            openAuthModal('Kaydetmek için aile Firebase hesabınızla giriş yapın; ardından otomatik kaydedilecek.', applyVoiceChanges);
+          if (!window.fbKullanici) {
+            setVoiceStatus('Oturum hazırlanıyor, birazdan tekrar dene...', true);
+            window.fbHazir.then(() => applyVoiceChanges()).catch(() => {});
           } else {
             setVoiceStatus(`Firebase yazma izni reddedildi (${code || 'PERMISSION_DENIED'}).`, true);
           }
@@ -1495,8 +1391,8 @@
           .set(type === 'bos' ? null : type)
           .catch((err) => {
             console.error('Firebase kayıt hatası:', err);
-            if (isPermissionError(err) && !auth.currentUser) {
-              openAuthModal('Değişikliği kaydetmek için Firebase hesabınızla giriş yapın.', writeShift);
+            if (isPermissionError(err) && !window.fbKullanici) {
+              window.fbHazir.then(writeShift).catch(() => {});
             } else {
               const code = err && err.code ? err.code : (err && err.message ? err.message : 'Hata');
               showToast(`Kaydedilemedi: ${code}`, 'lock');
@@ -1509,8 +1405,8 @@
 
     function handleNoteError(err, retryFn) {
       console.error('Firebase not hatası:', err);
-      if (isPermissionError(err) && !auth.currentUser) {
-        openAuthModal('Notu kaydetmek/silmek için Firebase hesabınızla giriş yapın.', retryFn);
+      if (isPermissionError(err) && !window.fbKullanici) {
+        window.fbHazir.then(retryFn).catch(() => {});
       } else {
         const code = err && err.code ? err.code : (err && err.message ? err.message : 'Hata');
         showToast(`İşlem başarısız: ${code}`, 'lock');
@@ -1627,9 +1523,6 @@
         renderContent();
       }, (err) => {
         console.error('Firebase vardiya okuma hatası:', err);
-        if (isPermissionError(err) && !auth.currentUser) {
-          openAuthModal('Nöbet listesini görmek ve düzenlemek için Firebase hesabınızla giriş yapın.');
-        }
       });
 
       notesRef = db.child('notes');
@@ -1644,15 +1537,12 @@
       });
     }
 
-    auth.onAuthStateChanged((user) => {
+    // Merkezi oturum hazir olunca dinleyicileri bagla; giris penceresi cikmaz.
+    window.fbHazir.then((user) => {
       updateAuthButtonUI(user);
-      if (user) {
-        detachDbListeners();
-        attachDbListeners();
-      } else if (!dbListenersAttached) {
-        attachDbListeners();
-      }
-    });
+      detachDbListeners();
+      attachDbListeners();
+    }).catch(() => {});
 
     window.onload = function() {
       updateTabStyles();
