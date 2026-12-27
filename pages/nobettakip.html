@@ -80,10 +80,6 @@
 
       <!-- Sağ Butonlar -->
       <div class="flex gap-1.5 shrink-0">
-        <button onclick="openAuthOrSignOut()" id="auth-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Firebase Giriş / Çıkış">
-          <i class="fa-solid fa-user"></i>
-        </button>
-
         <button onclick="openVoiceModal()" id="voice-btn" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-[var(--bg-card)] flex items-center justify-center text-sm transition-all" title="Sesli / Toplu Nöbet Girişi">
           <i class="fa-solid fa-microphone"></i>
         </button>
@@ -346,29 +342,6 @@
       const code = String(err.code || '').toUpperCase();
       const msg = String(err.message || '');
       return code === 'PERMISSION_DENIED' || /permission[_\s-]*denied/i.test(msg);
-    }
-
-    function updateAuthButtonUI(user) {
-      const btn = document.getElementById('auth-btn');
-      if (!btn) return;
-      if (user) {
-        btn.innerHTML = '<i class="fa-solid fa-user-check text-[var(--alert-pale-yellow)]"></i>';
-        btn.title = `Giriş yapıldı (${user.email || 'hesap'}) — Çıkış için tıklayın`;
-      } else {
-        btn.innerHTML = '<i class="fa-solid fa-user"></i>';
-        btn.title = 'Firebase Giriş Yap';
-      }
-    }
-
-    function openAuthOrSignOut() {
-      const kullanici = window.fbKullanici;
-      if (kullanici) {
-        onayIste(`${kullanici.email || 'Firebase hesabı'} oturumundan çıkış yapılsın mı?`, 'Çıkış Yap').then((ok) => {
-          if (ok) window.fbCikis();
-        });
-      } else {
-        showToast('Oturum hazırlanıyor, biraz bekle...', 'lock');
-      }
     }
 
     const MONTHS_SHORT = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -1538,8 +1511,7 @@
     }
 
     // Merkezi oturum hazir olunca dinleyicileri bagla; giris penceresi cikmaz.
-    window.fbHazir.then((user) => {
-      updateAuthButtonUI(user);
+    window.fbHazir.then(() => {
       detachDbListeners();
       attachDbListeners();
     }).catch(() => {});
