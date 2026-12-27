@@ -156,17 +156,6 @@
         <button onclick="clearVoiceInput()" class="px-1.5 py-2 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--event-terracotta)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]"><i class="fa-solid fa-trash-can mr-1 text-[9px]"></i>Temizle</button>
       </div>
 
-      <!-- Eşleşen Günler (tarihin altında, takvim gibi 7'li ızgara) -->
-      <div class="flex flex-col gap-1.5 pt-1 border-t border-[var(--border-color)]">
-        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-[var(--text-secondary)] px-0.5">
-          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
-        </div>
-        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(58px, auto);"></div>
-      </div>
-
-      <!-- Özet Bilgisi -->
-      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5"></div>
-
       <!-- Anlaşılmayan Kelime Uyarısı -->
       <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
 
@@ -524,7 +513,7 @@
 
       const isBirlikte = currentProfile === 'birlikte';
       document.getElementById('weekday-header').style.display = isBirlikte ? 'none' : 'grid';
-      document.getElementById('period-nav-container').style.display = isBirlikte ? 'none' : 'flex';
+      document.getElementById('period-nav-container').style.display = (isBirlikte || voicePanelOpen()) ? 'none' : 'flex';
       document.getElementById('voice-btn').style.display = isBirlikte ? 'none' : 'flex';
       document.getElementById('work-hours-summary').classList.toggle('hidden', currentProfile !== 'mustafa');
     }
@@ -536,6 +525,9 @@
         mustafaDate.setMonth(mustafaDate.getMonth() + direction);
       }
       renderContent();
+      if (voicePanelOpen()) {
+        document.getElementById('voice-modal-subtitle').textContent = document.getElementById('period-title').innerText;
+      }
     }
 
     function getDateRange() {
@@ -938,6 +930,10 @@
       return { actions, unknownTokens };
     }
 
+    function voicePanelOpen() {
+      return document.getElementById('voice-modal')?.style.display === 'flex';
+    }
+
     function openVoiceModal() {
       if (currentProfile === 'birlikte') return;
       if (isLocked) {
@@ -975,6 +971,8 @@
       const modal = document.getElementById('voice-modal');
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
+      // Panel acikken Simay/Mustafa altindaki ay secme cubugunu gizle, sadece takvim kalsin
+      document.getElementById('period-nav-container').style.display = 'none';
       updateVoicePreview();
       modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -984,6 +982,7 @@
       const modal = document.getElementById('voice-modal');
       modal.style.display = 'none';
       modal.classList.add('hidden');
+      updateTabStyles();
     }
 
     function onVoiceStartDateChange() {
@@ -1282,144 +1281,18 @@
         unknownEl.classList.add('hidden');
       }
 
-      const listEl = document.getElementById('voice-preview-list');
-      listEl.innerHTML = '';
-
       const maxSlots = voiceMaxSlots();
       const overflowCount = Math.max(0, parsedActions.length - maxSlots);
       const actions = parsedActions.slice(0, maxSlots);
-      const effectiveCount = actions.length;
 
-      // Buton/ses ile girilen her degisiklik ana takvime ve Firebase'e aninda yazilir
+      // Buton/ses ile girilen her degisiklik dogrudan ana takvime ve Firebase'e aninda yazilir
       syncVoiceActionsToFirebase(startIndex, actions);
 
-      let newCount = 0;
-      let changedCount = 0;
-      let sameCount = 0;
-
-      const hucreTint = {
-        gunduz: 'bg-[var(--shift-gunduz)] border-[var(--shift-gunduz-border)]',
-        gece: 'bg-[var(--shift-gece)] border-[var(--shift-gece-border)]',
-        tatil: 'bg-[var(--shift-tatil)] border-[var(--shift-tatil-border)]',
-        bos: 'bg-[var(--bg-card)] border-[var(--border-color)]',
-        atla: 'bg-[var(--cal-beige)]/60 border-[var(--border-color)] opacity-70'
-      };
-      const durumRenk = {
-        yeni: 'bg-[var(--nav-sage)]',
-        degis: 'bg-[var(--event-terracotta)]',
-        ayni: 'bg-[var(--border-color)]',
-        atla: 'bg-[var(--border-color)]'
-      };
-      const durumYazi = { yeni: 'yeni', degis: 'değiş', ayni: 'aynı', atla: 'atla' };
-
-      // Secilen baslangic tarihinden donem sonuna kadar tam takvim ciz (Pzt=0 hizalamasi)
-      const ilkHaftaGunu = maxSlots > 0 ? (voicePeriodDays[startIndex].dateObj.getDay() + 6) % 7 : 0;
-      const toplamGun = ilkHaftaGunu + maxSlots;
-      const toplamHucre = Math.ceil(toplamGun / 7) * 7;
-
-      for (let k = 0; k < toplamHucre; k++) {
-        if (k < ilkHaftaGunu || k >= toplamGun) {
-          listEl.appendChild(document.createElement('div'));
-          continue;
-        }
-
-        const i = k - ilkHaftaGunu;
-        const day = voicePeriodDays[startIndex + i];
-        const dt = day.dateObj;
-        const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
-        const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
-        const oldShift = shiftData[currentProfile]?.[day.dateKey] || 'bos';
-
-        if (i >= effectiveCount) {
-          // Eklenmemis gun: zaten kayitli vardiya varsa soluk goster, yoksa bos hucre
-          const mevcutBilgi = shiftTypes[oldShift] || shiftTypes.bos;
-          const bosHucre = document.createElement('div');
-          bosHucre.className = 'relative rounded-xl p-1 text-center flex flex-col justify-between h-[58px] box-border border border-dashed border-[var(--border-color)] bg-[var(--cal-beige)]/30 opacity-70';
-          bosHucre.title = oldShift === 'bos'
-            ? `${dateLabel}: kayıt yok`
-            : `${dateLabel}: kayıtlı ${mevcutBilgi.label}${hasNotes ? ' • Not var' : ''}`;
-          bosHucre.innerHTML = `
-            <div class="flex items-start justify-between leading-none gap-0.5">
-              <span class="flex items-center gap-0.5">${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not var"></span>' : ''}</span>
-              <span class="text-[11px] font-bold text-[var(--text-secondary)]">${dt.getDate()}</span>
-            </div>
-            ${oldShift !== 'bos' ? `
-              <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 opacity-55">
-                ${vardiyaIkonu(oldShift, 15)}
-                <span class="text-[8px] ${mevcutBilgi.renk} font-bold tracking-tighter leading-none truncate max-w-full">${mevcutBilgi.label}</span>
-              </div>
-              <span class="text-[7px] font-semibold leading-none text-[var(--text-secondary)]">kayıtlı</span>
-            ` : '<div class="flex-1"></div>'}
-          `;
-          listEl.appendChild(bosHucre);
-          continue;
-        }
-
-        const newShift = actions[i];
-        const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
-        const newLabel = shiftTypes[newShift]?.label || 'Boş';
-
-        let durum = 'ayni';
-        if (newShift === 'atla') {
-          durum = 'atla';
-        } else if (newShift === oldShift) {
-          sameCount++;
-        } else {
-          durum = oldShift === 'bos' ? 'yeni' : 'degis';
-          if (durum === 'yeni') newCount++;
-          else changedCount++;
-        }
-
-        const gosterilecek = newShift === 'atla' ? oldShift : newShift;
-        const shiftBilgisi = shiftTypes[gosterilecek] || shiftTypes.bos;
-        const hucre = document.createElement('div');
-        hucre.className = `relative rounded-xl p-1 text-center flex flex-col justify-between h-[58px] box-border overflow-hidden border ${hucreTint[newShift] || hucreTint.bos}`;
-        hucre.title = newShift === 'atla'
-          ? `${dateLabel}: Atlandı (${oldLabel} korunur)`
-          : `${dateLabel}: ${oldLabel} → ${newLabel}${hasNotes ? ' • Not korunur' : ''}`;
-
-        const isaretler = durum === 'atla'
-          ? ''
-          : `<span class="w-1.5 h-1.5 rounded-full ${durumRenk[durum]}" title="${durumYazi[durum]}"></span>`;
-
-        hucre.innerHTML = `
-          <div class="flex items-start justify-between leading-none gap-0.5">
-            <span class="flex items-center gap-0.5">
-              ${isaretler}
-              ${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not var"></span>' : ''}
-            </span>
-            <span class="text-[11px] font-bold ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : 'text-[var(--text-primary)]'}">${dt.getDate()}</span>
-          </div>
-          <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 ${gosterilecek === 'bos' ? 'opacity-50' : ''}">
-            ${vardiyaIkonu(gosterilecek, 15)}
-            <span class="text-[8px] ${shiftBilgisi.renk} font-bold tracking-tighter leading-none truncate max-w-full">${newShift === 'atla' ? 'Atla' : shiftBilgisi.label}</span>
-          </div>
-          <span class="text-[7px] font-bold leading-none truncate ${durum === 'yeni' ? 'text-[var(--nav-sage-dark)]' : durum === 'degis' ? 'text-[var(--event-terracotta)]' : 'text-[var(--text-secondary)]'}">${durumYazi[durum]}</span>
-        `;
-
-        listEl.appendChild(hucre);
+      if (overflowCount > 0 && !voiceIsListening) {
+        setVoiceStatus(`Dönem sonu aşıldı (${overflowCount} fazla giriş yok sayıldı); max ${maxSlots} gün.`, true);
       }
-
-      if (overflowCount > 0) {
-        const note = document.createElement('div');
-        note.className = 'col-span-7 text-[11px] text-[var(--event-terracotta)] text-center py-1 font-semibold';
-        note.textContent = `Dönem sonu aşıldı (${overflowCount} fazla giriş yok sayıldı).`;
-        listEl.appendChild(note);
-      }
-
-      const summaryEl = document.getElementById('voice-summary');
-      const nextDayIndex = startIndex + actions.length;
-      const nextDayText = nextDayIndex < voicePeriodDays.length
-        ? `Sıradaki: ${voicePeriodDays[nextDayIndex].dateObj.getDate()} ${MONTHS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getMonth()]} ${DAYS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getDay()]}`
-        : 'Dönem tamamlandı';
-
-      const parts = [`${effectiveCount}/${maxSlots} gün (max ${maxSlots})`];
-      if (newCount > 0) parts.push(`${newCount} yeni`);
-      if (changedCount > 0) parts.push(`${changedCount} değişti`);
-      if (sameCount > 0) parts.push(`${sameCount} aynı`);
-
-      summaryEl.innerHTML = `<span>${parts.join(' • ')}</span><span class="text-[var(--nav-sage-dark)]">${nextDayText}</span>`;
     }
+
 
     // ==================== GÜN MODALI & NOTLAR ====================
     function openModalForDate(day, holidayObj) {
