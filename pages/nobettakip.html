@@ -1261,21 +1261,36 @@
         const i = k - ilkHaftaGunu;
         const day = voicePeriodDays[startIndex + i];
         const dt = day.dateObj;
+        const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
+        const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
+        const oldShift = shiftData[currentProfile]?.[day.dateKey] || 'bos';
 
         if (i >= effectiveCount) {
-          // Eklenmemis gun: bos takvim hucresi
+          // Eklenmemis gun: zaten kayitli vardiya varsa soluk goster, yoksa bos hucre
+          const mevcutBilgi = shiftTypes[oldShift] || shiftTypes.bos;
           const bosHucre = document.createElement('div');
-          bosHucre.className = 'relative rounded-xl p-1 text-center h-[58px] box-border border border-dashed border-[var(--border-color)] bg-[var(--cal-beige)]/30 opacity-55';
-          bosHucre.title = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}: ek yok`;
-          bosHucre.innerHTML = `<div class="flex justify-end leading-none"><span class="text-[11px] font-bold text-[var(--text-secondary)]">${dt.getDate()}</span></div>`;
+          bosHucre.className = 'relative rounded-xl p-1 text-center flex flex-col justify-between h-[58px] box-border border border-dashed border-[var(--border-color)] bg-[var(--cal-beige)]/30 opacity-70';
+          bosHucre.title = oldShift === 'bos'
+            ? `${dateLabel}: kayıt yok`
+            : `${dateLabel}: kayıtlı ${mevcutBilgi.label}${hasNotes ? ' • Not var' : ''}`;
+          bosHucre.innerHTML = `
+            <div class="flex items-start justify-between leading-none gap-0.5">
+              <span class="flex items-center gap-0.5">${hasNotes ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--nav-sage)]" title="Not var"></span>' : ''}</span>
+              <span class="text-[11px] font-bold text-[var(--text-secondary)]">${dt.getDate()}</span>
+            </div>
+            ${oldShift !== 'bos' ? `
+              <div class="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 opacity-55">
+                ${vardiyaIkonu(oldShift, 15)}
+                <span class="text-[8px] ${mevcutBilgi.renk} font-bold tracking-tighter leading-none truncate max-w-full">${mevcutBilgi.label}</span>
+              </div>
+              <span class="text-[7px] font-semibold leading-none text-[var(--text-secondary)]">kayıtlı</span>
+            ` : '<div class="flex-1"></div>'}
+          `;
           listEl.appendChild(bosHucre);
           continue;
         }
 
         const newShift = actions[i];
-        const oldShift = shiftData[currentProfile]?.[day.dateKey] || 'bos';
-        const dateLabel = `${dt.getDate()} ${MONTHS_SHORT[dt.getMonth()]} ${DAYS_SHORT[dt.getDay()]}`;
-        const hasNotes = Object.keys(notesData[currentProfile]?.[day.dateKey] || {}).length > 0;
         const oldLabel = shiftTypes[oldShift]?.label || 'Boş';
         const newLabel = shiftTypes[newShift]?.label || 'Boş';
 
