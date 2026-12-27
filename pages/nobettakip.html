@@ -96,7 +96,7 @@
   </header>
 
   <div class="w-full max-w-[600px] mx-auto flex flex-col gap-3 p-2.5">
-    <div class="flex gap-2 items-center">
+    <div id="profile-tabs" class="flex gap-2 items-center">
       <button onclick="switchTab('simay')" id="btn-simay" class="flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm">Simay</button>
       <button onclick="switchTab('mustafa')" id="btn-mustafa" class="flex-1 py-3 px-2 rounded-2xl font-semibold text-xs sm:text-sm transition-all shadow-sm">Mustafa</button>
       <button onclick="switchTab('birlikte')" id="btn-birlikte" class="w-11 h-11 rounded-2xl font-semibold transition-all shadow-sm flex items-center justify-center flex-shrink-0" title="Birlikte">
@@ -513,6 +513,7 @@
 
       const isBirlikte = currentProfile === 'birlikte';
       document.getElementById('weekday-header').style.display = isBirlikte ? 'none' : 'grid';
+      document.getElementById('profile-tabs').style.display = voicePanelOpen() ? 'none' : 'flex';
       document.getElementById('period-nav-container').style.display = (isBirlikte || voicePanelOpen()) ? 'none' : 'flex';
       document.getElementById('voice-btn').style.display = isBirlikte ? 'none' : 'flex';
       document.getElementById('work-hours-summary').classList.toggle('hidden', currentProfile !== 'mustafa');
@@ -971,7 +972,8 @@
       const modal = document.getElementById('voice-modal');
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
-      // Panel acikken Simay/Mustafa altindaki ay secme cubugunu gizle, sadece takvim kalsin
+      // Panel acikken Simay/Mustafa satirini ve ay secme cubugunu gizle, sadece takvim kalsin
+      document.getElementById('profile-tabs').style.display = 'none';
       document.getElementById('period-nav-container').style.display = 'none';
       updateVoicePreview();
       modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
