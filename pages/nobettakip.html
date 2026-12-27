@@ -115,6 +115,65 @@
       </button>
     </div>
 
+    <!-- Sesli / Toplu Giriş (sayfa içi panel, arka plan blur'u yok) -->
+    <div id="voice-modal" class="hidden bg-[var(--bg-card)] rounded-3xl p-3.5 border border-[var(--border-color)] shadow-sm flex flex-col gap-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div id="voice-modal-title" class="font-bold text-sm text-[var(--text-primary)]">Sesli / Toplu Giriş</div>
+          <div id="voice-modal-subtitle" class="text-[11px] text-[var(--text-secondary)] truncate">---</div>
+        </div>
+        <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:bg-[var(--border-color)] flex items-center justify-center shrink-0" title="Kapat">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Başlangıç Günü + Dinle Butonu (tarihin sağı) -->
+      <div class="flex items-center justify-between gap-1.5 bg-[var(--cal-beige)] px-2.5 py-2 rounded-2xl border border-[var(--border-color)]">
+        <label for="voice-start-date" class="text-xs font-semibold text-[var(--text-secondary)] shrink-0">Başlangıç:</label>
+        <select id="voice-start-date" onchange="onVoiceStartDateChange()" class="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-semibold py-1.5 px-2 rounded-xl border border-[var(--border-color)] outline-none focus:border-[var(--nav-sage)]"></select>
+        <button onclick="toggleVoiceRecording()" id="voice-record-btn" class="px-2.5 py-1.5 rounded-xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all shadow-sm">
+          <i id="voice-record-icon" class="fa-solid fa-microphone"></i>
+          <span id="voice-record-label">Dinle</span>
+        </button>
+      </div>
+
+      <div id="voice-status" class="text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug">
+        Sırayla söyleyin: "gündüz gece 2 boş tatil..."
+      </div>
+
+      <!-- 1. satır: vardiya ekleme -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button onclick="appendVoiceToken('gündüz')" class="px-1.5 py-2 rounded-xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] border border-[var(--shift-gunduz-border)] text-[11px] font-semibold hover:brightness-95">+ Gündüz</button>
+        <button onclick="appendVoiceToken('gece')" class="px-1.5 py-2 rounded-xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] border border-[var(--shift-gece-border)] text-[11px] font-semibold hover:brightness-95">+ Gece</button>
+        <button onclick="appendVoiceToken('boş')" class="px-1.5 py-2 rounded-xl bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--cal-beige)]">+ Boş</button>
+        <button onclick="appendVoiceToken('tatil')" class="px-1.5 py-2 rounded-xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] border border-[var(--shift-tatil-border)] text-[11px] font-semibold hover:brightness-95">+ Tatil</button>
+      </div>
+
+      <!-- 2. satır: islem butonlari (ayri grup) -->
+      <div class="grid grid-cols-3 gap-1.5 border-t border-[var(--border-color)] pt-2">
+        <button onclick="appendVoiceToken('atla')" class="px-1.5 py-2 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-forward mr-1 text-[9px]"></i>Atla</button>
+        <button onclick="undoLastVoiceToken()" class="px-1.5 py-2 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-primary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-rotate-left mr-1 text-[9px]"></i>Geri Al</button>
+        <button onclick="clearVoiceInput()" class="px-1.5 py-2 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--event-terracotta)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]"><i class="fa-solid fa-trash-can mr-1 text-[9px]"></i>Temizle</button>
+      </div>
+
+      <!-- Eşleşen Günler (tarihin altında, takvim gibi 7'li ızgara) -->
+      <div class="flex flex-col gap-1.5 pt-1 border-t border-[var(--border-color)]">
+        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-[var(--text-secondary)] px-0.5">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(58px, auto);"></div>
+      </div>
+
+      <!-- Özet Bilgisi -->
+      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5"></div>
+
+      <!-- Anlaşılmayan Kelime Uyarısı -->
+      <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
+
+      <!-- Metin Kutusu (Canlı + Elle Düzeltme + iPhone Klavye Diktesi) -->
+      <textarea id="voice-transcript" oninput="onVoiceTextareaInput()" rows="2" placeholder="Söyledikleriniz buraya gelir veya iPhone klavye mikrofonuyla / yazarak girebilirsiniz..." class="w-full py-2 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/65 outline-none focus:border-[var(--nav-sage)] transition-all resize-none"></textarea>
+    </div>
+
     <!-- Gün Başlıkları -->
     <div id="weekday-header" class="grid grid-cols-7 gap-1 text-center font-bold text-xs text-[var(--text-secondary)] px-1">
       <div class="py-1">Pzt</div>
@@ -165,78 +224,6 @@
   <div id="lock-toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-[var(--text-primary)] text-[var(--bg-card)] py-3 px-5 rounded-2xl text-xs font-semibold z-[70] shadow-2xl text-center pointer-events-none transition-opacity duration-300 border border-[var(--border-color)] max-w-[90vw]">
     <i id="toast-icon" class="fa-solid fa-lock mr-1.5 text-[var(--alert-pale-yellow)]"></i>
     <span id="toast-text">Düzenleme kilitli! Kilidi açmak için üstteki kilit ikonuna basın.</span>
-  </div>
-
-  <!-- Sesli / Toplu Nöbet Girişi Modalı -->
-  <div id="voice-modal" onclick="handleVoiceBackdropClick(event)" class="hidden fixed inset-0 bg-[var(--text-primary)]/45 backdrop-blur-sm z-50 justify-center items-center p-3 box-border">
-    <div class="bg-[var(--bg-card)] w-full max-w-sm rounded-3xl p-4 shadow-2xl max-h-[92vh] overflow-y-auto border border-[var(--border-color)] flex flex-col gap-3">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <div id="voice-modal-title" class="font-bold text-sm text-[var(--text-primary)]">Sesli / Toplu Giriş</div>
-          <div id="voice-modal-subtitle" class="text-[11px] text-[var(--text-secondary)] truncate">---</div>
-        </div>
-        <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-xl bg-[var(--cal-beige)] text-[var(--text-secondary)] hover:bg-[var(--border-color)] flex items-center justify-center shrink-0" title="Kapat">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Başlangıç Günü + Dinle Butonu (tarihin sağı) -->
-      <div class="flex items-center justify-between gap-1.5 bg-[var(--cal-beige)] px-2.5 py-2 rounded-2xl border border-[var(--border-color)]">
-        <label for="voice-start-date" class="text-xs font-semibold text-[var(--text-secondary)] shrink-0">Başlangıç:</label>
-        <select id="voice-start-date" onchange="updateVoicePreview()" class="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-semibold py-1.5 px-2 rounded-xl border border-[var(--border-color)] outline-none focus:border-[var(--nav-sage)]"></select>
-        <button onclick="toggleVoiceRecording()" id="voice-record-btn" class="px-2.5 py-1.5 rounded-xl bg-[var(--nav-sage)] hover:bg-[var(--nav-sage-dark)] text-[var(--bg-card)] font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all shadow-sm">
-          <i id="voice-record-icon" class="fa-solid fa-microphone"></i>
-          <span id="voice-record-label">Dinle</span>
-        </button>
-      </div>
-
-      <div id="voice-status" class="text-[11px] text-[var(--text-secondary)] text-center min-h-[16px] leading-snug">
-        Sırayla söyleyin: "gündüz gece 2 boş tatil..."
-      </div>
-
-      <!-- Eşleşen Günler (tarihin altında, takvim gibi 7'li ızgara) -->
-      <div class="flex flex-col gap-1.5">
-        <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-[var(--text-secondary)] px-0.5">
-          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
-        </div>
-        <div id="voice-preview-list" class="grid grid-cols-7 gap-1" style="grid-auto-rows: minmax(58px, auto);"></div>
-      </div>
-
-      <!-- Özet Bilgisi -->
-      <div id="voice-summary" class="text-[11px] font-semibold text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-1 px-0.5">
-        <span>0 gün hazır</span>
-        <span id="voice-next-day"></span>
-      </div>
-
-      <!-- Anlaşılmayan Kelime Uyarısı -->
-      <div id="voice-unknown-warning" class="hidden text-[11px] text-[var(--shift-gunduz-text)] bg-[var(--alert-pale-yellow)] border border-[var(--alert-border)] rounded-2xl px-3 py-2 leading-snug"></div>
-
-      <!-- Metin Kutusu (Canlı + Elle Düzeltme + iPhone Klavye Diktesi) -->
-      <div class="flex flex-col gap-1.5">
-        <textarea id="voice-transcript" oninput="onVoiceTextareaInput()" rows="2" placeholder="Söyledikleriniz buraya gelir veya iPhone klavye mikrofonuyla / yazarak girebilirsiniz..." class="w-full py-2.5 px-3 rounded-2xl bg-[var(--cal-beige)] border border-[var(--border-color)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/65 outline-none focus:border-[var(--nav-sage)] transition-all resize-none"></textarea>
-
-        <!-- 1. satır: vardiya ekleme -->
-        <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="appendVoiceToken('gündüz')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-gunduz)] text-[var(--shift-gunduz-text)] border border-[var(--shift-gunduz-border)] text-[11px] font-semibold hover:brightness-95">+ Gündüz</button>
-          <button onclick="appendVoiceToken('gece')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-gece)] text-[var(--shift-gece-text)] border border-[var(--shift-gece-border)] text-[11px] font-semibold hover:brightness-95">+ Gece</button>
-          <button onclick="appendVoiceToken('boş')" class="px-1.5 py-1.5 rounded-xl bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--cal-beige)]">+ Boş</button>
-          <button onclick="appendVoiceToken('tatil')" class="px-1.5 py-1.5 rounded-xl bg-[var(--shift-tatil)] text-[var(--shift-tatil-text)] border border-[var(--shift-tatil-border)] text-[11px] font-semibold hover:brightness-95">+ Tatil</button>
-        </div>
-
-        <!-- 2. satır: islem butonlari (ayri grup) -->
-        <div class="grid grid-cols-3 gap-1.5 border-t border-[var(--border-color)] pt-2 mt-0.5">
-          <button onclick="appendVoiceToken('atla')" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-secondary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-forward mr-1 text-[9px]"></i>Atla</button>
-          <button onclick="undoLastVoiceToken()" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--text-primary)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--border-color)]"><i class="fa-solid fa-rotate-left mr-1 text-[9px]"></i>Geri Al</button>
-          <button onclick="clearVoiceInput()" class="px-1.5 py-1.5 rounded-xl bg-[var(--cal-beige)]/60 text-[var(--event-terracotta)] border border-dashed border-[var(--border-color)] text-[11px] font-semibold hover:bg-[var(--event-terracotta-bg)]"><i class="fa-solid fa-trash-can mr-1 text-[9px]"></i>Temizle</button>
-        </div>
-      </div>
-
-      <!-- Kaydet / İptal -->
-      <div class="flex gap-2 pt-1">
-        <button onclick="applyVoiceChanges()" id="voice-save-btn" disabled class="flex-1 py-2.5 rounded-2xl bg-[var(--nav-sage)] text-[var(--bg-card)] font-bold text-xs shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed">Kaydet</button>
-        <button onclick="closeVoiceModal()" class="px-4 py-2.5 rounded-2xl bg-[var(--cal-beige)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold text-xs hover:bg-[var(--border-color)] transition-all">İptal</button>
-      </div>
-    </div>
   </div>
 
   <!-- Modal / Vardiya ve Not Yönetim Menüsü -->
@@ -856,7 +843,8 @@
     let voiceRestartTimer = null;
     let voiceBaseText = '';
     let voicePeriodDays = [];
-    let voicePendingUpdates = {};
+    let voiceAppliedActions = [];   // aninda Firebase'e yazilan token'lar
+    let voiceOriginalShifts = {};   // dateKey -> panele baslamadan onceki kayit
     let voiceRapidEndCount = 0;
     let voiceLastStartAt = 0;
 
@@ -977,20 +965,18 @@
 
       document.getElementById('voice-transcript').value = '';
       voiceBaseText = '';
-      voicePendingUpdates = {};
+      voiceAppliedActions = [];
+      voiceOriginalShifts = {};
       voiceRapidEndCount = 0;
 
       updateVoiceButtonUI();
-      if (SpeechRecClass) {
-        setVoiceStatus('Başlatıp sırayla söyleyin: "gündüz gece 2 boş tatil..."');
-      } else {
-        setVoiceStatus('Bu tarayıcıda canlı mikrofon yok; metin kutusundan yazabilir veya iPhone klavye diktesini kullanabilirsiniz.');
-      }
+      setVoiceStatus('Seçili tarihten başlayarak butonlarla / sesle girin, ana takvime anında yazılır.');
 
-      updateVoicePreview();
       const modal = document.getElementById('voice-modal');
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
+      updateVoicePreview();
+      modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function closeVoiceModal() {
@@ -1000,10 +986,30 @@
       modal.classList.add('hidden');
     }
 
-    function handleVoiceBackdropClick(event) {
-      if (event.target.id === 'voice-modal') {
-        closeVoiceModal();
+    function onVoiceStartDateChange() {
+      // Baslangic degisince onceki canli yazimlari eski hallerine dondur, yeni tarihten basla
+      revertVoiceApplied();
+      updateVoicePreview();
+    }
+
+    function revertVoiceApplied() {
+      const startIndex = parseInt(document.getElementById('voice-start-date').value, 10) || 0;
+      const updates = {};
+      voiceAppliedActions.forEach((applied, i) => {
+        const day = voicePeriodDays[startIndex + i];
+        if (!day || !applied || applied === 'atla') return;
+        const orig = voiceOriginalShifts[day.dateKey];
+        const cur = shiftData[currentProfile]?.[day.dateKey] || 'bos';
+        if (orig !== undefined && cur !== orig) updates[day.dateKey] = orig === 'bos' ? null : orig;
+      });
+      voiceAppliedActions = [];
+      voiceOriginalShifts = {};
+      const keys = Object.keys(updates);
+      if (keys.length) {
+        return db.child(`shifts/${currentProfile}`).update(updates)
+          .catch((err) => console.error('Canli giris geri alma hatasi:', err));
       }
+      return Promise.resolve();
     }
 
     function setVoiceStatus(msg, isError = false) {
@@ -1182,10 +1188,21 @@
       updateVoicePreview();
     }
 
+    function voiceMaxSlots() {
+      const startIndex = parseInt(document.getElementById('voice-start-date').value, 10) || 0;
+      return Math.max(0, voicePeriodDays.length - startIndex);
+    }
+
     function appendVoiceToken(word) {
       if (voiceIsListening) stopVoiceRecording();
       const textarea = document.getElementById('voice-transcript');
       const cur = textarea.value.trim();
+      const max = voiceMaxSlots();
+      const { actions } = parseVoiceInput(cur);
+      if (actions.length >= max) {
+        setVoiceStatus(`Bu ayın sonuna ulaşıldı: en fazla ${max} gün eklenebilir.`, true);
+        return;
+      }
       textarea.value = cur ? `${cur} ${word}` : word;
       updateVoicePreview();
     }
@@ -1193,23 +1210,68 @@
     function undoLastVoiceToken() {
       if (voiceIsListening) stopVoiceRecording();
       const textarea = document.getElementById('voice-transcript');
-      const parts = textarea.value.trim().split(/\s+/).filter(Boolean);
-      parts.pop();
-      textarea.value = parts.join(' ');
-      updateVoicePreview();
+      if (!textarea.value.trim()) return;
+      onayIste('Son eklenen gün geri alınsın mı?', 'Geri Al').then((ok) => {
+        if (!ok) return;
+        const parts = textarea.value.trim().split(/\s+/).filter(Boolean);
+        parts.pop();
+        textarea.value = parts.join(' ');
+        updateVoicePreview();
+      });
     }
 
     function clearVoiceInput() {
       if (voiceIsListening) stopVoiceRecording();
-      document.getElementById('voice-transcript').value = '';
-      setVoiceStatus(SpeechRecClass ? 'Temizlendi. Tekrar başlatabilirsiniz.' : 'Temizlendi.');
-      updateVoicePreview();
+      const textarea = document.getElementById('voice-transcript');
+      if (!textarea.value.trim() && voiceAppliedActions.length === 0) return;
+      onayIste('Tüm girişler temizlenip bu panelde değiştirdiğin günler eski hallerine dönsün mü?', 'Temizle').then((ok) => {
+        if (!ok) return;
+        textarea.value = '';
+        revertVoiceApplied();
+        setVoiceStatus(SpeechRecClass ? 'Temizlendi. Tekrar başlatabilirsiniz.' : 'Temizlendi.');
+        updateVoicePreview();
+      });
+    }
+
+    function syncVoiceActionsToFirebase(startIndex, actions) {
+      const updates = {};
+      const count = Math.max(actions.length, voiceAppliedActions.length);
+      for (let i = 0; i < count; i++) {
+        const day = voicePeriodDays[startIndex + i];
+        if (!day) break;
+        const islem = i < actions.length ? actions[i] : null;
+        const onceki = voiceAppliedActions[i];
+        if (islem === onceki) continue;
+        if (voiceOriginalShifts[day.dateKey] === undefined) {
+          voiceOriginalShifts[day.dateKey] = shiftData[currentProfile]?.[day.dateKey] || 'bos';
+        }
+        if (islem === 'atla' || islem === null) {
+          const orig = voiceOriginalShifts[day.dateKey];
+          if (onceki && onceki !== 'atla') updates[day.dateKey] = orig === 'bos' ? null : orig;
+        } else {
+          updates[day.dateKey] = islem === 'bos' ? null : islem;
+        }
+        voiceAppliedActions[i] = islem === null ? undefined : islem;
+      }
+      while (voiceAppliedActions.length && voiceAppliedActions[voiceAppliedActions.length - 1] === undefined) {
+        voiceAppliedActions.pop();
+      }
+      const keys = Object.keys(updates);
+      if (keys.length) {
+        db.child(`shifts/${currentProfile}`).update(updates).catch((err) => {
+          console.error('Sesli/Toplu canlı kayıt hatası:', err);
+          setVoiceStatus(
+            isPermissionError(err) ? 'Firebase yazma izni reddedildi; oturumu kontrol edin.' : `Kaydedilemedi: ${err?.code || err?.message || 'hata'}`,
+            true
+          );
+        });
+      }
     }
 
     function updateVoicePreview() {
       const startIndex = parseInt(document.getElementById('voice-start-date').value, 10) || 0;
       const rawText = document.getElementById('voice-transcript').value;
-      const { actions, unknownTokens } = parseVoiceInput(rawText);
+      const { actions: parsedActions, unknownTokens } = parseVoiceInput(rawText);
 
       const unknownEl = document.getElementById('voice-unknown-warning');
       if (unknownTokens.length > 0) {
@@ -1222,11 +1284,14 @@
 
       const listEl = document.getElementById('voice-preview-list');
       listEl.innerHTML = '';
-      voicePendingUpdates = {};
 
-      const maxSlots = Math.max(0, voicePeriodDays.length - startIndex);
-      const overflowCount = Math.max(0, actions.length - maxSlots);
-      const effectiveCount = Math.min(actions.length, maxSlots);
+      const maxSlots = voiceMaxSlots();
+      const overflowCount = Math.max(0, parsedActions.length - maxSlots);
+      const actions = parsedActions.slice(0, maxSlots);
+      const effectiveCount = actions.length;
+
+      // Buton/ses ile girilen her degisiklik ana takvime ve Firebase'e aninda yazilir
+      syncVoiceActionsToFirebase(startIndex, actions);
 
       let newCount = 0;
       let changedCount = 0;
@@ -1301,7 +1366,6 @@
           sameCount++;
         } else {
           durum = oldShift === 'bos' ? 'yeni' : 'degis';
-          voicePendingUpdates[day.dateKey] = newShift;
           if (durum === 'yeni') newCount++;
           else changedCount++;
         }
@@ -1343,60 +1407,18 @@
         listEl.appendChild(note);
       }
 
-      const totalChanges = newCount + changedCount;
       const summaryEl = document.getElementById('voice-summary');
       const nextDayIndex = startIndex + actions.length;
       const nextDayText = nextDayIndex < voicePeriodDays.length
         ? `Sıradaki: ${voicePeriodDays[nextDayIndex].dateObj.getDate()} ${MONTHS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getMonth()]} ${DAYS_SHORT[voicePeriodDays[nextDayIndex].dateObj.getDay()]}`
         : 'Dönem tamamlandı';
 
-      const parts = [`${effectiveCount}/${maxSlots} gün`];
+      const parts = [`${effectiveCount}/${maxSlots} gün (max ${maxSlots})`];
       if (newCount > 0) parts.push(`${newCount} yeni`);
-      if (changedCount > 0) parts.push(`${changedCount} değişecek`);
+      if (changedCount > 0) parts.push(`${changedCount} değişti`);
       if (sameCount > 0) parts.push(`${sameCount} aynı`);
 
       summaryEl.innerHTML = `<span>${parts.join(' • ')}</span><span class="text-[var(--nav-sage-dark)]">${nextDayText}</span>`;
-
-      const saveBtn = document.getElementById('voice-save-btn');
-      saveBtn.disabled = totalChanges === 0;
-      saveBtn.textContent = totalChanges > 0 ? `Kaydet (${totalChanges} gün)` : 'Kaydet';
-    }
-
-    function applyVoiceChanges() {
-      const keys = Object.keys(voicePendingUpdates);
-      if (keys.length === 0) return;
-
-      const saveBtn = document.getElementById('voice-save-btn');
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Kaydediliyor...';
-
-      const targetRef = db.child(`shifts/${currentProfile}`);
-      const updates = {};
-      keys.forEach(dateKey => {
-        const val = voicePendingUpdates[dateKey];
-        updates[dateKey] = val === 'bos' ? null : val;
-      });
-
-      targetRef.update(updates).then(() => {
-        closeVoiceModal();
-        showToast(`${keys.length} gün güncellendi.`, 'check');
-      }).catch((err) => {
-        console.error('Firebase toplu kayıt hatası:', err);
-        const code = err && err.code ? err.code : '';
-        const msg = err && err.message ? err.message : 'Bilinmeyen hata';
-        saveBtn.disabled = false;
-        saveBtn.textContent = `Kaydet (${keys.length} gün)`;
-        if (isPermissionError(err)) {
-          if (!window.fbKullanici) {
-            setVoiceStatus('Oturum hazırlanıyor, birazdan tekrar dene...', true);
-            window.fbHazir.then(() => applyVoiceChanges()).catch(() => {});
-          } else {
-            setVoiceStatus(`Firebase yazma izni reddedildi (${code || 'PERMISSION_DENIED'}).`, true);
-          }
-        } else {
-          setVoiceStatus(`Kaydetme başarısız: ${code || msg}`, true);
-        }
-      });
     }
 
     // ==================== GÜN MODALI & NOTLAR ====================
